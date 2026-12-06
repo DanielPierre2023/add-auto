@@ -62,12 +62,16 @@ The default owner is not lower case any more:
   or the apps, so their hashes are this fork's. After a sync that changes a prompt, run the test
   and pin the hashes it prints.
 
-## One fix that is not part of the rename
+## Two fixes that are not part of the rename
 
 `Git.init` in `src/fixup/git.ts` let two sessions of one job run `git init` in the same new cache
 directory at once; the second failed on a file the first was writing, and
 `test/cifix-pool.test.ts` then waited for its timeout (about one run in four, on upstream's code
 too). `init` now takes turns per directory. If upstream fixes it its own way, take upstream's.
+
+`test/implement-revise.test.ts` rewrote `/work` in every argument of its stand-in pod command,
+the helper's own path included, so it failed in a checkout below a directory named `work`, which
+is where a GitHub runner puts the repository. The helper's path is now left alone.
 
 ## Kept as upstream wrote them
 

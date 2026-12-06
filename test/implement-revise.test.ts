@@ -224,8 +224,11 @@ test("a revision's push goes out only when its start was checked to hold the cha
       const root = join(top, pod);
       if (!existsSync(root)) cpSync(dir, root, { recursive: true });
       // The helper's commands, and the fixed commands ADD Auto runs in the pod beside it.
-      const [cmd, ...args] = argv[0] === WS_POD_PATH ? ["sh", helper, ...argv.slice(1)] : argv;
-      const p = spawn(cmd!, args.map((a) => local(a, root)), { env: { ...process.env, WS_ROOT: root } });
+      // The helper's own path is not a path in the pod: a checkout below a directory named `work` (a GitHub runner's) keeps it.
+      const ws = argv[0] === WS_POD_PATH;
+      const [cmd, ...rest] = ws ? ["sh", ...argv.slice(1)] : argv;
+      const args = rest.map((a) => local(a, root));
+      const p = spawn(cmd!, ws ? [helper, ...args] : args, { env: { ...process.env, WS_ROOT: root } });
       const out: Buffer[] = [];
       p.stdout.on("data", (b: Buffer) => out.push(b));
       p.stdin.end(Buffer.isBuffer(o.stdin) ? o.stdin : undefined);
