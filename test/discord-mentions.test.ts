@@ -19,7 +19,7 @@ mkdirSync(SCRATCH, { recursive: true });
 const dir = mkdtempSync(join(SCRATCH, "discord-test-"));
 const db = await connectDb(join(dir, "d.db"));
 const keys = new DiscordKeys("k".repeat(40));
-const repos = [{ owner: "storytold", name: "photocraft" }, { owner: "storytold", name: "pdfcraft" }];
+const repos = [{ owner: "DanielPierre2023", name: "photocraft" }, { owner: "DanielPierre2023", name: "pdfcraft" }];
 
 after(async () => {
   await db.close();
@@ -28,7 +28,7 @@ after(async () => {
 
 describe("reference parser", () => {
   test("counts item URLs and repo#n of tracked repos, each item once", () => {
-    const text = "see https://github.com/storytold/photocraft/pull/12#issuecomment-5 and photocraft#12, also pdfcraft#7 and storytold/pdfcraft#8";
+    const text = "see https://github.com/DanielPierre2023/photocraft/pull/12#issuecomment-5 and photocraft#12, also pdfcraft#7 and DanielPierre2023/pdfcraft#8";
     assert.deepEqual(parseRefs(text, repos).map((r) => `${r.repo}#${r.number}`), ["photocraft#12", "pdfcraft#7", "pdfcraft#8"]);
   });
   test("ignores untracked repos, other owners and look-alikes", () => {
@@ -48,7 +48,7 @@ describe("event handler", () => {
   const msg = (id: string, content: string, channel = "c1") => ({ id, channel_id: channel, guild_id: "g1", content, timestamp: "2026-11-01T10:00:00.000Z", author: { id: "u1" } });
 
   test("a forwarded message counts the items its snapshot names", async () => {
-    const fwd = { ...msg("mf1", ""), content: "", message_reference: { type: 1 }, message_snapshots: [{ message: { content: "see https://github.com/storytold/photocraft/issues/77" } }] };
+    const fwd = { ...msg("mf1", ""), content: "", message_reference: { type: 1 }, message_snapshots: [{ message: { content: "see https://github.com/DanielPierre2023/photocraft/issues/77" } }] };
     await handleDispatch(db, keys, "MESSAGE_CREATE", fwd);
     assert.equal(await countOf(db, "photocraft", 77), 1);
     await handleDispatch(db, keys, "MESSAGE_DELETE", { id: "mf1", channel_id: "c1" });
@@ -141,7 +141,7 @@ describe("privacy page", () => {
     writeFileSync(perms, "{}");
     chmodSync(perms, 0o600);
     await db.run(db.k.insertInto("settings").values({ key: "discord_contact", value: "ask-us@example.org" }).onConflict((oc) => oc.column("key").doUpdateSet(excluded(["value"]))));
-    const config = loadConfig({ AUTOCRAFT_DEV_AUTH: "1", AUTOCRAFT_LISTEN: "127.0.0.1:0", AUTOCRAFT_DB: join(dir, "d.db"), AUTOCRAFT_DEV_PERMS: perms, AUTOCRAFT_WEB_DIST: dir });
+    const config = loadConfig({ ADD_AUTO_DEV_AUTH: "1", ADD_AUTO_LISTEN: "127.0.0.1:0", ADD_AUTO_DB: join(dir, "d.db"), ADD_AUTO_DEV_PERMS: perms, ADD_AUTO_WEB_DIST: dir });
     const s = await startServer({ config, db, provider: new FakeProvider(perms), routes: await defaultRoutes() });
     base = s.url;
     close = s.close;

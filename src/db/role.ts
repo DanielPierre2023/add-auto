@@ -15,10 +15,10 @@ export const dbRole = (): DbRole => role;
 
 /**
  * Test hook: `connectDb` on a SQLite target opens the Postgres URL `map(target)` gives instead. test/pg-suite.ts installs
- * it to run the SQLite tests on Postgres; refused unless AUTOCRAFT_TEST_PG_URL is set.
+ * it to run the SQLite tests on Postgres; refused unless ADD_AUTO_TEST_PG_URL is set.
  */
 export function setTestDbRedirect(map: (sqliteTarget: string) => Promise<string>): void {
-  if (!process.env.AUTOCRAFT_TEST_PG_URL) throw new Error("setTestDbRedirect is for tests on Postgres: AUTOCRAFT_TEST_PG_URL is not set");
+  if (!process.env.ADD_AUTO_TEST_PG_URL) throw new Error("setTestDbRedirect is for tests on Postgres: ADD_AUTO_TEST_PG_URL is not set");
   redirect = map;
 }
 

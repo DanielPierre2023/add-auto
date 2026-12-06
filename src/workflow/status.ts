@@ -128,7 +128,7 @@ const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
  * recommendation stored before `stop` existed has the reason in its sentence ("The automatic merge rule stops here: …"), shown as it is.
  */
 export const ruleStopLine = (rec: Recommendation): string =>
-  rec.stop ? t("Stopped: {reason}. AutoCraft would: {recommendation}", { reason: rec.stop, recommendation: rec.text }) : rec.text;
+  rec.stop ? t("Stopped: {reason}. ADD Auto would: {recommendation}", { reason: rec.stop, recommendation: rec.text }) : rec.text;
 
 /**
  * Where the item stands, in one line. `wait`: what a running item waits for that nothing can move on, what became of a close, or the
@@ -267,8 +267,8 @@ function fixingText(r: Run): string {
  */
 export function confirmLine(r: Run, by: string, at: string, clock: Clock = utcClock, waits: Recommendation["waits"] | null = null): string {
   const who = byText(r.how, by, clock(at));
-  if (r.end === "hold") return t("On hold {by}. AutoCraft keeps off it. Reply resume to go on.", { by: who });
-  if (r.resume === "unstarted") return t("No longer held {by}. Nobody had started it, so AutoCraft treats it as it did before.", { by: who });
+  if (r.end === "hold") return t("On hold {by}. ADD Auto keeps off it. Reply resume to go on.", { by: who });
+  if (r.resume === "unstarted") return t("No longer held {by}. Nobody had started it, so ADD Auto treats it as it did before.", { by: who });
   if (r.resume === "question") return t("No longer held {by}. Its question is open again.", { by: who });
   if (r.end === "close") {
     if (!r.close) return t("Closing {by}.", { by: who });

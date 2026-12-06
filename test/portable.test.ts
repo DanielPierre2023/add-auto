@@ -1,5 +1,5 @@
 // src/db/portable.ts: each helper gives the same rows on SQLite and Postgres. The Postgres cases run when
-// AUTOCRAFT_TEST_PG_URL names a server (`pnpm test:pg test/portable.test.ts`) and skip otherwise.
+// ADD_AUTO_TEST_PG_URL names a server (`pnpm test:pg test/portable.test.ts`) and skip otherwise.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Dialect } from "../src/db/index.ts";

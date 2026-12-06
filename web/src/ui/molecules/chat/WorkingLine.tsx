@@ -1,6 +1,6 @@
 import { CircleNotchIcon } from "@phosphor-icons/react";
 
-/** The step AutoCraft is running now, at the end of the conversation. */
+/** The step ADD Auto is running now, at the end of the conversation. */
 export function WorkingLine({ line }: { line: string }) {
   return (
     <li className="flex items-center gap-2.5 text-sm text-ink/70">

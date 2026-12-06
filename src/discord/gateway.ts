@@ -225,7 +225,7 @@ export class Gateway {
     const gap = this.#lastIdentify + 6000 - now;
     if (gap > 0) await wait(gap, signal);
     this.#lastIdentify = (this.#d.now ?? Date.now)();
-    send(2, { token: this.#d.token, intents: INTENTS, properties: { os: "linux", browser: "autocraft", device: "autocraft" } });
+    send(2, { token: this.#d.token, intents: INTENTS, properties: { os: "linux", browser: "add-auto", device: "add-auto" } });
   }
 }
 

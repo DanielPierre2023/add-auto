@@ -1,4 +1,4 @@
-// Act stage: carries out what people told AutoCraft to close, and posts the comments that ask a pull request's author for more work. A close command, on any surface, queues a person action
+// Act stage: carries out what people told ADD Auto to close, and posts the comments that ask a pull request's author for more work. A close command, on any surface, queues a person action
 // (`workflow_actions`, kinds close and comment-close; src/workflow/effects.ts). The planner lists the item for this step while the
 // action is due (core/decide-item.ts), and the step posts one short comment from a fixed template (close: none) and closes the item.
 //
@@ -10,8 +10,8 @@
 //
 // The same job runs the queued presses of conversation cards and files the issues held until their pull request merged.
 //
-//   autocraft-server act --repo R [--limit N] [--apply]
-//   autocraft-server comment-approval [--repo R]
+//   add-auto-server act --repo R [--limit N] [--apply]
+//   add-auto-server comment-approval [--repo R]
 import { CLI_BY, type By } from "../core/gates.ts";
 import { guardItem } from "../core/guard.ts";
 import { actRoom } from "../conversations/queue.ts";
@@ -249,7 +249,7 @@ async function closeOne(db: Db, a: DueAction, o: { deps: ActDeps; by: By; log: (
 const UNSENT_STAYS: ReadonlySet<RefusalCode> = new Set(["box-identity", "actor-gone", "not-approved", "untracked", "unplanned"]);
 const UNSENT_SAID: Partial<Record<RefusalCode, string>> = {
   untracked: "the pull request is no longer open in the pipeline",
-  unplanned: "AutoCraft no longer plans to ask the author at this commit",
+  unplanned: "ADD Auto no longer plans to ask the author at this commit",
 };
 
 /**
@@ -258,7 +258,7 @@ const UNSENT_SAID: Partial<Record<RefusalCode, string>> = {
  * approval; an ask the review made acts for the person who started the work (core/gates.ts). An ask that ends without its comment, while
  * the workflow still waits with it, brings the workflow back to the person with the reason (authorNotAsked): it never waits for a
  * comment nobody got. So does a gate refusal that does not clear by itself (UNSENT_STAYS); one that does (the pipeline is off) leaves
- * the ask pending and the workflow's status names it (authorAskState). A bot, AutoCraft itself or a quiet PR's author is never asked.
+ * the ask pending and the workflow's status names it (authorAskState). A bot, ADD Auto itself or a quiet PR's author is never asked.
  * Every write of the row holds only while it is the request read (`was`): a new ask queued meanwhile is posted by itself.
  */
 async function askOne(db: Db, a: DueAction, o: { deps: ActDeps; by: By; log: (line: string) => void; started: () => void }): Promise<Ended> {
@@ -349,7 +349,7 @@ function parseArgs(args: string[]): { repo: string; limit?: number; apply: boole
 
 export const commands = {
   act: {
-    summary: "act --repo R [--limit N] [--apply]: comment on and close the items people told AutoCraft to close, as them (dry run unless --apply)",
+    summary: "act --repo R [--limit N] [--apply]: comment on and close the items people told ADD Auto to close, as them (dry run unless --apply)",
     async run(args: string[]): Promise<void> {
       const f = parseArgs(args);
       await runAct(await openDb(), { repo: f.repo, limit: f.limit, dryRun: !f.apply });

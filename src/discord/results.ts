@@ -135,7 +135,7 @@ export async function itemViews(db: Db, refs: readonly ItemRef[], seen?: Map<str
     // A review the thread's result points to, held back from GitHub: the thread says so and why.
     const notPosted = wf && !extras.quiet.has(key) ? unposted.get(wf.id) : undefined;
     const line = notPosted ? `${head}\n${notPosted}` : head;
-    // A row only the automatic merge rule started asks nobody: its status line says why it stopped and what AutoCraft would do.
+    // A row only the automatic merge rule started asks nobody: its status line says why it stopped and what ADD Auto would do.
     const open = wf && status.step !== "Merged" && status.step !== "Closed" ? openQuestion(wf) : null;
     const asking = !!wf && (ASKING_STATES as readonly WorkflowState[]).includes(wf.state) && !!open;
     out.set(key, {

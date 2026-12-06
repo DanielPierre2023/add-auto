@@ -72,7 +72,7 @@ before(async () => {
   await addLogin(db, "cli", "maint2", "maintainer", null);
   await addLogin(db, "cli", "outsider", "viewer", null);
   await scopeToTracked(db);
-  const config = loadConfig({ AUTOCRAFT_DEV_AUTH: "1", AUTOCRAFT_LISTEN: "127.0.0.1:0", AUTOCRAFT_DB: dbFile, AUTOCRAFT_DEV_PERMS: permsFile });
+  const config = loadConfig({ ADD_AUTO_DEV_AUTH: "1", ADD_AUTO_LISTEN: "127.0.0.1:0", ADD_AUTO_DB: dbFile, ADD_AUTO_DEV_PERMS: permsFile });
   const s = await startServer({ config, db, provider: new FakeProvider(permsFile), routes: apiRoutes(), images: new ImageProxy({ fetch: fakeFetch, token: async () => null, cacheDir: null, repos: async () => ["any"] }) });
   base = s.url;
   close = s.close;
@@ -256,7 +256,7 @@ describe("repo visibility", () => {
   });
 
   test("the project scope narrows lists to one repo; pages reached by their own link show every repo; a scope the user cannot see is ignored", async () => {
-    const scope = (repo: string) => ({ "x-autocraft-scope": repo });
+    const scope = (repo: string) => ({ "x-add-auto-scope": repo });
     const boss = await signedIn("boss");
     // Another repo's item page and decision open with their decision and reviews; the picker's list and counts name every repo.
     assert.ok((await boss.get<ItemPageData>("/api/items/vault/1/page", scope("open-app"))).reviews.latest);
@@ -333,7 +333,7 @@ describe("repo visibility", () => {
 
   test("stage notes, job outcomes and the activity feed carry no reason text for viewers, on ordinary and quiet items", async () => {
     const now = new Date().toISOString();
-    await db.run(db.k.insertInto("main.items").values({ repo: "open-app", number: 2, kind: "pr", state: "OPEN", title: "Fix", body: "b", head_oid: "h2", author: "autocraft", created_at: now, updated_at: now }));
+    await db.run(db.k.insertInto("main.items").values({ repo: "open-app", number: 2, kind: "pr", state: "OPEN", title: "Fix", body: "b", head_oid: "h2", author: "add-auto", created_at: now, updated_at: now }));
     await db.run(db.k.insertInto("security_scans").values({ id: 902, repo: "open-app", state: "done", started_by: "boss", started_at: now }));
     await db.run(db.k.insertInto("security_findings").values({ repo: "open-app", number: 902, scan_id: 902, area: "a", title: "t", severity: "high", urgent: 0, state: "landing", refs: "[]", reach: "r", impact: "i", fingerprint: "fp902", fix_pr: 2, created_at: now, updated_at: now }));
     const job = (await db.get(db.k.insertInto("jobs").values({ step: "classify", params: "{}", requested_by: "cli", requested_at: now, state: "done", repo: "open-app" }).returning("id")))!;

@@ -68,7 +68,7 @@ async function page(db: Db, base: Omit<Round, "before" | "limit" | "only">, q: Q
   const ids = new Set<string>();
   let before = q.cursor;
   let exhausted = false;
-  // The autocraft filter drops rows after the read, so a round can come back short: read on, a few rounds at most.
+  // The add-auto filter drops rows after the read, so a round can come back short: read on, a few rounds at most.
   for (let i = 0; i < 6 && !exhausted && out.length <= q.limit; i++) {
     const { events, bound } = await round(db, { ...base, limit: q.limit, only: q.only, before }, q.kinds);
     for (const e of events) {
@@ -113,7 +113,7 @@ export async function activity(db: Db, req: Req): Promise<ActivityPage | { uncha
     if (list.some((k) => !KINDS.includes(k as TraceKind))) throw new HttpError(400, `kinds are ${KINDS.join(", ")}`);
     kinds = new Set(list as TraceKind[]);
   }
-  const only = q("autocraftOnly") === "1" || q("autocraftOnly") === "true";
+  const only = q("addAutoOnly") === "1" || q("addAutoOnly") === "true";
   const repo = q("repo") ?? null;
   if (repo) await needVisible(db, req, repo);
   const cq = q("cursor");

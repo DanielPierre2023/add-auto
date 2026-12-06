@@ -89,7 +89,7 @@ export class Interactions {
   }
 
   /**
-   * Adds a command. `key` is the command name, with the subcommand after a space ("autocraft search"); it is the
+   * Adds a command. `key` is the command name, with the subcommand after a space ("add-auto search"); it is the
    * definition's name for a command without subcommands. The definition of a command with subcommands may be given by each
    * handler (their options are merged) or once, with null for the others.
    */
@@ -147,7 +147,7 @@ export class Interactions {
     }
     if (i.type !== COMMAND) return undefined;
     const sub = i.data?.options?.find((o) => o.type === 1);
-    // A subcommand with an `action` choice (autocraft account) is registered per action: "autocraft account link".
+    // A subcommand with an `action` choice (add-auto account) is registered per action: "add-auto account link".
     const action = sub?.options?.find((o) => o.name === "action")?.value;
     const key = sub ? `${i.data?.name} ${sub.name}` : (i.data?.name ?? "");
     return (typeof action === "string" ? this.#commands.get(`${key} ${action}`) : undefined) ?? this.#commands.get(key);

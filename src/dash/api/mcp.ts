@@ -23,7 +23,7 @@ export async function create(db: Db, req: Req): Promise<McpTokenCreated> {
   if (req.user.role === "viewer") throw new HttpError(403, "viewers cannot make agent tokens");
   const b = body(req);
   if (b.answer !== undefined && typeof b.answer !== "boolean") throw new HttpError(400, "answer must be true or false");
-  if (b.run === true) throw new HttpError(400, "a Task Runner gets its credential with `autocraft login`, approved on the Connect page");
+  if (b.run === true) throw new HttpError(400, "a Task Runner gets its credential with `add-auto login`, approved on the Connect page");
   if (b.answer === true && req.user.role !== "operator" && req.user.role !== "maintainer") throw new HttpError(403, "only operators and maintainers make tokens that send commands");
   const { token, row } = await createToken(db, req.user.login, b.label, { canAnswer: b.answer === true });
   await audit(db, req.user.login, "mcp-token-create", req.user.login, { id: row.id, label: row.label ?? undefined, ...(row.canAnswer ? { canAnswer: true } : {}) });

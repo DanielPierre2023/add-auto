@@ -305,10 +305,10 @@ export async function loadHeldIssueAudits(db: Db, held: { id: number; since: str
   return out;
 }
 
-/** Actions whose rows carry the id of a comment or review AutoCraft posted. */
+/** Actions whose rows carry the id of a comment or review ADD Auto posted. */
 const COMMENT_ACTIONS = Object.keys(GITHUB_ACTIONS).filter((a) => /comment|review|claim/.test(a));
 
-/** Ids of comments AutoCraft posted: the number after `#issuecomment-` in a stored URL, and review node ids. */
+/** Ids of comments ADD Auto posted: the number after `#issuecomment-` in a stored URL, and review node ids. */
 export async function loadPostedCommentIds(db: Db, o: { since?: string }): Promise<{ numbers: Set<string>; nodes: Set<string> }> {
   const numbers = new Set<string>(), nodes = new Set<string>();
   const q = queryDb(db);
@@ -323,7 +323,7 @@ export async function loadPostedCommentIds(db: Db, o: { since?: string }): Promi
   return { numbers, nodes };
 }
 
-/** AutoCraft's GitHub writes per item (the actions of `GITHUB_ACTIONS` and the `*-push` rows), oldest first. */
+/** ADD Auto's GitHub writes per item (the actions of `GITHUB_ACTIONS` and the `*-push` rows), oldest first. */
 export async function loadWriteLog(db: Db, refs: string[]): Promise<Map<string, WriteLogRow[]>> {
   const out = new Map<string, WriteLogRow[]>();
   if (!refs.length) return out;

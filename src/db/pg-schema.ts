@@ -74,8 +74,8 @@ const FTS_NONE = { none: "the generated fts column keeps the search vector curre
 // item_plans_rev moves once per writing transaction, at its first write to item_plans: the row stays locked to commit,
 // so a read later in the same transaction sees the moved counter (src/core/plan-cache.ts keeps that value).
 const planRev = (name: string, op: string) => `CREATE OR REPLACE TRIGGER ${name} AFTER ${op} ON item_plans FOR EACH ROW EXECUTE FUNCTION trg_item_plans_rev();`;
-const PLAN_REV_FN = fn("item_plans_rev", `  IF current_setting('autocraft.item_plans_rev', true) IS DISTINCT FROM '1' THEN
-    PERFORM set_config('autocraft.item_plans_rev', '1', true);
+const PLAN_REV_FN = fn("item_plans_rev", `  IF current_setting('add_auto.item_plans_rev', true) IS DISTINCT FROM '1' THEN
+    PERFORM set_config('add_auto.item_plans_rev', '1', true);
     UPDATE item_plans_rev SET rev = rev + 1;
   END IF;`);
 // The items a batch decision names: objects with a text repo and an integer number (SQLite: typeof() = 'integer').

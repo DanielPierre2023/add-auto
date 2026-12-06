@@ -21,7 +21,7 @@ import { loadLatestReviews } from "../data/review/index.ts";
 const REPO_DIR = fileURLToPath(new URL("../..", import.meta.url));
 
 export function diffCacheDir(): string {
-  return envVar("DIFF_CACHE") ?? join(homedir(), ".cache/autocraft/diffs");
+  return envVar("DIFF_CACHE") ?? join(homedir(), ".cache/add-auto/diffs");
 }
 
 /**

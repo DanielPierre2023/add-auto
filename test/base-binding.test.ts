@@ -12,7 +12,7 @@ import { connectDb } from "./helpers/raw-db.ts";
 
 mkdirSync(SCRATCH, { recursive: true });
 const dir = mkdtempSync(join(SCRATCH, "base-binding-"));
-process.env.AUTOCRAFT_DIFF_CACHE = join(dir, "diffs");
+process.env.ADD_AUTO_DIFF_CACHE = join(dir, "diffs");
 const HEAD = "a".repeat(40);
 
 test("a merge goes only into the default branch, when the review read the diff against it", async () => {
@@ -46,20 +46,20 @@ test("a diff is stored only for the head it was fetched at, and read again for a
 test("a private-org member's PR is pushable once the author's permission is read, and is waiting before", async () => {
   const db = await connectDb(join(dir, "perm.db"));
   await db.run(db.k.insertInto("repos").values({ name: "app", default_branch: "main" }));
-  await db.run(db.k.insertInto("items").values({ repo: "app", number: 9, kind: "pr", state: "OPEN", author: "ana", author_association: "CONTRIBUTOR", head_repo: "storytold/app", head_ref: "ana/fix" }));
+  await db.run(db.k.insertInto("items").values({ repo: "app", number: 9, kind: "pr", state: "OPEN", author: "ana", author_association: "CONTRIBUTOR", head_repo: "DanielPierre2023/app", head_ref: "ana/fix" }));
   assert.equal(await authorWrites(db, "app", 9), "unknown");
   let reads = 0;
   const read = async (_repo: string, login: string) => { reads++; return login === "ana" ? "write" : "read"; };
-  assert.equal(await ensureAuthorWrites(db, "app", 9, "storytold/app", read), "yes");
-  assert.equal(await ensureAuthorWrites(db, "app", 9, "storytold/app", read), "yes");
+  assert.equal(await ensureAuthorWrites(db, "app", 9, "DanielPierre2023/app", read), "yes");
+  assert.equal(await ensureAuthorWrites(db, "app", 9, "DanielPierre2023/app", read), "yes");
   assert.equal(reads, 1);
   // An entry over a day old is read again.
   await db.run(db.k.updateTable("author_permissions").set({ checked_at: "2020-01-01T00:00:00.000Z" }));
-  await ensureAuthorWrites(db, "app", 9, "storytold/app", async () => "read");
+  await ensureAuthorWrites(db, "app", 9, "DanielPierre2023/app", async () => "read");
   assert.equal(await authorWrites(db, "app", 9), "no");
   // An author whose permission cannot be read waits, then counts as unable to write after three failed reads.
-  await db.run(db.k.insertInto("items").values({ repo: "app", number: 10, kind: "pr", state: "OPEN", author: "bo", head_repo: "storytold/app", head_ref: "bo/x" }));
-  for (const want of ["unknown", "unknown", "no"]) assert.equal(await ensureAuthorWrites(db, "app", 10, "storytold/app", async () => null), want);
+  await db.run(db.k.insertInto("items").values({ repo: "app", number: 10, kind: "pr", state: "OPEN", author: "bo", head_repo: "DanielPierre2023/app", head_ref: "bo/x" }));
+  for (const want of ["unknown", "unknown", "no"]) assert.equal(await ensureAuthorWrites(db, "app", 10, "DanielPierre2023/app", async () => null), want);
 });
 
 test("a PR aimed at a non-default branch does not merge", () => {

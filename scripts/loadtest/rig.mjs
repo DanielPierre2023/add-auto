@@ -1,5 +1,5 @@
 // The load rig: a scratch dashboard (fresh data directory), a fault-injection proxy, a ledger the fake
-// harnesses report to, N Task Runners (worker/autocraft.mjs with the fake harness), and a driver that queues calls the way a
+// harnesses report to, N Task Runners (worker/add-auto.mjs with the fake harness), and a driver that queues calls the way a
 // job process does. No external services: helpers run with scripts/loadtest/preload.mjs, which answers the plan-usage
 // endpoint itself and blocks every other non-loopback request.
 import { spawn } from "node:child_process";
@@ -44,7 +44,7 @@ export class Rig {
     // The scale reaches the dashboard and the helpers through their environment, and this process (the driver) through its own:
     // src/remote/time-scale.ts reads it when first imported.
     this.ts = this.o.timeScale;
-    if (this.ts < 1) process.env.AUTOCRAFT_REMOTE_TIME_SCALE = String(this.ts); else delete process.env.AUTOCRAFT_REMOTE_TIME_SCALE;
+    if (this.ts < 1) process.env.ADD_AUTO_REMOTE_TIME_SCALE = String(this.ts); else delete process.env.ADD_AUTO_REMOTE_TIME_SCALE;
     this.dir = mkdir(join(o.dir, o.name));
     this.t0 = Date.now();
     this.helpers = [];
@@ -56,7 +56,7 @@ export class Rig {
   /** Real milliseconds for a duration given at production scale. */
   sc(ms) { return Math.max(1, Math.round(ms * this.ts)); }
   /** The env entry for a child process. */
-  scaleEnv() { return this.ts < 1 ? { AUTOCRAFT_REMOTE_TIME_SCALE: String(this.ts) } : {}; }
+  scaleEnv() { return this.ts < 1 ? { ADD_AUTO_REMOTE_TIME_SCALE: String(this.ts) } : {}; }
   note(line) { const l = `[${((Date.now() - this.t0) / 1000).toFixed(0).padStart(5)} s] ${line}`; this.events.push(l); console.log(l); }
 
   async init() {
@@ -93,7 +93,7 @@ export class Rig {
     const home = mkdir(join(this.dir, "dashhome"));
     const env = {
       PATH: process.env.PATH, HOME: home, XDG_DATA_HOME: join(home, "data"), XDG_CACHE_HOME: join(home, "cache"), XDG_CONFIG_HOME: join(home, "config"),
-      AUTOCRAFT_DEV_AUTH: "1", AUTOCRAFT_LISTEN: `127.0.0.1:${this.dashPort}`, AUTOCRAFT_DB: this.dbPath, AUTOCRAFT_DEV_PERMS: join(this.dir, "perms.json"), ...this.scaleEnv(),
+      ADD_AUTO_DEV_AUTH: "1", ADD_AUTO_LISTEN: `127.0.0.1:${this.dashPort}`, ADD_AUTO_DB: this.dbPath, ADD_AUTO_DEV_PERMS: join(this.dir, "perms.json"), ...this.scaleEnv(),
     };
     writeFileSync(join(this.dir, "perms.json"), "{}");
     this.dash = spawn(process.execPath, [...(process.env.RIG_DASH_PROF ? ["--cpu-prof", `--cpu-prof-dir=${process.env.RIG_DASH_PROF}`] : []), join(ROOT, "src/cli.ts"), "dash", "serve"], { cwd: ROOT, env, stdio: ["ignore", "pipe", "pipe"] });
@@ -160,12 +160,12 @@ export class Rig {
     if (failing) src = src.replace("const ALWAYS_FAIL = false;", "const ALWAYS_FAIL = true;");
     writeFileSync(harness, src, { mode: 0o755 }); chmodSync(harness, 0o755);
     const server = `http://127.0.0.1:${this.proxyPort}`;
-    mkdir(join(cfg, "autocraft-runner"));
-    writeFileSync(join(cfg, "autocraft-runner", "config.json"), JSON.stringify({ server, harness: "claude", claudeToken: "rig-fake-token" }), { mode: 0o600 });
-    // The runner credential as `autocraft login` stores it once approved.
-    writeFileSync(join(cfg, "autocraft-runner", "credentials.json"), JSON.stringify({ server, credential: u.token, label: u.login, state: "approved" }), { mode: 0o600 });
+    mkdir(join(cfg, "add-auto-runner"));
+    writeFileSync(join(cfg, "add-auto-runner", "config.json"), JSON.stringify({ server, harness: "claude", claudeToken: "rig-fake-token" }), { mode: 0o600 });
+    // The runner credential as `add-auto login` stores it once approved.
+    writeFileSync(join(cfg, "add-auto-runner", "credentials.json"), JSON.stringify({ server, credential: u.token, label: u.login, state: "approved" }), { mode: 0o600 });
     const env = {
-      PATH: process.env.PATH, HOME: home, XDG_CONFIG_HOME: cfg, XDG_CACHE_HOME: cache, AUTOCRAFT_RUNNER_CLAUDE_BIN: harness, ...this.scaleEnv(),
+      PATH: process.env.PATH, HOME: home, XDG_CONFIG_HOME: cfg, XDG_CACHE_HOME: cache, ADD_AUTO_RUNNER_CLAUDE_BIN: harness, ...this.scaleEnv(),
       NODE_OPTIONS: `--import=${join(here, "preload.mjs")}`,
     };
     const h = { i, login: u.login, tokenId: u.tokenId, dir: hd, failing, parallel, env, proc: null, log: join(hd, "helper.log"), stopped: false, restarts: 0 };
@@ -176,7 +176,7 @@ export class Rig {
   spawnHelper(h) {
     const out = createWriteStream(h.log, { flags: "a" });
     // Its own process group, so SIGSTOP and SIGKILL reach the harnesses and sandboxes below it as a laptop sleep or a crash would.
-    h.proc = spawn(process.execPath, [join(ROOT, "worker/autocraft.mjs"), "work", "--parallel", String(h.parallel)], { cwd: ROOT, env: h.env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+    h.proc = spawn(process.execPath, [join(ROOT, "worker/add-auto.mjs"), "work", "--parallel", String(h.parallel)], { cwd: ROOT, env: h.env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
     h.proc.stdout.pipe(out); h.proc.stderr.pipe(out);
     h.proc.on("exit", () => out.end());
     h.pid = h.proc.pid;

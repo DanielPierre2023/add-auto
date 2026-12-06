@@ -79,10 +79,10 @@ const TOOL_BODY_LIMIT = 2 * 1024 * 1024;
 /** A workspace `write` carries a file of up to 2 MiB, which JSON escaping can make several times larger. */
 const WORKSPACE_BODY_LIMIT = 12 * 1024 * 1024;
 const toolBodyLimit = (server: string): number => (server === WORKSPACE_SERVER ? WORKSPACE_BODY_LIMIT : TOOL_BODY_LIMIT);
-const HELPER_FILE = new URL("../../../worker/autocraft.mjs", import.meta.url);
+const HELPER_FILE = new URL("../../../worker/add-auto.mjs", import.meta.url);
 /** The routes answered without a dashboard session (a trailing slash: every path below it). */
 const SESSIONLESS = ["/auth/", "/mcp", "/api/remote/", `${ROUTES.mcp}/`, WEBHOOK_PATH];
-const PUBLIC_FILES = new Set(["/artcraft-mark.svg", "/artcraft-mark.png"]);
+const PUBLIC_FILES = new Set(["/add-auto-mark.svg", "/add-auto-mark.png"]);
 const FILE_TYPES: Record<string, string> = {
   css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", svg: "image/svg+xml",
   png: "image/png", ico: "image/x-icon", woff2: "font/woff2", json: "application/json",
@@ -225,7 +225,7 @@ async function readRemoteJson(req: IncomingMessage, limit: number = BODY_LIMIT):
 // response carries it, so the client reads it from GET /api/me.
 export const CSRF_HEADER = "x-csrf-token";
 /** The web app's project: one repo name a `scoped` route narrows its list to, or absent for every repo. */
-export const SCOPE_HEADER = "x-autocraft-scope";
+export const SCOPE_HEADER = "x-add-auto-scope";
 const scopeOf = (req: IncomingMessage): string | null => {
   const v = req.headers[SCOPE_HEADER];
   return typeof v === "string" && v ? v : null;
@@ -493,8 +493,8 @@ export async function createApp(opts: AppOptions & { routes: Route[] }) {
       const returnTo = safeReturnTo(url.searchParams.get("return_to"));
       const s = await loadSession(db, cookies.get(SESSION_COOKIE));
       if (!s) return { r: { redirect: `/auth/signin?${new URLSearchParams({ return_to: `/auth/authorize-app?${new URLSearchParams({ return_to: returnTo })}` })}` } };
-      // Merges and closes an operator or a maintainer approves run as them, so either authorizes AutoCraft to act as them.
-      if (s.role === "viewer") return { r: errorPage(nonce, 403, "Not authorised", "Only operators and maintainers authorize AutoCraft to act as them.") };
+      // Merges and closes an operator or a maintainer approves run as them, so either authorizes ADD Auto to act as them.
+      if (s.role === "viewer") return { r: errorPage(nonce, 403, "Not authorised", "Only operators and maintainers authorize ADD Auto to act as them.") };
       const appProvider = appProviderNow();
       if (!appProvider) return { r: errorPage(nonce, 409, "No GitHub App", "No GitHub App is registered, so there is nothing to authorize.") };
       return await startOAuth(`${AUTHORIZE_PREFIX}${returnTo}`, false, undefined, appProvider);
@@ -791,7 +791,7 @@ export async function createApp(opts: AppOptions & { routes: Route[] }) {
     const caller = await loadToken(db, /^Bearer\s+(\S+)$/i.exec(auth)?.[1]);
     // The per-address limit counts failed authentications only: behind a proxy every client shares one address.
     if (!caller && !mcpLimitIp.allow(clientIp(req))) return reply(429, rpcError(-32000, "too many requests; wait a minute"), { "retry-after": "60" });
-    if (!caller) return reply(401, rpcError(-32001, "a valid AutoCraft agent token is required (Authorization: Bearer <token>); make one on the dashboard's Connect page"), { "www-authenticate": 'Bearer realm="autocraft"' });
+    if (!caller) return reply(401, rpcError(-32001, "a valid ADD Auto agent token is required (Authorization: Bearer <token>); make one on the dashboard's Connect page"), { "www-authenticate": 'Bearer realm="add-auto"' });
     if (!caller.canAgent) return reply(403, rpcError(-32001, "this Task Runner has no agent access; tick Agent access for it on the dashboard's Connect page"));
     if (!mcpLimitToken.allow(caller.login.toLowerCase())) return reply(429, rpcError(-32000, "too many requests for this login; wait a minute"), { "retry-after": "60" });
     let msg: unknown;
@@ -873,11 +873,11 @@ export async function createApp(opts: AppOptions & { routes: Route[] }) {
       const caller = await loadToken(db, bearer);
       if (!caller) {
         if (!mcpLimitIp.allow(clientIp(req))) tooMany();
-        else reply(401, { error: "a valid Task Runner credential is required (Authorization: Bearer <credential>); run autocraft login" }, { "www-authenticate": 'Bearer realm="autocraft"' });
+        else reply(401, { error: "a valid Task Runner credential is required (Authorization: Bearer <credential>); run add-auto login" }, { "www-authenticate": 'Bearer realm="add-auto"' });
         return null;
       }
       if (caller.kind === "runner") return caller;
-      reply(403, { error: "MCP Connector tokens cannot run tasks; log the Task Runner in with autocraft login" });
+      reply(403, { error: "MCP Connector tokens cannot run tasks; log the Task Runner in with add-auto login" });
       return null;
     };
     try {
@@ -888,11 +888,11 @@ export async function createApp(opts: AppOptions & { routes: Route[] }) {
         return reply(200, await startLogin(db, start, ip, config.baseUrl ?? `http://${req.headers.host ?? "localhost"}`) satisfies LoginStartReply);
       }
       if (path === ROUTES.loginPoll) {
-        if (!bearer || bearer.length > 200) return reply(401, { error: "send the credential the login was started with (Authorization: Bearer <credential>)" }, { "www-authenticate": 'Bearer realm="autocraft"' });
+        if (!bearer || bearer.length > 200) return reply(401, { error: "send the credential the login was started with (Authorization: Bearer <credential>)" }, { "www-authenticate": 'Bearer realm="add-auto"' });
         if (!loginPollLimit.allow(sha256hex(bearer))) return reply(429, { error: "polled too often" }, { "retry-after": "5" });
         const out = await pollLogin(db, bearer);
         if (!out && !mcpLimitIp.allow(clientIp(req))) return tooMany();
-        return out ? reply(200, out satisfies LoginPollReply) : reply(401, { error: "no login was started with this credential" }, { "www-authenticate": 'Bearer realm="autocraft"' });
+        return out ? reply(200, out satisfies LoginPollReply) : reply(401, { error: "no login was started with this credential" }, { "www-authenticate": 'Bearer realm="add-auto"' });
       }
       if (path === ROUTES.claim) {
         const caller = await runner();
@@ -935,7 +935,7 @@ export async function createApp(opts: AppOptions & { routes: Route[] }) {
       const state = await remote.leaseState(db, bearer);
       if (!state) {
         if (!mcpLimitIp.allow(clientIp(req))) return tooMany();
-        return reply(401, { error: "a lease secret is required (Authorization: Bearer <secret>)" }, { "www-authenticate": 'Bearer realm="autocraft"' });
+        return reply(401, { error: "a lease secret is required (Authorization: Bearer <secret>)" }, { "www-authenticate": 'Bearer realm="add-auto"' });
       }
       if (path !== ROUTES.tarball && !tool && !remoteLeaseLimit.allow(String(state.id))) return tooMany();
       const gone = (): void => reply(410, { error: "the lease is gone (expired, withdrawn or already submitted)" });
@@ -997,7 +997,7 @@ export async function createApp(opts: AppOptions & { routes: Route[] }) {
     const bearer = /^Bearer\s+(\S+)$/i.exec(String(req.headers.authorization ?? ""))?.[1];
     if (!await remote.leaseState(db, bearer)) {
       if (!mcpLimitIp.allow(clientIp(req))) return reply(429, rpcError(-32000, "too many requests; wait a minute"), { "retry-after": "60" });
-      return reply(401, rpcError(-32001, "a lease secret is required (Authorization: Bearer <secret>)"), { "www-authenticate": 'Bearer realm="autocraft"' });
+      return reply(401, rpcError(-32001, "a lease secret is required (Authorization: Bearer <secret>)"), { "www-authenticate": 'Bearer realm="add-auto"' });
     }
     const lease = await taskLease(db, bearer);
     if (!lease) return reply(410, rpcError(-32001, "the lease is gone (expired, withdrawn or already submitted)"));
@@ -1015,7 +1015,7 @@ export async function createApp(opts: AppOptions & { routes: Route[] }) {
     if (!msg || typeof msg !== "object" || Array.isArray(msg)) return reply(400, rpcError(-32600, "send one JSON-RPC message as an object; batches are not supported"));
     const w = waitingJson(res);
     const call = (name: unknown, args: unknown): Promise<ToolResult> => callTaskTool(db, lease, bearer!, server, name, args, w.opts);
-    const out: McpReply | null = await mcpReply({ name: `autocraft-${server}`, title: `AutoCraft ${server}`, tools, call }, msg as McpMsg);
+    const out: McpReply | null = await mcpReply({ name: `add-auto-${server}`, title: `ADD Auto ${server}`, tools, call }, msg as McpMsg);
     if (!out) return reply(202, null);
     return w.send(out);
   }
@@ -1139,7 +1139,7 @@ export async function createApp(opts: AppOptions & { routes: Route[] }) {
     if (!index) {
       return send(res, nonce, {
         status: 503,
-        html: plainPage(nonce, "Frontend not built", `<p>The dashboard's frontend is not built: there is no <code>index.html</code> in the directory <code>AUTOCRAFT_WEB_DIST</code> names (default <code>web/dist</code> in the repo).</p>
+        html: plainPage(nonce, "Frontend not built", `<p>The dashboard's frontend is not built: there is no <code>index.html</code> in the directory <code>ADD_AUTO_WEB_DIST</code> names (default <code>web/dist</code> in the repo).</p>
 <p>Build it with <code>pnpm -C web install</code> and <code>pnpm -C web build</code>, then reload.</p>`),
       });
     }
@@ -1163,7 +1163,7 @@ export async function startServer(opts: AppOptions): Promise<{ server: Server; u
   const server = createServer({ requestTimeout: 30_000, headersTimeout: 15_000 }, (req, res) => void app.handle(req, res));
   // Job processes expire user-local leases only while this process stamps that it serves (src/remote/liveness.ts). The
   // stamp uses the helper routes' short busy timeout: a busy database skips a tick rather than stalling the event loop.
-  if (TIME_SCALE !== 1) console.log(`WARNING: AUTOCRAFT_REMOTE_TIME_SCALE=${TIME_SCALE}: user-local time windows are shortened (test only)`);
+  if (TIME_SCALE !== 1) console.log(`WARNING: ADD_AUTO_REMOTE_TIME_SCALE=${TIME_SCALE}: user-local time windows are shortened (test only)`);
   const stopLiveness = await startLiveness(opts.remoteDb ?? opts.db);
   await new Promise<void>((resolve, reject) => {
     server.once("error", reject);

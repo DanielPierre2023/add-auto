@@ -177,7 +177,7 @@ function History({ data }: { data: RepoAreas }) {
           <li key={v.version} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-t border-line px-4 py-2 text-xs first:border-0">
             <span className="num w-8 shrink-0 text-ink/55">v{v.version}</span>
             <span className="min-w-0 flex-1 break-words text-ink/80">{v.note ?? "saved"}</span>
-            <span className="text-ink/55">{v.by ?? "AutoCraft"} · <TimeAgo iso={v.at} /></span>
+            <span className="text-ink/55">{v.by ?? "ADD Auto"} · <TimeAgo iso={v.at} /></span>
           </li>
         ))}
       </ol>

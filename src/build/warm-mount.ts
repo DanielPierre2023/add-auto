@@ -5,7 +5,7 @@
 //
 // The node's warm dir reaches the pod through the read-only claim `craft-warm-<node>` (a static volume over the node's
 // /var/lib/craft-warm; a hostPath volume is not allowed in the build namespace) mounted with `subPath: <key>` at /warm.
-// The `warm-copy` init container (AutoCraft image, src/worker/warm-copy.ts) verifies the version's signed record with the
+// The `warm-copy` init container (ADD Auto image, src/worker/warm-copy.ts) verifies the version's signed record with the
 // `warm-verify-key` ConfigMap, checks the manifest, the paths, the toolchain (the image, or its rustc and toolchain key, which
 // the `toolchain-id` init container before it reads from the toolchain image: src/warm/toolchain.ts), the CI env and (for `pvc`) the Cargo.lock, and
 // then copies target and CARGO_HOME. Anything that does not match is a cold start, logged. It also sets the checkout's
@@ -122,11 +122,11 @@ export const toolchainIdParts = (volumeMounts: object[], dir = TOOLCHAIN_ID_DIR)
 export function warmCopyParts(use: WarmUse, o: { checkout: string; image: string; envHash: string; targetVolume: { name: string; subPath?: string }; tmpVolume: string; env?: Record<string, string>; cargoOnly?: boolean }) {
   const target = `${o.checkout}/target`;
   const env: Record<string, string> = {
-    HOME: "/tmp", AUTOCRAFT_POD_WORK: "/work",
-    AUTOCRAFT_WARM_KEY: use.key, AUTOCRAFT_WARM_COMMIT: use.commit, AUTOCRAFT_WARM_SOURCE: WARM_MOUNT, AUTOCRAFT_WARM_VERIFY_KEYS: `${WARM_VERIFY_DIR}/public.pem`,
-    AUTOCRAFT_WARM_TARGET: target, AUTOCRAFT_WARM_CARGO_HOME: "/cache/cargo", AUTOCRAFT_WARM_CHECKOUT: o.checkout,
-    AUTOCRAFT_WARM_IMAGE: o.image, AUTOCRAFT_WARM_TOOLCHAIN_DIR: TOOLCHAIN_ID_DIR, AUTOCRAFT_WARM_ENV_HASH: o.envHash, AUTOCRAFT_WARM_MODE: use.target,
-    ...(o.cargoOnly ? { AUTOCRAFT_WARM_PART: "cargo" } : use.sameLock ? { AUTOCRAFT_WARM_SAME_LOCK: "1" } : {}),
+    HOME: "/tmp", ADD_AUTO_POD_WORK: "/work",
+    ADD_AUTO_WARM_KEY: use.key, ADD_AUTO_WARM_COMMIT: use.commit, ADD_AUTO_WARM_SOURCE: WARM_MOUNT, ADD_AUTO_WARM_VERIFY_KEYS: `${WARM_VERIFY_DIR}/public.pem`,
+    ADD_AUTO_WARM_TARGET: target, ADD_AUTO_WARM_CARGO_HOME: "/cache/cargo", ADD_AUTO_WARM_CHECKOUT: o.checkout,
+    ADD_AUTO_WARM_IMAGE: o.image, ADD_AUTO_WARM_TOOLCHAIN_DIR: TOOLCHAIN_ID_DIR, ADD_AUTO_WARM_ENV_HASH: o.envHash, ADD_AUTO_WARM_MODE: use.target,
+    ...(o.cargoOnly ? { ADD_AUTO_WARM_PART: "cargo" } : use.sameLock ? { ADD_AUTO_WARM_SAME_LOCK: "1" } : {}),
     ...o.env,
   };
   return {

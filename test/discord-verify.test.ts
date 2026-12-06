@@ -100,7 +100,7 @@ test("a link made on /verify runs no command; a dashboard link code makes it com
   let n = 0;
   const run = async (name: string, option: string, value: string): Promise<string> => {
     const seen = edits.length;
-    ix.dispatch("INTERACTION_CREATE", { id: `c${++n}`, token: "t", type: 2, application_id: "app1", channel_id: "c1", member: { user: { id: USER } }, data: { name: "autocraft", type: 1, options: [name === "link"
+    ix.dispatch("INTERACTION_CREATE", { id: `c${++n}`, token: "t", type: 2, application_id: "app1", channel_id: "c1", member: { user: { id: USER } }, data: { name: "add-auto", type: 1, options: [name === "link"
       ? { name: "account", type: 1, options: [{ name: "action", type: 3, value: "link" }, { name: option, type: 3, value }] }
       : { name, type: 1, options: [{ name: option, type: 3, value }] }] } });
     for (let k = 0; k < 1000 && edits.length === seen; k++) await new Promise((r) => setTimeout(r, 5));
@@ -108,15 +108,15 @@ test("a link made on /verify runs no command; a dashboard link code makes it com
   };
   const command = async () => await run("do", "text", "review: photocraft#4");
   await db.run(db.k.insertInto("main.access").values({ login: "merger", role: "maintainer" }));
-  assert.match(await command(), /need an AutoCraft login/, "a verify link with an access row still runs nothing");
+  assert.match(await command(), /need an ADD Auto login/, "a verify link with an access row still runs nothing");
 
   const { code } = await createLinkCode(db, keys, "merger");
   await run("link", "code", code);
-  assert.doesNotMatch(await command(), /need an AutoCraft login/);
+  assert.doesNotMatch(await command(), /need an ADD Auto login/);
 
   await flowAs("someone");
   assert.equal(await loginOf(db, keys, USER), "merger", "the dashboard link stays");
-  assert.doesNotMatch(await command(), /need an AutoCraft login/);
+  assert.doesNotMatch(await command(), /need an ADD Auto login/);
 });
 
 test("a start posted from another site is refused", async () => {

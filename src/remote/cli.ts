@@ -1,7 +1,7 @@
-// `autocraft-server remote cooloff clear <login>`: ends the cool-off of a login's helpers (src/remote/cooloff.ts).
-// `autocraft-server remote token <login>`: makes a Task Runner credential for a maintainer or operator and prints only the credential,
-// so it can be piped into `autocraft login --stdin` on the same host without anyone seeing it (no device login needed).
-// `autocraft-server remote test-call <login> [<repo>#<n>] [--slot]`: queues a one-line small-tier call bound to the login's own
+// `add-auto-server remote cooloff clear <login>`: ends the cool-off of a login's helpers (src/remote/cooloff.ts).
+// `add-auto-server remote token <login>`: makes a Task Runner credential for a maintainer or operator and prints only the credential,
+// so it can be piped into `add-auto login --stdin` on the same host without anyone seeing it (no device login needed).
+// `add-auto-server remote test-call <login> [<repo>#<n>] [--slot]`: queues a one-line small-tier call bound to the login's own
 // Task Runners (in a slot with --slot, else their own lane), waits for it and prints the lane that took it.
 import { audit } from "../dash/audit.ts";
 import { createToken, MCP_TOKENS_PER_LOGIN } from "../dash/mcp/tokens.ts";
@@ -19,12 +19,12 @@ const accessOf = async (db: Db, login: string): Promise<{ login: string; role: s
 
 export const commands = {
   remote: {
-    summary: "remote cooloff clear <login>: lets the login's helpers claim calls again after a cool-off; remote token <login> [--label <text>]: a Task Runner credential on stdout, for piping into autocraft login --stdin; remote test-call <login> [<repo>#<n>] [--slot]: a one-line call on the login's own Task Runner",
+    summary: "remote cooloff clear <login>: lets the login's helpers claim calls again after a cool-off; remote token <login> [--label <text>]: a Task Runner credential on stdout, for piping into add-auto login --stdin; remote test-call <login> [<repo>#<n>] [--slot]: a one-line call on the login's own Task Runner",
     async run(args: string[]): Promise<void> {
       if (args[0] === "token") return await makeToken(args.slice(1));
       if (args[0] === "test-call") return await testCall(args.slice(1));
       if (args[0] !== "cooloff" || args[1] !== "clear" || !args[2] || args.length > 3) {
-        console.error("usage: autocraft-server remote cooloff clear <login>");
+        console.error("usage: add-auto-server remote cooloff clear <login>");
         process.exit(1);
       }
       console.log(await clearCooloff(await openDb(), args[2], "cli") ? `cleared the cool-off of ${args[2]}` : `${args[2]} is not cooling off`);
@@ -32,7 +32,7 @@ export const commands = {
   },
 };
 
-const TOKEN_USAGE = "usage: autocraft-server remote token <login> [--label <text>] | autocraft login --stdin <dashboard url>   (stdout must not be a terminal)";
+const TOKEN_USAGE = "usage: add-auto-server remote token <login> [--label <text>] | add-auto login --stdin <dashboard url>   (stdout must not be a terminal)";
 
 async function makeToken(args: string[]): Promise<void> {
   const login = args[0];
@@ -66,7 +66,7 @@ async function makeToken(args: string[]): Promise<void> {
   console.error(`made Task Runner credential ${row.id} (${row.label ?? "no label"}) for ${login}; remove it on the Connect page`);
 }
 
-const TEST_CALL_USAGE = "usage: autocraft-server remote test-call <login> [<repo>#<n>] [--slot]";
+const TEST_CALL_USAGE = "usage: add-auto-server remote test-call <login> [<repo>#<n>] [--slot]";
 const TEST_CALL_WAIT_MS = 15 * 60_000;
 
 /**

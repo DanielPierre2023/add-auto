@@ -1,5 +1,5 @@
 // Databases for tests on either backend: SQLite files in the scratch directory by default, Postgres databases when
-// AUTOCRAFT_TEST_PG_URL names a server (`pnpm test:pg` starts a throwaway one). Every call makes a new empty database.
+// ADD_AUTO_TEST_PG_URL names a server (`pnpm test:pg` starts a throwaway one). Every call makes a new empty database.
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -9,10 +9,10 @@ import { connect } from "../src/db.ts";
 import { createFromTemplate, pgSuite } from "./pg-suite.ts";
 
 /** The Postgres server tests run against, if any. */
-export const TEST_PG_URL = process.env.AUTOCRAFT_TEST_PG_URL || undefined;
+export const TEST_PG_URL = process.env.ADD_AUTO_TEST_PG_URL || undefined;
 
 /** `skip` option for tests that need Postgres: false when a server is configured, otherwise the reason shown. */
-export const needsPg: false | string = TEST_PG_URL ? false : "needs Postgres: AUTOCRAFT_TEST_PG_URL is not set (pnpm test:pg runs these against a container)";
+export const needsPg: false | string = TEST_PG_URL ? false : "needs Postgres: ADD_AUTO_TEST_PG_URL is not set (pnpm test:pg runs these against a container)";
 
 /**
  * `skip` option for tests that need SQLite itself (a raw DatabaseSync, db.sync, sqlite_master, VACUUM, copying the
@@ -39,7 +39,7 @@ let n = 0;
 
 /**
  * A new empty database with `schema` run on it (statements both dialects accept). `dialect` defaults to Postgres when
- * AUTOCRAFT_TEST_PG_URL is set, else SQLite. Without a schema a Postgres database is created with its first open: `app`
+ * ADD_AUTO_TEST_PG_URL is set, else SQLite. Without a schema a Postgres database is created with its first open: `app`
  * makes it a copy of the migrated template, which costs a tenth of the migration. `empty` creates it at once and empty, for
  * a test that migrates it or reads `target` before it opens it.
  */
@@ -60,7 +60,7 @@ export async function testDatabase(schema = "", dialect: Db["dialect"] = TEST_PG
     if (schema) await (await open()).script(schema);
     return { dialect, file, target: file, open, close: closeAll };
   }
-  if (!TEST_PG_URL) throw new Error("testDatabase: Postgres needs AUTOCRAFT_TEST_PG_URL");
+  if (!TEST_PG_URL) throw new Error("testDatabase: Postgres needs ADD_AUTO_TEST_PG_URL");
   const admin = new URL(TEST_PG_URL);
   const name = `test_${process.pid}_${n++}_${randomBytes(3).toString("hex")}`;
   const server = await connectDb(admin.toString(), { role: "cli", migrate: false });

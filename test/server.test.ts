@@ -62,8 +62,8 @@ before(async () => {
   await addLogin(db, "cli", "viewer1", "viewer", null);
   await addLogin(db, "cli", "maint", "maintainer", null);
   const config = loadConfig({
-    AUTOCRAFT_DEV_AUTH: "1", AUTOCRAFT_LISTEN: "127.0.0.1:0", AUTOCRAFT_DB: join(dir, "dash.db"), AUTOCRAFT_DEV_PERMS: permsFile,
-    AUTOCRAFT_WEB_DIST: webDist,
+    ADD_AUTO_DEV_AUTH: "1", ADD_AUTO_LISTEN: "127.0.0.1:0", ADD_AUTO_DB: join(dir, "dash.db"), ADD_AUTO_DEV_PERMS: permsFile,
+    ADD_AUTO_WEB_DIST: webDist,
   });
   allRoutes = [...(await defaultRoutes()), ...testRoutes];
   const s = await startServer({ config, db, provider, routes: allRoutes });
@@ -134,7 +134,7 @@ describe("without a session", () => {
       assert.equal(page.status, 200, p);
       const html = await page.text();
       assert.ok(html.includes(`<meta http-equiv="refresh" content="0;url=/auth/signin?${new URLSearchParams({ return_to: p }).toString().replaceAll("&", "&amp;")}">`), p);
-      assert.match(html, /<meta property="og:image" content="[^"]*\/artcraft-mark\.png">/);
+      assert.match(html, /<meta property="og:image" content="[^"]*\/add-auto-mark\.png">/);
       assert.equal((await c.get(p, false)).status, 401, p);
     }
     for (const r of allRoutes.filter((r) => r.method === "POST")) {
@@ -336,7 +336,7 @@ describe("startup refusals", () => {
     return p;
   };
   const full = { github_client_id: "id", github_client_secret: "secret", session_key: "k".repeat(43) };
-  const env = (file: string) => ({ AUTOCRAFT_SECRETS_FILE: file, AUTOCRAFT_BASE_URL: "https://dash.example" });
+  const env = (file: string) => ({ ADD_AUTO_SECRETS_FILE: file, ADD_AUTO_BASE_URL: "https://dash.example" });
 
 
   test("a world- or group-readable, missing or incomplete secrets file", () => {
@@ -344,7 +344,7 @@ describe("startup refusals", () => {
     assert.throws(() => loadConfig(env(secrets(0o640, full))), /group or others/);
     assert.throws(() => loadConfig(env(join(dir, "missing.json"))), /not found/);
     assert.throws(() => loadConfig(env(secrets(0o600, { github_client_id: "id" }))), /missing/);
-    assert.throws(() => loadConfig({ AUTOCRAFT_SECRETS_FILE: secrets(0o600, full) }), /BASE_URL/);
+    assert.throws(() => loadConfig({ ADD_AUTO_SECRETS_FILE: secrets(0o600, full) }), /BASE_URL/);
     assert.equal(loadConfig(env(secrets(0o600, full))).baseUrl, "https://dash.example");
   });
 });

@@ -1,6 +1,6 @@
 // The worker API's route to the leading runner in Kubernetes. Every runner pod is ready, leader or standby, so the worker
-// API's Service has no selector: its one EndpointSlice (AUTOCRAFT_WORKER_ENDPOINTSLICE) names the leader, and the runner
-// that takes the lead writes its own pod IP (AUTOCRAFT_POD_IP) and worker API port into it. The leader checks the slice
+// API's Service has no selector: its one EndpointSlice (ADD_AUTO_WORKER_ENDPOINTSLICE) names the leader, and the runner
+// that takes the lead writes its own pod IP (ADD_AUTO_POD_IP) and worker API port into it. The leader checks the slice
 // again at every status beat of its lease and writes it again when it names anything else, so a failed write is tried
 // again at the next beat. A runner that loses the lead never touches the slice: the next leader overwrites it.
 //
@@ -26,7 +26,7 @@ export type WorkerEndpoint = { ns: string; name: string; ip: string; pod: string
 export type { EndpointStatus };
 
 /**
- * The slice this runner writes when it leads, from AUTOCRAFT_WORKER_ENDPOINTSLICE, AUTOCRAFT_POD_IP, AUTOCRAFT_POD_NAME
+ * The slice this runner writes when it leads, from ADD_AUTO_WORKER_ENDPOINTSLICE, ADD_AUTO_POD_IP, ADD_AUTO_POD_NAME
  * and the namespace of its service account; `listen` is the worker API's host:port. null when the feature is off;
  * throws when it is on but cannot work.
  */
@@ -34,7 +34,7 @@ export function workerEndpointFromEnv(listen: string, env: NodeJS.ProcessEnv = p
   const name = envVar("WORKER_ENDPOINTSLICE", env);
   if (!name) return null;
   const ip = envVar("POD_IP", env);
-  if (!ip) throw new Error("AUTOCRAFT_WORKER_ENDPOINTSLICE is set but AUTOCRAFT_POD_IP is not");
+  if (!ip) throw new Error("ADD_AUTO_WORKER_ENDPOINTSLICE is set but ADD_AUTO_POD_IP is not");
   const port = Number(listen.slice(listen.lastIndexOf(":") + 1));
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error(`no port in the worker API address ${listen}`);
   let ns: string;

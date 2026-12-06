@@ -244,7 +244,7 @@ test("comparing a duplicate set of pull requests reads their CI in sets", async 
   await expectFlat(unit(async (w, n) => {
     const prs = numbers(n);
     // A diff cache of its own: a cached diff is read without a fetch.
-    process.env.AUTOCRAFT_DIFF_CACHE = tmpdir("query-count-diffs");
+    process.env.ADD_AUTO_DIFF_CACHE = tmpdir("query-count-diffs");
     for (const i of prs) await w.pr(i, { ci: i % 2 ? "failure" : "success" });
     await fillEmbedHashes(w.db);
     const hash = new Map((await w.db.all(w.db.k.selectFrom("items").select(["number", "embed_hash"]).where("repo", "=", "app"))).map((r) => [Number(r.number), r.embed_hash!]));
@@ -265,7 +265,7 @@ test("comparing a duplicate set of pull requests reads their CI in sets", async 
       now: () => new Date(),
     };
     return async () => assert.equal((await runDupeCompare(w.db, {}, () => {}, deps)).compared, 1);
-  }), 2, 8).finally(() => { delete process.env.AUTOCRAFT_DIFF_CACHE; });
+  }), 2, 8).finally(() => { delete process.env.ADD_AUTO_DIFF_CACHE; });
 });
 
 test("calls a Task Runner runs cost their caller no write while nothing asks for a check", async () => {

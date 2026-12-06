@@ -1,4 +1,4 @@
-// `/autocraft account` (link, unlink, alerts, optout, optin), `status` (an item, or counts), `do` and `help`. Replies are visible to the caller only. Everything
+// `/add-auto account` (link, unlink, alerts, optout, optin), `status` (an item, or counts), `do` and `help`. Replies are visible to the caller only. Everything
 // they say about items and counts comes from the public status layer (src/public/status.ts).
 import { audit } from "./audit.ts";
 import { publicRepoNames, publicStats, publicStatus, type PublicStats, type PublicStatus } from "../public/status.ts";
@@ -30,7 +30,7 @@ export function formatStats(s: PublicStats): string {
   return [
     `Public repos: ${s.repo ?? "all"}`,
     `Open issues: ${s.openIssues}, open pull requests: ${s.openPrs}`,
-    `Merged in the last 7 days: ${s.mergedLast7Days} (${s.mergedByAutoCraftLast7Days} by AutoCraft)`,
+    `Merged in the last 7 days: ${s.mergedLast7Days} (${s.mergedByAddAutoLast7Days} by ADD Auto)`,
     `Reviews posted in the last 7 days: ${s.reviewsPostedLast7Days}`,
     `Median open-to-merge time, last 30 days: ${median}`,
     `Merge queue: ${s.queueLength}`,
@@ -68,15 +68,15 @@ export function doHelp(): string[] {
   ];
 }
 
-/** The lines of Help on sending commands: privately, in a channel, as a reply, and in the thread AutoCraft answers in. */
+/** The lines of Help on sending commands: privately, in a channel, as a reply, and in the thread ADD Auto answers in. */
 export function atHelp(): string[] {
   return [
-    t("`/autocraft do text:merge: photocraft#123 photocraft#456` sends it privately"),
-    t("`@AutoCraft review photocraft#123` in a watched channel sends it in public"),
-    t("Reply to a message that names items with `@AutoCraft review` for all of them, or name one"),
-    t("Reply to a message with `@AutoCraft status` for the status of the items it names"),
-    t("AutoCraft answers in a thread and posts each item's status and result there"),
-    t("In that thread, `@AutoCraft fix-up and merge` or a reply to AutoCraft acts on the thread's items"),
+    t("`/add-auto do text:merge: photocraft#123 photocraft#456` sends it privately"),
+    t("`@ADD Auto review photocraft#123` in a watched channel sends it in public"),
+    t("Reply to a message that names items with `@ADD Auto review` for all of them, or name one"),
+    t("Reply to a message with `@ADD Auto status` for the status of the items it names"),
+    t("ADD Auto answers in a thread and posts each item's status and result there"),
+    t("In that thread, `@ADD Auto fix-up and merge` or a reply to ADD Auto acts on the thread's items"),
   ];
 }
 
@@ -84,42 +84,42 @@ export function atHelp(): string[] {
 export const V2_TEXT_CHARS = 4000;
 export const CONTENT_CHARS = 2000;
 
-/** The sections of `/autocraft help`, each a heading and its lines. */
+/** The sections of `/add-auto help`, each a heading and its lines. */
 function helpSections(): string[] {
   return [
     [
       `**${t("Find issues")}**`,
-      t("`/autocraft search` searches existing issues by a few words"),
-      t("`/autocraft report` reports a bug or asks for a feature; AutoCraft helps write it"),
+      t("`/add-auto search` searches existing issues by a few words"),
+      t("`/add-auto report` reports a bug or asks for a feature; ADD Auto helps write it"),
       t("Right-click a message › Apps › Find issue searches with its text"),
-      t("`@AutoCraft <question>` in a watched channel replies with matching issues, in public"),
-      t("Reply to a message with `@AutoCraft` to search with its text"),
+      t("`@ADD Auto <question>` in a watched channel replies with matching issues, in public"),
+      t("Reply to a message with `@ADD Auto` to search with its text"),
     ],
     [
       `**${t("Status")}**`,
-      t("`/autocraft status item:photocraft#123` shows where an issue or pull request is"),
-      t("`/autocraft status` alone shows counts for the public repos"),
+      t("`/add-auto status item:photocraft#123` shows where an issue or pull request is"),
+      t("`/add-auto status` alone shows counts for the public repos"),
     ],
     [`**${t("Commands")}** ${t("(linked account with write access)")}`, ...atHelp(), ...doHelp()],
     [
       `**${t("Your account")}**`,
-      t("`/autocraft account action:link code:<code>` links your AutoCraft login (code: Link Discord in the dashboard menu)"),
-      t("`/autocraft account action:unlink` removes the link"),
-      t("`/autocraft account action:alerts state:on` (or off): direct messages when a workflow needs your answer"),
-      t("`/autocraft account action:optout` stops recording your messages and deletes the records"),
-      t("`/autocraft account action:optin` records them again"),
+      t("`/add-auto account action:link code:<code>` links your ADD Auto login (code: Link Discord in the dashboard menu)"),
+      t("`/add-auto account action:unlink` removes the link"),
+      t("`/add-auto account action:alerts state:on` (or off): direct messages when a workflow needs your answer"),
+      t("`/add-auto account action:optout` stops recording your messages and deletes the records"),
+      t("`/add-auto account action:optin` records them again"),
       t("Contributor role: press Verify in the role channel (needs a merged pull request)"),
     ],
     [
       `**${t("Privacy")}**`,
-      t("AutoCraft's reaction means it counted the message for the items it names"),
+      t("ADD Auto's reaction means it counted the message for the items it names"),
       t("Deleting a message deletes its record"),
     ],
   ].map((lines) => lines.join("\n"));
 }
 
 /**
- * `/autocraft help`: one text display per section with separators between them, and the privacy notice and terms as
+ * `/add-auto help`: one text display per section with separators between them, and the privacy notice and terms as
  * link buttons when the public base URL is known. The plain fallback keeps the whole sections that fit in `content`.
  */
 export function helpReply(baseUrl: string | null): Rendered {
@@ -167,7 +167,7 @@ export function installAccountCommands(ix: Interactions, deps: { db: Db; keys: D
   const mayRead = (call: Call): boolean => allow(`read:${keys.hash("author", call.userId ?? "?")}`, READ_LIMIT);
   const TOO_MANY = "Too many requests just now. Try again in a minute.";
   const def = {
-    name: "autocraft", type: 1 as const, description: "AutoCraft", dm_permission: false,
+    name: "add-auto", type: 1 as const, description: "ADD Auto", dm_permission: false,
     options: [
       { type: 1, name: "account", description: "Your Discord link, alerts and message recording", options: [
         { type: 3, name: "action", description: "What to do", required: true, choices: ACCOUNT_ACTIONS.map((a) => ({ name: a, value: a })) },
@@ -178,11 +178,11 @@ export function installAccountCommands(ix: Interactions, deps: { db: Db; keys: D
         { type: 3, name: "item", description: "For example photocraft#123; leave out for counts", max_length: 100 },
         { type: 3, name: "repo", description: "Counts for one repo; all public repos when both options are left out", autocomplete: true },
       ] },
-      { type: 1, name: "do", description: "Send a command to AutoCraft, for example: merge: photocraft#123", options: [{ type: 3, name: "text", description: "The command, then a colon and the items: review, urgent: photocraft#123 photocraft#456", required: true, max_length: 1000 }] },
-      { type: 1, name: "help", description: "What the AutoCraft bot can do" },
+      { type: 1, name: "do", description: "Send a command to ADD Auto, for example: merge: photocraft#123", options: [{ type: 3, name: "text", description: "The command, then a colon and the items: review, urgent: photocraft#123 photocraft#456", required: true, max_length: 1000 }] },
+      { type: 1, name: "help", description: "What the ADD Auto bot can do" },
     ],
   };
-  ix.command("autocraft account link", def, async (call) => {
+  ix.command("add-auto account link", def, async (call) => {
     if (!call.userId) return void (await call.edit({ content: "This command needs a Discord user." }));
     if (!mayTry(keys.hash("author", call.userId))) return void (await call.edit({ content: "Too many tries. Wait a minute." }));
     const code = call.option("code");
@@ -192,23 +192,23 @@ export function installAccountCommands(ix: Interactions, deps: { db: Db; keys: D
     await audit(db, login, "discord-link", login);
     await call.edit({ content: `Linked to ${plain(login)}` });
   });
-  ix.command("autocraft account unlink", null, async (call) => {
+  ix.command("add-auto account unlink", null, async (call) => {
     const n = call.userId ? await forgetLink(db, keys, call.userId) : 0;
     const signedIn = call.userId ? await forgetReporter(db, keys.hash("author", call.userId)) : false;
     const verify = call.userId ? await forgetVerifyRows(db, keys.hash("author", call.userId)) : 0;
     if (n || signedIn || verify) await audit(db, "discord", "discord-unlink", null, { by: "discord", link: n > 0, signedIn, verify });
     await call.edit({ content: n || signedIn || verify ? "Unlinked." : "This Discord account is not linked." });
   });
-  ix.autocomplete("autocraft status", async (call) => {
+  ix.autocomplete("add-auto status", async (call) => {
     if (call.focused()?.name !== "repo") return [];
     const typed = (call.focused()?.value ?? "").toLowerCase();
     return (await publicRepoNames(db)).filter((r) => r.toLowerCase().includes(typed)).map((r) => ({ name: r, value: r }));
   });
-  ix.command("autocraft do", null, async (call) => {
+  ix.command("add-auto do", null, async (call) => {
     if (!call.userId) return void (await call.edit({ content: "This command needs a Discord user." }));
     const login = await loginOf(db, keys, call.userId);
-    if (!login) return void (await call.edit({ content: t("Link your account first with /autocraft account action:link.") }));
-    if (!await mayCommand(db, keys, call.userId, login)) return void (await call.edit({ content: t("Commands need an AutoCraft login with write access. Nothing ran.") }));
+    if (!login) return void (await call.edit({ content: t("Link your account first with /add-auto account action:link.") }));
+    if (!await mayCommand(db, keys, call.userId, login)) return void (await call.edit({ content: t("Commands need an ADD Auto login with write access. Nothing ran.") }));
     // Discord has no item the text was written on, so the items come from the list in the text; a bare number from the channel (context.ts).
     const channelId = call.interaction.channel_id;
     let d = prepareDo(call.option("text") ?? "");
@@ -221,10 +221,10 @@ export function installAccountCommands(ix: Interactions, deps: { db: Db; keys: D
     const result = await runDo(db, keys, d, { userId: call.userId, login, messageId: call.interaction.id }, deps.read);
     await call.edit({ content: result.lines.join("\n").slice(0, 1990) || t("Nothing ran.") });
   });
-  ix.command("autocraft help", null, async (call) => {
+  ix.command("add-auto help", null, async (call) => {
     await deliver(help, (b) => call.edit(b));
   });
-  ix.command("autocraft account optout", null, async (call) => {
+  ix.command("add-auto account optout", null, async (call) => {
     if (!call.userId) return void (await call.edit({ content: "This command needs a Discord user." }));
     // Each opt-out opens every mention row to find the caller's: limited like code entries.
     if (!allow(`opt:${keys.hash("author", call.userId)}`, ATTEMPTS)) return void (await call.edit({ content: TOO_MANY }));
@@ -232,18 +232,18 @@ export function installAccountCommands(ix: Interactions, deps: { db: Db; keys: D
     if (r.changed || r.rows) await audit(db, "discord", "discord-optout", null, { rows: r.rows });
     const deleted = r.rows === 1 ? t("Deleted the record of 1 message that named an issue or pull request.") : t("Deleted {n} records of your messages that named issues or pull requests.", { n: r.rows });
     await call.edit({ content: [
-      r.changed ? t("You are opted out. AutoCraft no longer records your messages, flags them or reacts to them.") : t("You were already opted out."),
+      r.changed ? t("You are opted out. ADD Auto no longer records your messages, flags them or reacts to them.") : t("You were already opted out."),
       deleted,
-      t("Commands and searches you send to AutoCraft still work. `/autocraft account action:optin` turns recording back on."),
+      t("Commands and searches you send to ADD Auto still work. `/add-auto account action:optin` turns recording back on."),
     ].join("\n") });
   });
-  ix.command("autocraft account optin", null, async (call) => {
+  ix.command("add-auto account optin", null, async (call) => {
     if (!call.userId) return void (await call.edit({ content: "This command needs a Discord user." }));
     const changed = await optIn(db, keys, call.userId);
     if (changed) await audit(db, "discord", "discord-optin", null);
-    await call.edit({ content: changed ? t("You are opted in. AutoCraft records your new messages that name issues or pull requests again.") : t("You are not opted out.") });
+    await call.edit({ content: changed ? t("You are opted in. ADD Auto records your new messages that name issues or pull requests again.") : t("You are not opted out.") });
   });
-  ix.command("autocraft status", null, async (call) => {
+  ix.command("add-auto status", null, async (call) => {
     if (!mayRead(call)) return void (await call.edit({ content: TOO_MANY }));
     const item = call.option("item")?.trim();
     if (!item) {

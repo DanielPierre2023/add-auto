@@ -1,4 +1,4 @@
-// The build of an implementation: AutoCraft's own check findings go back to the same session as a follow-up and a clean
+// The build of an implementation: ADD Auto's own check findings go back to the same session as a follow-up and a clean
 // round makes it ready for its PR; findings that survive three follow-ups make it stuck, a blocker whose Try again answer
 // starts a new attempt with the answer's words as guidance. A restart at any await picks up from the rounds without a second
 // session in the workspace.
@@ -155,7 +155,7 @@ test("a restart after the turn's report and before the checks runs the checks on
   assert.deepEqual((await roundsOf(s.db, s.impl.id)).map((r) => r.kind), ["session", "checks"]);
 });
 
-test("tests that timed out are no verdict: the checks run again, a second no verdict is AutoCraft's to retry, and the retry runs the checks afresh", async () => {
+test("tests that timed out are no verdict: the checks run again, a second no verdict is ADD Auto's to retry, and the retry runs the checks afresh", async () => {
   const s = await setup();
   const timedOut = { "tests.exit": "124", "tests.txt": "" };
   s.override.set(1, timedOut);

@@ -14,7 +14,7 @@ import { pipeline } from "node:stream/promises";
 import { constants as zc, createZstdDecompress, zstdCompressSync, zstdDecompressSync } from "node:zlib";
 import { WARM_KEY } from "../worker/warm.ts";
 
-export const MANIFEST_FORMAT = "autocraft-warm-manifest";
+export const MANIFEST_FORMAT = "add-auto-warm-manifest";
 export const ROOTS = ["target", "cargo"] as const;
 export type RootName = (typeof ROOTS)[number];
 /** Where each root lives on disk. */
@@ -26,7 +26,7 @@ export const CARGO_SUBSET = ["registry/index", "registry/cache", "registry/src",
 export const DEFAULT_EXCLUDES = ["target/*/incremental", "target/*/*/incremental"];
 
 /** Written by a restore into the target dir to record what it was built with; a walk never lists it, so it never travels. */
-export const WARM_BASE_MARK = ".autocraft-warm-base.json";
+export const WARM_BASE_MARK = ".add-auto-warm-base.json";
 
 export const MAX_ENTRIES = 2_000_000;
 export const MAX_MANIFEST_BYTES = 1024 ** 3;
@@ -344,7 +344,7 @@ export type Latest = { version: 2; key: string; commit: string; sha256: string; 
  * The v2 signed statement. It has the shape of the v1 snapshot statement (signedText in src/worker/warm-sync.ts) with
  * the manifest's sha256 in place of the tarball's; the distinct first line keeps a v1 signature from passing as v2.
  */
-export const signedTextV2 = (key: string, r: Pick<Latest, "commit" | "sha256" | "stored" | "bytes">) => Buffer.from(`autocraft-warm-v2\n${key}\n${r.commit}\n${r.sha256}\n${r.stored}\n${r.bytes}`);
+export const signedTextV2 = (key: string, r: Pick<Latest, "commit" | "sha256" | "stored" | "bytes">) => Buffer.from(`add-auto-warm-v2\n${key}\n${r.commit}\n${r.sha256}\n${r.stored}\n${r.bytes}`);
 
 /** Loads a PEM key for latest.json; throws unless it is an Ed25519 key of the asked kind. */
 export function loadEd25519(pem: Buffer | string, kind: "public" | "private"): KeyObject {

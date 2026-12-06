@@ -1,5 +1,5 @@
 // Similar items and semantic search over the item embeddings that
-// `autocraft-server embed` writes. The vectors live in memory (src/embed/vectors.ts);
+// `add-auto-server embed` writes. The vectors live in memory (src/embed/vectors.ts);
 // the query text of a search, and an item that has no vector yet, are embedded
 // here with the same model.
 import type { SimilarHit } from "../../../web/src/api/types.ts";
@@ -74,7 +74,7 @@ async function embedOne(index: VectorIndex, text: string, role: "item" | "query"
 
 async function needVectors(db: Db, index: VectorIndex): Promise<void> {
   await index.ready(db);
-  if (!index.size) throw new HttpError(503, "No item embeddings yet: run autocraft-server embed.");
+  if (!index.size) throw new HttpError(503, "No item embeddings yet: run add-auto-server embed.");
 }
 
 export async function similar(db: Db, req: Req, index: VectorIndex, gate?: Semaphore): Promise<SimilarHit[]> {

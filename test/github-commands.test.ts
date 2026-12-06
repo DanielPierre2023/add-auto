@@ -12,7 +12,7 @@ import { validating } from "./gql.ts";
 import type { AppPermission } from "../src/remote/permission.ts";
 import * as kx from "../src/db/kx.ts";
 
-const SLUG = "autocraft-bot";
+const SLUG = "add-auto-bot";
 const SECRET = "hook-secret";
 const OP_ID = 101;
 
@@ -28,7 +28,7 @@ afterEach(() => current?.close());
 const bodies = new Map<number, string>();
 const payload = (o: { body: string; number?: number; login?: string; id?: number; comment?: number; action?: string; type?: string; pr?: boolean; repo?: string; created?: Date }) => (bodies.set(o.comment ?? 5000, o.body), {
   action: o.action ?? "created",
-  repository: { full_name: o.repo ?? "storytold/app", name: "app" },
+  repository: { full_name: o.repo ?? "DanielPierre2023/app", name: "app" },
   issue: { number: o.number ?? 1, ...(o.pr === false ? {} : { pull_request: { url: "x" } }) },
   comment: { id: o.comment ?? 5000, body: o.body, created_at: (o.created ?? new Date()).toISOString(), user: { login: o.login ?? OPERATOR, id: o.id ?? OP_ID, type: o.type ?? "User" } },
 });
@@ -43,7 +43,7 @@ function ghFake(code = 0) {
   const posted: { args: string[]; body: string }[] = [];
   const exec: Exec = async (_cmd, args, opts) => {
     posted.push({ args, body: String(opts?.input ?? "") });
-    return { code, stdout: code ? "" : "https://github.com/storytold/app/pull/1#issuecomment-9", stderr: code ? "boom" : "" };
+    return { code, stdout: code ? "" : "https://github.com/DanielPierre2023/app/pull/1#issuecomment-9", stderr: code ? "boom" : "" };
   };
   return { posted, exec };
 }
@@ -75,7 +75,7 @@ const parsed = (body: string | null, slug = SLUG) => parseComment(body, slug, { 
 describe("what counts as a command", () => {
   test("a line of its own addressed to the app, any case and spelling; `merge queue` reads as `merge`; a weight rides along", () => {
     assert.deepEqual(parsed(`@${SLUG} merge queue`), { kind: "commands", items: [], parts: [{ word: "merge" }] });
-    assert.deepEqual(parsed(`Looks good.\n\n  @Autocraft-Bot Merge-Queue!  \nthanks`), { kind: "commands", items: [], parts: [{ word: "merge" }] });
+    assert.deepEqual(parsed(`Looks good.\n\n  @Add-Auto-Bot Merge-Queue!  \nthanks`), { kind: "commands", items: [], parts: [{ word: "merge" }] });
     assert.deepEqual(parsed(`@${SLUG}[bot]: review weight 3`), { kind: "commands", items: [], parts: [{ word: "review" }, { word: "weight", weight: 3 }] });
     assert.equal(parsed(`@${SLUG} merge queue 42`)?.kind, "ambiguous", "text the parser cannot read runs nothing");
   });
@@ -148,7 +148,7 @@ describe("drainCommands", () => {
     assert.equal(r!.state, "done");
     assert.equal(r!.reply, "posted");
     assert.equal(gh.posted.length, 1);
-    assert.deepEqual(gh.posted[0]!.args.slice(0, 5), ["pr", "comment", "1", "--repo", "storytold/app"]);
+    assert.deepEqual(gh.posted[0]!.args.slice(0, 5), ["pr", "comment", "1", "--repo", "DanielPierre2023/app"]);
     assert.match(gh.posted[0]!.body, /^_Automated reply_\n\n@op /);
     assert.match(gh.posted[0]!.body, /Reviewing/);
     const audit = await w.db.all(w.db.k.selectFrom("audit").select(["action", "login"]).where("action", "in", ["github-command", "github-command-reply"]).orderBy(kx.rowid("audit")));

@@ -5,10 +5,10 @@
 # the same push as the code it deploys.
 #
 # Runs as the app user with cwd = the bare repo and GIT_DIR pointing at it.
-# AUTOCRAFT_BRANCH (default main) is the branch that deploys.
+# ADD_AUTO_BRANCH (default main) is the branch that deploys.
 set -euo pipefail
 
-branch="${AUTOCRAFT_BRANCH:-main}"
+branch="${ADD_AUTO_BRANCH:-main}"
 sha=""
 while read -r _old new ref; do
 	if [ "$ref" = "refs/heads/$branch" ]; then sha="$new"; fi
@@ -32,4 +32,4 @@ fi
 hook="$(mktemp "$(cd "$GIT_DIR/.." && pwd)/.post-receive-hook.XXXXXX")"
 trap 'rm -f "$hook"' EXIT
 git cat-file blob "$sha:deploy/hook.sh" >"$hook"
-AUTOCRAFT_BRANCH="$branch" AUTOCRAFT_DEPLOY_SHA="$sha" bash "$hook"
+ADD_AUTO_BRANCH="$branch" ADD_AUTO_DEPLOY_SHA="$sha" bash "$hook"

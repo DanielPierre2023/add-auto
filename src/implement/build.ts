@@ -1,4 +1,4 @@
-// The build bucket of the `implement` step: from a stored plan to a change that passes AutoCraft's checks, then the PR.
+// The build bucket of the `implement` step: from a stored plan to a change that passes ADD Auto's checks, then the PR.
 // A job does one unit and stores where it got: a session turn (state implementing, or fixing for a follow-up) and, when
 // time allows, the checks after it (checking); clean checks hand the attempt to the PR step (opening). Findings go back to
 // the same session, FOLLOW_UP_ROUNDS times at most; a follow-up its Task Runner no longer takes starts a fresh session on the
@@ -286,7 +286,7 @@ async function checksPhase(run: BuildRun, impl: Implementation, ws: { base: stri
   const all = await roundsNow(db, impl);
   const rounds = epochOf(all);
   const lastTurn = turnsOf(rounds).at(-1);
-  // Checks a restart cut off after they were stored count once: their rounds are the turn's result. AutoCraft's own retry of
+  // Checks a restart cut off after they were stored count once: their rounds are the turn's result. ADD Auto's own retry of
   // checks without a verdict runs them afresh.
   const retried = rounds.filter((r) => r.kind === "retry" && (r.result as Partial<RetryRound> | null)?.cause === "checks-no-verdict").at(-1);
   const since = rounds.filter((r) => r.kind === "checks" && (!lastTurn || r.id > lastTurn.id) && (!retried || r.id > retried.id)).map((r) => r.result as CheckRound);

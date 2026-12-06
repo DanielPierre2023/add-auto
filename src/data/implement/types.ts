@@ -28,8 +28,8 @@ export type ImplementBucket = (typeof IMPLEMENT_BUCKETS)[number];
  * `ask-failed`: posting or asking a stored plan's questions failed; the next job tries the write again from the stored plan.
  * `answer`: a person answered a question or stuck recommendation (AnswerRound).
  * `revise`: a revision of our open PR starts (ReviseRound); the turns and checks after it belong to that revision.
- * `start-failed`: the plan bucket's workspace did not start, before its model call (StartFailedRound); AutoCraft starts it again itself.
- * `retry`: the attempt stopped on a failure of AutoCraft's own and goes on by itself after a backoff (RetryRound), instead of asking.
+ * `start-failed`: the plan bucket's workspace did not start, before its model call (StartFailedRound); ADD Auto starts it again itself.
+ * `retry`: the attempt stopped on a failure of ADD Auto's own and goes on by itself after a backoff (RetryRound), instead of asking.
  */
 export const ROUND_KINDS = ["plan", "session", "follow-up", "checks", "refusal", "question", "guidance", "workspace", "ask-failed", "revise", "answer", "start-failed", "retry"] as const;
 export type RoundKind = (typeof ROUND_KINDS)[number];
@@ -88,9 +88,9 @@ export type AskFailedRound = { planRound: number; error: string };
 /** A `start-failed` round: why the workspace did not start. */
 export type StartFailedRound = { error: string };
 /**
- * A `retry` round: the stuck cause AutoCraft retries itself, its detail, whether a Task Runner lost the call, the states it went
+ * A `retry` round: the stuck cause ADD Auto retries itself, its detail, whether a Task Runner lost the call, the states it went
  * from and to, and `reset` for a revision that starts over on a tree reset to the change last pushed. `person`: the round of a
- * person's Try again on a stuck revision (`by` answered), which resets the tree too; it is no retry of AutoCraft's own.
+ * person's Try again on a stuck revision (`by` answered), which resets the tree too; it is no retry of ADD Auto's own.
  */
 export type RetryRound = { cause: string; detail: string | null; runner: boolean; from: string; to: string; reset?: boolean; person?: true; by?: string | null };
 export type PlanQuestion = { audience: QuestionAudience; text: string; options: { label: string; hint: string }[]; recommended: string | null };
@@ -125,7 +125,7 @@ export type PlanReply = {
 /** A ready plan's numbered parts (each with the files it changes) and, for a plan that asks, the sentence recommending an option. */
 export type PlanWorkflow = { parts: { title: string; files: string[] }[]; recommendation: string | null };
 
-/** The session's JSON report. AutoCraft trusts only its own checks; this says what the session claims. */
+/** The session's JSON report. ADD Auto trusts only its own checks; this says what the session claims. */
 export type SessionReport = {
   status: "done" | "blocked";
   summary: string;
@@ -155,9 +155,9 @@ export type IssueAttempt = {
   /** Heads of this attempt's `revise` rounds with a review or CI fix. */
   reviseHeads: string[];
   lastRevise: ReviseRound | null;
-  /** AutoCraft's own retry of a failed workspace start (src/implement/start-retry.ts): the failures in a row and when the next start is due; null when none is due. */
+  /** ADD Auto's own retry of a failed workspace start (src/implement/start-retry.ts): the failures in a row and when the next start is due; null when none is due. */
   startRetry: { failures: number; dueAt: number } | null;
-  /** AutoCraft's own retry of a stopped attempt (src/implement/start-retry.ts): its newest retry round's cause, its number and when it is due; null when none stands. */
+  /** ADD Auto's own retry of a stopped attempt (src/implement/start-retry.ts): its newest retry round's cause, its number and when it is due; null when none stands. */
   ownRetry: OwnRetry | null;
   /** Attempts of the issue per text_hash; empty while its only attempt is neither failed nor stuck. */
   textCounts: Record<string, number>;
@@ -175,7 +175,7 @@ export type ImplementFacts = {
 };
 export type ImplementationView = { impl: Implementation; attempts: number; rounds: ImplementationRound[] };
 export type ImplementStamp = { attempts: { id: number; state: ImplementationState; updatedAt: string }[]; rounds: { n: number; newest: string | null; length: number } };
-/** `stuck`: the stuck blocker the attempt's newest question round is, with its cause and AutoCraft's own retries before it; null when that round is none. */
+/** `stuck`: the stuck blocker the attempt's newest question round is, with its cause and ADD Auto's own retries before it; null when that round is none. */
 export type StuckStreakRow = { number: number; attempt: number; state: ImplementationState; prNumber: number | null; stuck: { cause: string; retried: number | null } | null };
 
 export type StartAttempt = { repo: string; number: number; queuedBy: string; textHash: string; baseSha?: string | null };

@@ -1,14 +1,14 @@
 // The project: one repo the list pages are narrowed to, or null for every repo. The server narrows its list routes to the
-// `x-autocraft-scope` header. The picked project is saved in the browser; a list page's URL names its project first
+// `x-add-auto-scope` header. The picked project is saved in the browser; a list page's URL names its project first
 // (a `repo` parameter), so a copied link shows the same list, and opening one leaves the pick as it was.
 // Every other page (an item, settings) has no project and shows every repo.
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { matchPath, useLocation, useSearchParams } from "react-router-dom";
 
-export const SCOPE_HEADER = "x-autocraft-scope";
+export const SCOPE_HEADER = "x-add-auto-scope";
 /** The name that stands for every repo in an old `/projects/all` link. */
 export const ALL = "all";
-const KEY = "autocraft:scope";
+const KEY = "add-auto:scope";
 
 const read = (): string | null => {
   try {

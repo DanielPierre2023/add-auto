@@ -48,7 +48,7 @@ export type Scope = {
   hidden: HiddenRepos;
   /** Quiet security PRs; empty for staff. */
   quiet: Set<Ref>;
-  /** Logins AutoCraft posts as. */
+  /** Logins ADD Auto posts as. */
   own: Set<string>;
   perms: Map<string, Permission>;
 };
@@ -94,7 +94,7 @@ export type ItemBase = {
   repo: string; number: number; kind: "pr" | "issue"; title: string; author: string | null; state: string; updatedAt: string; mergedAt: string | null; closedAt: string | null; planState: string | null; itemState: string | null;
   phase: string | null; score: number | null; weight: number | null; workflowState: string | null; hasRecommendation: boolean; startedBy: string | null;
   approvedBy: string | null; stoppedBy: string | null; lastEvent: WorkflowEventKind | null;
-  /** When and how AutoCraft merged it, in the list of those. */
+  /** When and how ADD Auto merged it, in the list of those. */
   merged?: { at: string; how: "rule" | "approval" | "batch" };
 };
 export type ItemRowFacts = {

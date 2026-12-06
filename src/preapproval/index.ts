@@ -172,7 +172,7 @@ export class PreapprovalRefused extends Error {
 
 /**
  * A person dropped plan parts (`titles`): the parts-only fix-up requests of the PR (src/core/evidence.ts askedParts) lose them, as the
- * person's word wins over the fix-up AutoCraft asked for. A request is never changed under a try that may be reading it: it is withdrawn,
+ * person's word wins over the fix-up ADD Auto asked for. A request is never changed under a try that may be reading it: it is withdrawn,
  * and one with parts left is asked again with those, at the same head and for the same merge leg. What a withdrawn try made is not pushed
  * (src/fixup/index.ts checks the request right before the push; its lint run takes no withdrawn request). A leg whose request is withdrawn
  * with no part left goes back to review at the head it was at, so the merge goes on there.
@@ -476,7 +476,7 @@ async function noteOnce(db: Db, p: Row, head: string, note: string, line: string
   await say(db, p.repo, p.number, line);
 }
 
-/** What AutoCraft's push to `cur` was when our own pushes alone lead there from `from`; null for a head someone else pushed, or pushed under ours. */
+/** What ADD Auto's push to `cur` was when our own pushes alone lead there from `from`; null for a head someone else pushed, or pushed under ours. */
 function ownPush(pf: PassFacts, ref: string, from: string | null, cur: string): string | null {
   const pushes = pf.pushes.get(ref) ?? [];
   return from !== null && from !== cur && chainsOwn(pushes, from, cur) ? pushes.find((x) => x.to === cur)?.what ?? null : null;

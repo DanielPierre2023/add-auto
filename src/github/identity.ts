@@ -28,7 +28,7 @@ export async function githubIdentity(db: Db): Promise<GithubIdentity> {
 }
 
 /**
- * Why `actor` may not act on `repo` in the maintainer workflow (start, answer, approve a merge, stop), or null: an AutoCraft login with
+ * Why `actor` may not act on `repo` in the maintainer workflow (start, answer, approve a merge, stop), or null: an ADD Auto login with
  * the operator or maintainer role, live write access, and the app identity, so merges and closes run as the person.
  */
 export const actRefusal = async (db: Db, actor: { login: string | null; canWrite(repo: string): Promise<boolean> }, repo: string): Promise<access.ActRefusal | null> =>
@@ -154,7 +154,7 @@ export function botUserId(slug: string, token: () => Promise<string>, base: stri
 }
 
 /**
- * The author and committer of commits AutoCraft creates in `repo`. On a repo on the app's identity that is the app's bot
+ * The author and committer of commits ADD Auto creates in `repo`. On a repo on the app's identity that is the app's bot
  * user (`<slug>[bot]`), which is also the login its comments carry; otherwise the box account `box` reads.
  */
 export async function commitIdentity(

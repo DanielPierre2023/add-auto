@@ -48,7 +48,7 @@ const reviewed = async (w: Awaited<ReturnType<typeof approvedReview>>, head: str
   }));
 
 test("the author's commits on an approved PR are reviewed: an unchanged diff carries the review, in scope goes on, out of scope asks", async () => {
-  process.env.AUTOCRAFT_DIFF_CACHE = join(tmpdir("author-round"), "cache");
+  process.env.ADD_AUTO_DIFF_CACHE = join(tmpdir("author-round"), "cache");
   const { deps } = prRepo(tmpdir("author-round-git"));
   const w = await approvedReview();
   // The review at the approved head, made by another runner process: this one has no diff cached for it.

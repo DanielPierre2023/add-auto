@@ -16,7 +16,7 @@ import { startServer } from "../src/dash/server/index.ts";
 import { FakeProvider } from "../src/dash/server/provider.ts";
 import { MCP_TOKENS_PER_LOGIN } from "../src/dash/mcp/tokens.ts";
 import { SCRATCH } from "./scratch.ts";
-import { connectDb } from "./helpers/raw-db.ts";
+import { connectDb, trackUpstreamRepos } from "./helpers/raw-db.ts";
 import { excluded } from "../src/db/kx.ts";
 
 mkdirSync(SCRATCH, { recursive: true });
@@ -26,6 +26,7 @@ const permsFile = join(dir, "perms.json");
 writeFileSync(permsFile, JSON.stringify({ boss: { photocraft: "admin" }, op2: { photocraft: "admin" }, maint: { photocraft: "write", secretcraft: "read" } }));
 
 const db = await connectDb(dbFile);
+await trackUpstreamRepos(db);
 let base = "";
 let close: () => Promise<void>;
 
@@ -75,7 +76,7 @@ before(async () => {
   await addLogin(db, "cli", "pal", "maintainer", null);
   await addLogin(db, "cli", "op2", "operator", null);
   await scopeToTracked(db);
-  const config = loadConfig({ AUTOCRAFT_DEV_AUTH: "1", AUTOCRAFT_LISTEN: "127.0.0.1:0", AUTOCRAFT_DB: dbFile, AUTOCRAFT_DEV_PERMS: permsFile });
+  const config = loadConfig({ ADD_AUTO_DEV_AUTH: "1", ADD_AUTO_LISTEN: "127.0.0.1:0", ADD_AUTO_DB: dbFile, ADD_AUTO_DEV_PERMS: permsFile });
   const feedbackLimiter = new RateLimiter(60, 3600_000);
   const s = await startServer({ config, db, provider: new FakeProvider(permsFile), routes: apiRoutes() });
   base = s.url;
@@ -238,7 +239,7 @@ describe("transport", () => {
     const t = await tokenFor("maint");
     const init = await rpc(t, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } });
     assert.equal(init.body.result.protocolVersion, "2025-06-18");
-    assert.equal(init.body.result.serverInfo.name, "autocraft");
+    assert.equal(init.body.result.serverInfo.name, "add-auto");
     assert.match(init.body.result.instructions, /untrusted/);
     assert.equal((await rpc(t, "initialize", { protocolVersion: "1999-01-01" })).body.result.protocolVersion, "2025-06-18");
     const tools = (await rpc(t, "tools/list")).body.result.tools.map((x: { name: string }) => x.name).sort();
@@ -308,7 +309,7 @@ describe("tools", () => {
     assert.deepEqual(rows.map((r: { item: string }) => r.item), ["photocraft#8"]);
     assert.equal(rows[0].stopped, "cannot-push: maintainers may not modify the branch");
     assert.deepEqual(rows[0].fixes, [{ file: "src/brush.rs", change: "Drop the unused import" }]);
-    assert.equal(rows[0].github, "https://github.com/storytold/photocraft/pull/8");
+    assert.equal(rows[0].github, "https://github.com/DanielPierre2023/photocraft/pull/8");
     assert.deepEqual(data((await call(t, "list_fixups", { repo: "filmcraft" })).text), []);
     assert.equal((await call(await viewerToken(), "list_fixups", { repo: "secretcraft" })).isError, true);
     const repos = data((await call(t, "list_repos")).text);
@@ -361,7 +362,7 @@ describe("answering", () => {
     assert.ok((await toolNames(answering_)).includes("command"));
     const r = await call(answering_, "command", { item: "photocraft#10", text: "stop" });
     assert.equal(r.isError, false, r.text);
-    assert.match(r.text, /Commands wait until AutoCraft acts on GitHub as the person/);
+    assert.match(r.text, /Commands wait until ADD Auto acts on GitHub as the person/);
     for (const row of (await b.json<McpTokens>("GET", "/api/mcp/tokens")).tokens) await b.json("POST", "/api/mcp/tokens/revoke", { id: row.id });
   });
 
@@ -374,7 +375,7 @@ describe("answering", () => {
     assert.equal((await b.req("POST", "/api/signout")).status < 400, true);
     await db.run(db.k.deleteFrom("repo_permissions").where("login", "=", "boss"));
     const r = await call(t, "command", { item: "photocraft#10", text: "stop" });
-    assert.match(r.text, /no write access to storytold\/photocraft/);
+    assert.match(r.text, /no write access to DanielPierre2023\/photocraft/);
     assert.match(r.text, /sign in to the dashboard/);
   });
   });

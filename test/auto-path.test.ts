@@ -18,7 +18,7 @@ afterEach(() => current?.close());
 /** The world, and the model calls made in it. */
 async function fresh(): Promise<{ w: World; calls: string[] }> {
   const calls: string[] = [];
-  process.env.AUTOCRAFT_DIFF_CACHE = join(tmpdir("auto-path"), "cache");
+  process.env.ADD_AUTO_DIFF_CACHE = join(tmpdir("auto-path"), "cache");
   const w = current = await (await (await world()).repo()).models((input) => { calls.push(input); return JSON.stringify({ ref: "app#1", findings: [], searched: "callers" }); });
   return { w, calls };
 }

@@ -162,7 +162,7 @@ const TERMINAL = ["out-of-scope", "integration", "backlog", "held-backlog", "clo
 
 /** An approved item's merge leg is at work, or the next workflow pass starts it (or blocks the item). */
 const underWay = (w: PrRows): boolean => !!w.workflow?.approvedBy && w.workflow.state !== "blocked" && w.workflow.state !== "recommending";
-/** System waits on AutoCraft's own steps: each ends only while the step it names can still run. */
+/** System waits on ADD Auto's own steps: each ends only while the step it names can still run. */
 const OWN_WAITS: Record<string, (c: Case) => boolean> = {
   "the pre-merge review": ({ w, f }) => (!!f.premerge && !f.premerge.hasFindings) || underWay(w),
   verification: ({ f }) => ["planned", "running"].includes(f.verification?.state ?? ""),

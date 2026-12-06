@@ -1,13 +1,13 @@
 /**
  * The SQLite test suite on Postgres (`pnpm test:pg:suite`). test/suite-preload.ts calls `install()` in every process
- * when AUTOCRAFT_TEST_PG_URL is set; from then on `connectDb(<SQLite path or :memory:>)` opens a Postgres database:
+ * when ADD_AUTO_TEST_PG_URL is set; from then on `connectDb(<SQLite path or :memory:>)` opens a Postgres database:
  *
  * - The same resolved path gives the same database, so a test that reopens a file (or a child process given the path
- *   in AUTOCRAFT_DB) sees its data. `:memory:` always gives a new one.
+ *   in ADD_AUTO_DB) sees its data. `:memory:` always gives a new one.
  * - Each database is a copy of a template migrated to the app schema and triggers once per server and schema stamp
  *   (`t_tmpl_<stamp>`), so opening one costs a CREATE DATABASE, not a migration. The copy is of files (STRATEGY
  *   FILE_COPY), about a third of the cost of the default copy through the WAL.
- * - Names are `t_<run>_<key>`: the first process that opens one sets AUTOCRAFT_TEST_PG_RUN, children it spawns inherit
+ * - Names are `t_<run>_<key>`: the first process that opens one sets ADD_AUTO_TEST_PG_RUN, children it spawns inherit
  *   it and share its databases, and that process drops all of the run's databases when its event loop empties.
  * - The process's database role becomes "dashboard" (8 connections per handle), not the CLI's single connection.
  *
@@ -18,7 +18,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { resolve } from "node:path";
 import { setDbRole, setTestDbRedirect } from "../src/db/role.ts";
 
-const SERVER = process.env.AUTOCRAFT_TEST_PG_URL || undefined;
+const SERVER = process.env.ADD_AUTO_TEST_PG_URL || undefined;
 
 /** Whether this process runs the suite on Postgres. */
 export let pgSuite = false;
@@ -34,7 +34,7 @@ const urlOf = (name: string): string => {
 
 async function withClient<T>(url: string, fn: (c: import("pg").Client) => Promise<T>): Promise<T> {
   const pg = (await import("pg")).default;
-  const c = new pg.Client({ connectionString: url, application_name: "autocraft-test-suite" });
+  const c = new pg.Client({ connectionString: url, application_name: "add-auto-test-suite" });
   await c.connect();
   try {
     return await fn(c);
@@ -76,7 +76,7 @@ export async function createFromTemplate(name: string): Promise<void> {
   await withClient(SERVER!, (c) => c.query(`CREATE DATABASE ${name} TEMPLATE ${tmpl} STRATEGY FILE_COPY`));
 }
 
-let run = process.env.AUTOCRAFT_TEST_PG_RUN;
+let run = process.env.ADD_AUTO_TEST_PG_RUN;
 let owner = false;
 let memory = 0;
 const created = new Map<string, Promise<string>>();
@@ -84,7 +84,7 @@ const created = new Map<string, Promise<string>>();
 function runId(): string {
   if (!run) {
     run = `${process.pid.toString(36)}${randomBytes(2).toString("hex")}`;
-    process.env.AUTOCRAFT_TEST_PG_RUN = run;
+    process.env.ADD_AUTO_TEST_PG_RUN = run;
     owner = true;
     process.on("beforeExit", dropRun);
   }

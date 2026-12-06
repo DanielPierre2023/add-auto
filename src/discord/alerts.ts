@@ -99,7 +99,7 @@ export function buildWorkflowMessage(w: ItemWorkflow, title: string, baseUrl: st
   lines.push(w.state === "blocked" && w.blocker ? t("Stopped at a blocker: {blocker}.", { blocker: blockerLabel(w.blocker) }) : t("Waiting for an answer."));
   const rec = recommendationLine(w.rec);
   if (rec) lines.push(soft(rec, 600));
-  lines.push(t("Answer with /autocraft do, for example: yes {ref}", { ref: item }));
+  lines.push(t("Answer with /add-auto do, for example: yes {ref}", { ref: item }));
   if (baseUrl) lines.push(`${baseUrl.replace(/\/+$/, "")}/items/${encodeURIComponent(w.repo)}/${w.number}`);
   return lines.join("\n").slice(0, 1990);
 }
@@ -261,13 +261,13 @@ export class Alerts {
   }
 }
 
-/** `/autocraft account action:alerts state:on|off`. */
+/** `/add-auto account action:alerts state:on|off`. */
 export function installAlertCommands(ix: Interactions, alerts: Alerts): void {
   const { db, keys, rest } = alerts.deps;
-  ix.command("autocraft account alerts", null, async (call: Call) => {
+  ix.command("add-auto account alerts", null, async (call: Call) => {
     if (!call.userId) return void (await call.edit({ content: "This command needs a Discord user." }));
     const login = await loginOf(db, keys, call.userId);
-    if (!login) return void (await call.edit({ content: "Link your account first with /autocraft account action:link." }));
+    if (!login) return void (await call.edit({ content: "Link your account first with /add-auto account action:link." }));
     const state = call.option("state");
     if (state !== "on" && state !== "off") return void (await call.edit({ content: "Alerts need the option state: on or off." }));
     if (state === "off") {

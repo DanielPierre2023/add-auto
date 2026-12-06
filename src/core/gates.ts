@@ -94,7 +94,7 @@ function standingRefusal(f: PrFacts | ItemFacts, a: Want, writes: boolean): Perm
   const params = { login: s.login, repo: f.repo };
   if (s.standing === "no") return refuse("actor-gone", `${s.login}, whom the work on ${f.repo}#${f.number} acts for, can no longer act on ${f.repo}; a maintainer there answers, approves or starts it again`, params);
   if (!writes) return null;
-  if (s.boxIdentity) return refuse("box-identity", "Started work runs as the person who started it only through the GitHub App; an operator switches AutoCraft to it", params);
+  if (s.boxIdentity) return refuse("box-identity", "Started work runs as the person who started it only through the GitHub App; an operator switches ADD Auto to it", params);
   return s.standing === "unknown" ? refuse("actor-unknown", `GitHub has not answered on ${s.login}'s access to ${f.repo}`, params) : null;
 }
 
@@ -128,7 +128,7 @@ export function gatePermission(f: PrFacts | ItemFacts, a: Want, by: By): Permiss
     const asks = pr?.may.workflow?.blocker;
     return unapproved("blocked", `The workflow asks again${asks ? `: ${asks}` : ""}`, asks ? { blocker: asks } : {});
   }
-  // A PR whose workflow waits for its author's push (src/workflow/types.ts AuthorAsk) gets no work of AutoCraft's but its bookkeeping and the comment to them.
+  // A PR whose workflow waits for its author's push (src/workflow/types.ts AuthorAsk) gets no work of ADD Auto's but its bookkeeping and the comment to them.
   if (pr && pr.may.workflow?.waitsForAuthor && !GOES_ON.has(a.kind)) return unapproved("author-ask", "The workflow waits for the author's push");
   // A stage that stopped itself on the item's repo (circuit breaker) writes nothing there until it is resumed, whoever asks.
   const stage = tripStageOf(a);
@@ -143,7 +143,7 @@ export function gatePermission(f: PrFacts | ItemFacts, a: Want, by: By): Permiss
   const writes = need === "merge" || need === "push" || a.kind === "implement";
   const gone = GOES_ON.has(a.kind) ? null : standingRefusal(f, a, writes);
   if (gone) return gone;
-  if (pr && writes && !headAccepted(pr)) return unapproved("unaccepted-head", `The author pushed commits after the workflow accepted the head; they are reviewed before ${need === "merge" ? "the merge" : "AutoCraft pushes"}.`);
+  if (pr && writes && !headAccepted(pr)) return unapproved("unaccepted-head", `The author pushed commits after the workflow accepted the head; they are reviewed before ${need === "merge" ? "the merge" : "ADD Auto pushes"}.`);
   if (commander !== null) return { ok: true, as: "app", by: { kind: "person", login: commander } };
   if (!need) return { ok: true, as: "app", by: null };
   if (pr && (need === "merge" || need === "push")) {

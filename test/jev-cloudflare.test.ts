@@ -31,7 +31,7 @@ test("Workers AI stands in for the jev command: answers and usage come back, a r
   const tokenFile = join(dir, "token");
   writeFileSync(tokenFile, "secret-token\n");
   chmodSync(tokenFile, 0o600);
-  const cfg = jevCloudflareConfig({ AUTOCRAFT_JEV_CLOUDFLARE_ACCOUNT: "acct", AUTOCRAFT_JEV_CLOUDFLARE_TOKEN_FILE: tokenFile })!;
+  const cfg = jevCloudflareConfig({ ADD_AUTO_JEV_CLOUDFLARE_ACCOUNT: "acct", ADD_AUTO_JEV_CLOUDFLARE_TOKEN_FILE: tokenFile })!;
   try {
     const ok = await askJevCloudflare(cfg, JSON.stringify({ state: { a: 1 }, questions: { security: {} }, model: "jev-latest" }), 5000, base);
     assert.equal(ok.code, 0);

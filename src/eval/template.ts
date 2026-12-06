@@ -7,7 +7,7 @@ import type { EvalCause, EvalEvidence } from "../data/eval/index.ts";
 import type { EvalFinding } from "./prompt.ts";
 import { DETECTOR_RULES, type Detector } from "./detect.ts";
 
-export const EVAL_LABEL = { name: "autocraft-eval", color: "5319e7", description: "Found by AutoCraft's hourly self-evaluation" };
+export const EVAL_LABEL = { name: "add-auto-eval", color: "5319e7", description: "Found by ADD Auto's hourly self-evaluation" };
 export const EVAL_BODY_MAX = 6000;
 /** Records an issue or comment lists. */
 export const RECORDS_SHOWN = 12;

@@ -1,4 +1,4 @@
-// autocraft-server classify | classify current | classify-sample | classify-referee | classify-compare
+// add-auto-server classify | classify current | classify-sample | classify-referee | classify-compare
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { band, compareReport, itemUrl, loadReference, loadRows, pairUp, ref, type Pair } from "./report.ts";
@@ -32,7 +32,7 @@ function need(f: Record<string, string>, name: string): string {
   return f[name]!;
 }
 
-// autocraft-server classify current [<run>]: shows the current run, or makes <run> the current one.
+// add-auto-server classify current [<run>]: shows the current run, or makes <run> the current one.
 async function current(args: string[]): Promise<void> {
   const db = await openDb();
   const [run] = args;

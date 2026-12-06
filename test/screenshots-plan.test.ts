@@ -16,7 +16,7 @@ import * as kx from "../src/db/kx.ts";
 
 mkdirSync(SCRATCH, { recursive: true });
 const dir = mkdtempSync(join(SCRATCH, "shots-plan-"));
-process.env.AUTOCRAFT_ARTIFACT_DIR = join(dir, "artifacts");
+process.env.ADD_AUTO_ARTIFACT_DIR = join(dir, "artifacts");
 const T0 = "2026-01-01T00:00:00Z";
 const HEAD = "a".repeat(40);
 const BASE = "b".repeat(40);
@@ -84,7 +84,7 @@ let planCalls = 0;
 /** One open PR (#7) with a take review and green CI, touching a UI file. */
 async function fresh(): Promise<Db> {
   const db = await connectDb(join(mkdtempSync(join(dir, "db-")), "t.db"));
-  process.env.AUTOCRAFT_DIFF_CACHE = mkdtempSync(join(dir, "diffs-"));   // the diff cache is keyed by head, so each case has its own
+  process.env.ADD_AUTO_DIFF_CACHE = mkdtempSync(join(dir, "diffs-"));   // the diff cache is keyed by head, so each case has its own
   planCalls = 0;
   await db.run(db.k.insertInto("items").values({ repo: "app", number: 7, kind: "pr", state: "OPEN", title: "Show size", author: "someone", additions: 5, deletions: 0, head_oid: HEAD, created_at: T0, updated_at: T0 }));
   await db.run(db.k.insertInto("opus_reviews").values({ repo: "app", number: 7, head_oid: HEAD, run_id: "rv", at: T0, model: "m", verdict: "take", reason: "ok", fixes: "[]", sure: 1, mode: "full" }));
@@ -133,7 +133,7 @@ describe("runVerify with screenshots", () => {
     assert.equal(planCalls, 0);
     assert.equal((await runs(db)).length, 0);
     await db.run(db.k.deleteFrom("verifications"));
-    process.env.AUTOCRAFT_DIFF_CACHE = mkdtempSync(join(dir, "diffs-"));
+    process.env.ADD_AUTO_DIFF_CACHE = mkdtempSync(join(dir, "diffs-"));
     await runVerify(db, { repo: "app" }, () => {}, deps(UI_DIFF));
     assert.equal(planCalls, 1);
     const run = (await db.get(db.k.selectFrom("screenshot_runs").select(["state", "head_task_id", "base_task_id"]).where("repo", "=", "app").where("number", "=", 7).where("head_sha", "=", HEAD)))!;

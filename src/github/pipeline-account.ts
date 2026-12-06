@@ -1,4 +1,4 @@
-// The pipeline's own account: the box account's user, which AutoCraft assigns items to when it claims work and whose login
+// The pipeline's own account: the box account's user, which ADD Auto assigns items to when it claims work and whose login
 // marks its past comments. It is always asked of GitHub as the box account (`gh api user` with this process's own
 // environment). A GraphQL `viewer` or a read or write lane answers as the app's bot under `github_identity = app`, and an
 // app has no user and cannot be assigned.

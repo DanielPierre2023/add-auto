@@ -53,7 +53,7 @@ export type FileDeps = { db: Db; log: (line: string) => void };
 export const PER_LOGIN = 3;
 export const PER_REPO = 30;
 export const DAILY_WRITES = 50;
-export const FOOTER = "Filed from Discord with AutoCraft.";
+export const FOOTER = "Filed from Discord with ADD Auto.";
 export const AUDIT_ACTION = "discord-issue-open";
 export const BOT_ACTION = "discord-issue-bot";
 /** The `login` of a `discord_filed` row the GitHub App filed; no GitHub login has parentheses, so it never meets a reporter's own. The per-person limit counts by `reporter`. */
@@ -192,7 +192,7 @@ export async function fileIssue(deps: FileDeps, req: FileRequest, hooks: FileHoo
   }
 }
 
-/** Removes the person's GitHub sign-in (on /autocraft account action:unlink and `discord forget --user`) and queues its token's revoke. Returns whether one existed. */
+/** Removes the person's GitHub sign-in (on /add-auto account action:unlink and `discord forget --user`) and queues its token's revoke. Returns whether one existed. */
 export async function forgetReporter(db: Db, reporter: string): Promise<boolean> {
   return await forgetReporterRow(db, reporter);
 }
@@ -217,7 +217,7 @@ export function creditName(name: string): string {
   return t || "a Discord member";
 }
 
-export const botFooter = (name: string): string => `Reported on Discord by ${creditName(name)}. Filed by AutoCraft on their behalf.`;
+export const botFooter = (name: string): string => `Reported on Discord by ${creditName(name)}. Filed by ADD Auto on their behalf.`;
 
 const botWrites = (db: Db, since: string): Promise<number> => countAudit(db, { action: [AUDIT_ACTION, BOT_ACTION], since, not: { state: "failed" } });
 
@@ -265,7 +265,7 @@ export async function fileAsBot(deps: FileDeps, req: BotRequest, hooks: Pick<Fil
       if (e instanceof IssueError && !e.clear) filed = !e.unsettled;
       log(`discord: filing as the app failed: ${String((e as Error).message ?? e).slice(0, 200)}`);
       // The installation no longer reaches the repo (the app was removed from it, or from its owner).
-      if (e instanceof IssueError && e.noAccess) return { status: "refused", reason: "AutoCraft can no longer file issues in this repo." };
+      if (e instanceof IssueError && e.noAccess) return { status: "refused", reason: "ADD Auto can no longer file issues in this repo." };
       if (e instanceof IssueError && !e.clear) return { status: "refused", reason: "GitHub could not be reached. Try again in a minute." };
       // No token (GitHub 5xx, network, rate limit): nothing was sent, so the slot is freed.
       if (e instanceof IssueError && e.unsent) return { status: "refused", reason: "GitHub could not be reached. Try again in a minute." };

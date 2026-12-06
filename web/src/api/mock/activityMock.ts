@@ -20,7 +20,7 @@ export function createActivityMock(): Pick<Api, "activity"> {
     activity(q = {}) {
       const kinds = q.kinds?.length ? new Set<string>(q.kinds) : null;
       if (q.since === "mock") return wait({ unchanged: true as const, stamp: "mock" });
-      let list = ALL.filter((e) => (kinds ? kinds.has(e.kind) : !DEFAULT_OFF.has(e.kind)) && (!q.repo || e.item.repo === q.repo) && (!q.autocraftOnly || e.actor.type !== "person"));
+      let list = ALL.filter((e) => (kinds ? kinds.has(e.kind) : !DEFAULT_OFF.has(e.kind)) && (!q.repo || e.item.repo === q.repo) && (!q.addAutoOnly || e.actor.type !== "person"));
       if (q.cursor) {
         const i = list.findIndex((e) => `${e.at}|${e.id}` === q.cursor);
         list = i < 0 ? list : list.slice(i + 1);

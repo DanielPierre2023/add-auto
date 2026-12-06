@@ -15,7 +15,7 @@
 //   stop / no, wait / hold for now   a message that only says to hold, with nothing else asked for, is a hold
 //
 // Ordinary phrasing reads as the same commands (normalise): politeness and approval around a command ("looks good, can you merge
-// it please"), the other words in vocab.ts (land, park, carry on, skip ...), "it's a dupe of #12" after a close, conditions AutoCraft
+// it please"), the other words in vocab.ts (land, park, carry on, skip ...), "it's a dupe of #12" after a close, conditions ADD Auto
 // applies anyway beside a merge ("once CI is green", "when ready"), exceptions to a yes ("yes except 3", "all but the export change"),
 // number words, ordinals and ranges for parts ("drop the second one", "fix 1 to 3", "fix both"), and a typo of one letter in a
 // command word of five letters or more. Negation, hedges and questions (not, don't, never, maybe, perhaps, unless, should, could we,
@@ -81,7 +81,7 @@ export function listForm(text: string, repo?: string): { words: string; items: I
   return read.items.length && !read.bad.length ? { words: m[1]!.trim(), items: read.items } : null;
 }
 
-/** Reads text written to AutoCraft. */
+/** Reads text written to ADD Auto. */
 export function parse(text: string, opts: ParseOptions = {}): Parsed {
   let s = text.trim().replace(/[\u2018\u2019]/g, "'");
   const names = [opts.slug ?? []].flat().filter(Boolean);

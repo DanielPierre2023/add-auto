@@ -1,4 +1,4 @@
-// The reply box under a conversation: the same words as a GitHub comment to AutoCraft. Enter sends, Shift+Enter starts a new line.
+// The reply box under a conversation: the same words as a GitHub comment to ADD Auto. Enter sends, Shift+Enter starts a new line.
 import { useRef, useState } from "react";
 import { ArrowUpIcon, CircleNotchIcon } from "@phosphor-icons/react";
 import { t } from "../../../../../src/i18n/index.ts";
@@ -45,8 +45,8 @@ export function ChatComposer({ open, blocked, onSend, draftKey }: { open: boolea
             rows={1}
             value={text}
             disabled={!!blocked}
-            aria-label={open ? t("Reply to go ahead, or say what to do instead") : t("Reply to AutoCraft")}
-            placeholder={blocked ?? (open ? t("Reply to go ahead, or say what to do instead…") : t("Reply to AutoCraft…"))}
+            aria-label={open ? t("Reply to go ahead, or say what to do instead") : t("Reply to ADD Auto")}
+            placeholder={blocked ?? (open ? t("Reply to go ahead, or say what to do instead…") : t("Reply to ADD Auto…"))}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Escape" && text) e.preventDefault();

@@ -28,7 +28,7 @@ test("a defect that does not block is filed in one follow-up issue before the me
   const due = await kinds(w);
   assert.ok(due.includes("followups") && !due.includes("merge") && !due.includes("fixup:premerge"), due.join(", "));
   const made: string[][] = [];
-  const exec = async (_c: string, args: string[]) => { made.push(args); return { code: 0, stdout: args[1] === "create" ? "https://github.com/storytold/app/issues/77\n" : "", stderr: "" }; };
+  const exec = async (_c: string, args: string[]) => { made.push(args); return { code: 0, stdout: args[1] === "create" ? "https://github.com/DanielPierre2023/app/issues/77\n" : "", stderr: "" }; };
   const deps = { exec, now: () => new Date(), lane: appLane(w.gh.querier) };
   const s = await runPremergeFollowups(w.db, { repo: "app" }, () => {}, deps);
   assert.deepEqual(s.filed, ["app#1"]);
@@ -84,7 +84,7 @@ test("a blocking defect, or one stored before defects were classed, gets the aut
 test("a later head of ours with the same follow-up posts nothing, and its merge goes on", async () => {
   const w = await approvedWith(NOT_BLOCKING);
   const made: string[][] = [];
-  const exec = async (_c: string, args: string[]) => { made.push(args); return { code: 0, stdout: args[1] === "create" ? "https://github.com/storytold/app/issues/77\n" : "", stderr: "" }; };
+  const exec = async (_c: string, args: string[]) => { made.push(args); return { code: 0, stdout: args[1] === "create" ? "https://github.com/DanielPierre2023/app/issues/77\n" : "", stderr: "" }; };
   const deps = { exec, now: () => new Date(), lane: appLane(w.gh.querier) };
   assert.deepEqual((await runPremergeFollowups(w.db, { repo: "app" }, () => {}, deps)).filed, ["app#1"]);
   // A push of ours (a base update) moves the head; the new head's pre-merge review finds the same defect.
@@ -125,7 +125,7 @@ async function approvedReview(o: { head?: string; verdict: "take-fix" | "hold"; 
 /** Runs the follow-up step once; returns its summary and the bodies it posted. */
 async function file(w: World) {
   const bodies: string[] = [];
-  const exec = async (_c: string, args: string[], o?: { input?: string }) => { bodies.push(o?.input ?? ""); return { code: 0, stdout: args[1] === "create" ? "https://github.com/storytold/app/issues/77\n" : "", stderr: "" }; };
+  const exec = async (_c: string, args: string[], o?: { input?: string }) => { bodies.push(o?.input ?? ""); return { code: 0, stdout: args[1] === "create" ? "https://github.com/DanielPierre2023/app/issues/77\n" : "", stderr: "" }; };
   const s = await runPremergeFollowups(w.db, { repo: "app" }, () => {}, { exec, now: () => new Date(), lane: appLane(w.gh.querier) });
   return { s, posted: bodies.join("\n") };
 }

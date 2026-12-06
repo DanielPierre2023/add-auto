@@ -66,7 +66,7 @@ class FakeKube implements Partial<KubeApi> {
 const kube = new FakeKube();
 const api = kube as unknown as KubeApi;
 
-const settings = { image: "autocraft:test", toolchainImages: { "rust-stable": "toolchain:test" } };
+const settings = { image: "add-auto:test", toolchainImages: { "rust-stable": "toolchain:test" } };
 await createEnv(db, { id: "plain", label: "Plain", kind: "kubernetes", slots: 2, settings }, "op");
 await createEnv(db, { id: "mirrored", label: "Mirrored", kind: "kubernetes", slots: 2, settings: { ...settings, crateMirror: "10.43.0.9" } }, "op");
 await db.script("INSERT INTO tracked_repos (name, pipeline) VALUES ('open-app', 1)");

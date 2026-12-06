@@ -26,7 +26,7 @@ const RULES: [prefix: string, topics: Topic[]][] = [
   ["item-trace:", TRACE],
   // The item page is the trace plus the header (labels, Discord, holds) and the GitHub side; it also asks `since` its last stamp.
   ["item-page:", [...new Set<Topic>([...TRACE, "discord", "ranks"])]],
-  // The item chat: messages, AutoCraft's replies and work, GitHub and Discord lines; it also asks `since` its last stamp.
+  // The item chat: messages, ADD Auto's replies and work, GitHub and Discord lines; it also asks `since` its last stamp.
   ["item-chat:", [...new Set<Topic>([...TRACE, "chat", "conversations", "workflows", "discord"])]],
   // The Live board: jobs, model calls (their progress lines too), build tasks (each step's log) and integration batches.
   ["live", ["jobs", "agents", "tasks", "queue", "remote-helpers"]],
@@ -36,7 +36,7 @@ const RULES: [prefix: string, topics: Topic[]][] = [
   ["maintain-item:", ["workflows", "trace", "items", "workflow-events", "dupes", "security", "outside", "plans", "limits", "preapprovals", "access", "settings", "repos"]],
   ["maintain-repos", ["workflows", "items", "repos", "limits", "settings", "access"]],
   ["maintain-stats:", withSlot("items", "stages", "reviews", "usage", "repos")],
-  // The list of the pull requests AutoCraft merged: each merge moves the queue topic.
+  // The list of the pull requests ADD Auto merged: each merge moves the queue topic.
   ["maintain-items:merged:", ["queue", "access", "repos"]],
   ["maintain-browse:", ["workflows", "workflow-events", "items", "checks", "ranks", "classify", "dupes", "discord", "reviews", "outside", "access", "security", "repos"]],
   ["author-stats:", ["items", "access", "repos"]],

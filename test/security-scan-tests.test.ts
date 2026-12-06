@@ -87,7 +87,7 @@ describe("scan tests", () => {
       assert.equal(t.head_sha, SHA);
       assert.equal(t.priority, -5);
       assert.equal(t.number, null);
-      assert.match(t.patch!, /^diff --git a\/crates\/psd\/tests\/autocraft_regression_[0-9a-f]{10}\.rs /);
+      assert.match(t.patch!, /^diff --git a\/crates\/psd\/tests\/add_auto_regression_[0-9a-f]{10}\.rs /);
     }
     const kinds = (await db.all(db.k.selectFrom("security_calls").select("kind").where("scan_id", "=", id).where("finding_number", "=", rows[0]!.number).orderBy("id"))).map((c) => c.kind);
     assert.deepEqual(kinds, ["verify", "test"]);

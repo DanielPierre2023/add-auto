@@ -36,7 +36,7 @@ export function issueTitle(title: string): string {
 /** Why a title or body must not be filed: it names the product or the pipeline's account. Null when it is fine. */
 export function refusal(texts: string[], login: string): string | null {
   const all = texts.join("\n");
-  if (/autocraft/i.test(all)) return "the text names the product";
+  if (/add-auto/i.test(all)) return "the text names the product";
   if (login && new RegExp(`(?<![\\w-])${login.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`, "i").test(all)) return "the text names the pipeline's account";
   return null;
 }

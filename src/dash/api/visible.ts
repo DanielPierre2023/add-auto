@@ -50,7 +50,7 @@ export async function allVisibleRepos(db: Db, req: Req): Promise<string[]> {
   return p;
 }
 
-/** Owner of each visible repo that is not storytold's; the web app builds GitHub links from it. */
+/** Owner of each visible repo that is not DanielPierre2023's; the web app builds GitHub links from it. */
 export async function repoOwners(db: Db, req: Req): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
   for (const r of await allVisibleRepos(db, req)) if (ownerOf(r) !== DEFAULT_OWNER) out[r] = ownerOf(r);

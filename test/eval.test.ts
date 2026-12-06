@@ -66,8 +66,8 @@ test("a real defect is filed once; new evidence becomes one comment a day on tha
   const gh: { args: string[]; input: string }[] = [];
   const exec: Exec = async (_cmd, args, o) => {
     gh.push({ args, input: String((o as { input?: string } | undefined)?.input ?? "") });
-    if (args[0] === "issue" && args[1] === "create") return { code: 0, stdout: "https://github.com/storytold/app/issues/501\n", stderr: "" };
-    if (args[0] === "issue" && args[1] === "comment") return { code: 0, stdout: "https://github.com/storytold/app/issues/501#issuecomment-1\n", stderr: "" };
+    if (args[0] === "issue" && args[1] === "create") return { code: 0, stdout: "https://github.com/DanielPierre2023/app/issues/501\n", stderr: "" };
+    if (args[0] === "issue" && args[1] === "comment") return { code: 0, stdout: "https://github.com/DanielPierre2023/app/issues/501#issuecomment-1\n", stderr: "" };
     return { code: 0, stdout: "", stderr: "" };
   };
   const file = (now: number) => runEvalFiling(w.db, { repo: "app", by: { operator: OPERATOR } }, () => {}, { exec, now: () => new Date(now) });
@@ -75,7 +75,7 @@ test("a real defect is filed once; new evidence becomes one comment a day on tha
 
   assert.deepEqual((await file(NOW)).filed, [501]);
   const created = calls("create")[0]!;
-  assert.ok(created.args.includes("autocraft-eval"));
+  assert.ok(created.args.includes("add-auto-eval"));
   assert.ok(!created.input.includes("secretcraft") && created.input.includes("src/remote/calls.ts:120"));
 
   await saveEvalCauses(w.db, [{ ...(await loadEvalCauses(w.db)).get("queued-call:fixup")!, seen: 5, evidence: cause(5, 5).evidence }]);
@@ -93,13 +93,13 @@ test("posted text carries no known login (bare, mentioned, in code or a path), h
   await w.db.run(w.db.k.insertInto("remote_helpers").values({ token_id: 7, login: "dana-k", readiness: "ready", harness: "claude", models: "{}", reserve: "{}", reported_at: NOW, slots: 1, busy: 0 }));
   await w.db.run(w.db.k.insertInto("access").values({ login: "bob-dev", role: "maintainer" }));
   await w.db.run(w.db.k.insertInto("repos").values({ name: "secretrepo", visibility: "private", default_branch: "main" }));
-  const baseUrl = process.env.AUTOCRAFT_BASE_URL;
-  process.env.AUTOCRAFT_BASE_URL = "https://dash.example-host.dev";
+  const baseUrl = process.env.ADD_AUTO_BASE_URL;
+  process.env.ADD_AUTO_BASE_URL = "https://dash.example-host.dev";
   const finding: EvalFinding = {
     real_defect: true, severity: "medium", title: "Approval by dana-k never reaches the queue",
     cause: "The answer from dana-k (mentioned as @dana-k, then @someone-else) is read by `src/core/answer.ts`; write to dana@example.org or see http://runner.internal:8080/jobs/9.",
     evidence: [{ where: "src/core/answer.ts:40", what: "drops the answer of dana-k" }],
-    fix: "Queue the answer. Seen as `@dana-k` in /home/dana-k/x, /Users/jdoe/y and C:\\Users\\jdoe\\z, users/bob-dev, dana-k/pub, github.com/dana-k/x, k8s.example-host.dev, autocraft-db.craft.svc.cluster.local:5432 and `secretrepo.git`.",
+    fix: "Queue the answer. Seen as `@dana-k` in /home/dana-k/x, /Users/jdoe/y and C:\\Users\\jdoe\\z, users/bob-dev, dana-k/pub, github.com/dana-k/x, k8s.example-host.dev, add-auto-db.craft.svc.cluster.local:5432 and `secretrepo.git`.",
   };
   await saveEvalCauses(w.db, [{
     key: "answer-ran-nothing", detector: "answer-ran-nothing", summary: "s", state: "investigated", firstSeen: iso(NOW - H), lastSeen: iso(NOW), seen: 1,
@@ -108,13 +108,13 @@ test("posted text carries no known login (bare, mentioned, in code or a path), h
   }]);
   const posted: string[] = [];
   const exec: Exec = async (_cmd, args, o) => {
-    if (args[0] === "issue" && args[1] === "create") { posted.push(args.join(" "), String((o as { input?: string } | undefined)?.input ?? "")); return { code: 0, stdout: "https://github.com/storytold/app/issues/9\n", stderr: "" }; }
+    if (args[0] === "issue" && args[1] === "create") { posted.push(args.join(" "), String((o as { input?: string } | undefined)?.input ?? "")); return { code: 0, stdout: "https://github.com/DanielPierre2023/app/issues/9\n", stderr: "" }; }
     return { code: 0, stdout: "", stderr: "" };
   };
   try {
     assert.deepEqual((await runEvalFiling(w.db, { repo: "app", by: { operator: OPERATOR } }, () => {}, { exec, now: () => new Date(NOW) })).filed, [9]);
   } finally {
-    if (baseUrl === undefined) delete process.env.AUTOCRAFT_BASE_URL; else process.env.AUTOCRAFT_BASE_URL = baseUrl;
+    if (baseUrl === undefined) delete process.env.ADD_AUTO_BASE_URL; else process.env.ADD_AUTO_BASE_URL = baseUrl;
   }
   const text = posted.join("\n");
   for (const gone of ["dana-k", "bob-dev", "jdoe", "someone-else", "@", "dana@example.org", "runner.internal", "example-host", "svc.cluster", "secretrepo"]) assert.ok(!text.includes(gone), `${gone} is posted`);

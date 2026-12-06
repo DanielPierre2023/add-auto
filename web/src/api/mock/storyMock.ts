@@ -2,7 +2,7 @@
 import type { HistoryEntry, ItemPageData, TimelineEntry, ItemRef } from "../types";
 
 export type ResultTone = "ok" | "warn" | "bad" | "neutral" | "accent";
-/** A compact result card of the AutoCraft side: Verify, Fix-ups, Pre-merge review, Classifiers, Duplicates. `earlier` holds older results of the same kind. */
+/** A compact result card of the ADD Auto side: Verify, Fix-ups, Pre-merge review, Classifiers, Duplicates. `earlier` holds older results of the same kind. */
 export interface ResultCard {
   id: string;
   kind: "verify" | "fixup" | "premerge" | "postmerge" | "classifiers" | "duplicates" | "security" | "patch-checks" | "actions";
@@ -31,10 +31,10 @@ export function withTimeline(p: MockPage): ItemPageData {
     const review = /^Opus review/.test(h.step) ? reviews.reduce<(typeof reviews)[number] | null>((b, r) => (!b || Math.abs(Date.parse(r.at) - Date.parse(h.at)) < Math.abs(Date.parse(b.at) - Date.parse(h.at)) ? r : b), null) : null;
     if (review) return line(h.id, h.at, "opus", "Opus", "review", `Opus review: ${review.verdict.replace("take-fix", "take with fixes")}${review.sure ? "" : ", unsure"}`, { major: true, reviewId: review.id, costUsd: h.costUsd, calls: h.calls, tone: review.verdict === "take" ? "ok" : "warn" });
     if (h.kind === "decision") return line(h.id, h.at, "person", "aiongg", "person", `chose: ${h.outcome}`, { major: true });
-    if (h.kind === "write") return line(h.id, h.at, "harness", "AutoCraft", "github", `${h.step}: ${h.outcome}`, { githubId: h.writeId, costUsd: h.costUsd });
-    return line(h.id, h.at, "harness", "AutoCraft", "job", `${h.step}: ${h.outcome}`, { costUsd: h.costUsd, calls: h.calls });
+    if (h.kind === "write") return line(h.id, h.at, "harness", "ADD Auto", "github", `${h.step}: ${h.outcome}`, { githubId: h.writeId, costUsd: h.costUsd });
+    return line(h.id, h.at, "harness", "ADD Auto", "job", `${h.step}: ${h.outcome}`, { costUsd: h.costUsd, calls: h.calls });
   });
-  for (const r of results) if (["verify", "fixup", "premerge", "postmerge"].includes(r.kind)) out.push(line(`result:${r.id}`, r.at, "harness", "AutoCraft", r.kind === "fixup" ? "fixup" : "review", `${r.title}: ${r.outcome}`, { major: true, tone: TONE[r.tone], lines: r.detail ? [r.detail] : [] }));
+  for (const r of results) if (["verify", "fixup", "premerge", "postmerge"].includes(r.kind)) out.push(line(`result:${r.id}`, r.at, "harness", "ADD Auto", r.kind === "fixup" ? "fixup" : "review", `${r.title}: ${r.outcome}`, { major: true, tone: TONE[r.tone], lines: r.detail ? [r.detail] : [] }));
   out.push(...(extra ?? []));
   out.sort((a, b) => a.at.localeCompare(b.at));
   return { ...rest, screenshots: rest.screenshots ?? [], timeline: out };

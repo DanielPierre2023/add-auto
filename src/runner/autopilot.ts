@@ -108,7 +108,7 @@ const firstByRepo = (items: Planned[]): Map<string, Planned> => {
 
 /**
  * Repos with a PR of ours we broke come first, then repos with work of ours in flight, then the rest, each group in the given order:
- * a job takes one repo, so finishing what AutoCraft started beats starting new work.
+ * a job takes one repo, so finishing what ADD Auto started beats starting new work.
  */
 function flightFirst(plans: PlanSet, repos: string[]): string[] {
   const broke = new Set(plans.prs.filter((p) => p.facts.brokeByUs && p.plan.actions.some(isWork)).map((p) => p.facts.repo));
@@ -748,7 +748,7 @@ const LANE_CODE: Omit<Lane, "steps">[] = [
         .map((repo) => { const j = work.get(repo)!; return { step: "implement", params: { repo, number: j.number, bucket: j.bucket } }; });
     },
     topScore: async (db, ctx) => bestScore([...(await implementWork(db, ctx.tracked, await plansOf(db, ctx))).values()].map((j) => j.score)),
-    // AutoCraft's own retry of a stopped implementation falls due with no input changing: the lane runs again at its time, also
+    // ADD Auto's own retry of a stopped implementation falls due with no input changing: the lane runs again at its time, also
     // after an idle job (start-retry.ts).
     extra: async (db) => [...(await loadDueOwnRetries(db, Date.now()))].sort(([a], [b]) => a.localeCompare(b)).map(([repo, at]) => `${repo}=${at}`).join(","),
   },
@@ -940,7 +940,7 @@ const LANE_CODE: Omit<Lane, "steps">[] = [
     detect: async (db, { tracked }) => (await nightlyRepos(db, tracked)).map((repo) => ({ step: "nightly", params: { repo } })),
   },
   {
-    // The hourly self-evaluation of AutoCraft's own records, while the setting eval_repo names a tracked repo (also one whose Pipeline switch is off).
+    // The hourly self-evaluation of ADD Auto's own records, while the setting eval_repo names a tracked repo (also one whose Pipeline switch is off).
     name: "eval",
     topics: [],
     // Every tracked repo: the eval repo's Pipeline switch is usually off (its merges wait for a maintainer).
@@ -1208,7 +1208,7 @@ export async function pipelineState(db: Db): Promise<Omit<PipelineState, "outsid
 
 export type PlanOptions = {
   lanes?: Lane[]; nowMs?: number; log?: (line: string) => void;
-  /** Keep facts between passes on this connection and reload only what changed (the runner's worker); AUTOCRAFT_PLAN_SHADOW=throw turns it on for every pass. */
+  /** Keep facts between passes on this connection and reload only what changed (the runner's worker); ADD_AUTO_PLAN_SHADOW=throw turns it on for every pass. */
   incremental?: boolean;
 };
 
@@ -1255,7 +1255,7 @@ async function detectPass(db: Db, opts: PlanOptions, steps: Map<string, StepDef>
   const proposals: Proposal[] = [];
   const t0 = performance.now();
   const { untaken, cap } = read;
-  const ctx = await planCtx(db, opts.incremental === true || process.env.AUTOCRAFT_PLAN_SHADOW === "throw", read.own);
+  const ctx = await planCtx(db, opts.incremental === true || process.env.ADD_AUTO_PLAN_SHADOW === "throw", read.own);
   ctx.detected = new Map();
   ctx.untaken = untaken;
   const loadMs = performance.now() - t0;

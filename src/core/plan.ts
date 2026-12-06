@@ -138,7 +138,7 @@ export type ReviewFacts = {
   head: string;
   at: string;
   verdict: string;
-  /** Unsure at this head or anywhere in the chain of heads AutoCraft pushed it from: only a hand-over of a PR approved for merge lets it merge. */
+  /** Unsure at this head or anywhere in the chain of heads ADD Auto pushed it from: only a hand-over of a PR approved for merge lets it merge. */
   unsure: boolean;
   reason: string;
   /** Number of fixes the pipeline makes: no person dropped them, and on a PR approved for merge they block it. */
@@ -186,7 +186,7 @@ export type PrFacts = {
   reviewOwed?: boolean;
   /** Why a due review waits (src/review/gate.ts): an open blocker, CI at the head not finished or not passed, the PR's daily review cap, or the minimum time since its last review. */
   reviewHold?: { kind: "blocked" | "ci" | "cap" | "interval" | "failed"; wait: string; /** When a timed wait ends (ms). */ until?: number; /** A ci hold whose head's CI has failed. */ red?: boolean; person?: boolean };
-  /** AutoCraft has its own work on this PR: one of its pushes (fix-up, CI fix, base merge) at or since the reviewed head, a stored lint patch, or the PR is our own fix PR. It ends when the PR is closed; selection also drops it while the plan waits on a person (see inFlightNow). */
+  /** ADD Auto has its own work on this PR: one of its pushes (fix-up, CI fix, base merge) at or since the reviewed head, a stored lint patch, or the PR is our own fix PR. It ends when the PR is closed; selection also drops it while the plan waits on a person (see inFlightNow). */
   inFlight?: boolean;
   /** Our push moved this open PR off its mirrored head and no sync has run since (the mirror's updatedAt is not after the push). */
   pushedOff?: boolean;
@@ -306,7 +306,7 @@ export type PrFacts = {
   statementConflicts: { id: number; where: string; text: string; reason: string }[];
   /** The PR's head branch may be pushed to (source of the maintainer flag follows `checksHere`). */
   pushable: boolean;
-  /** Heads the PR was pushed from by AutoCraft, newest first, starting with the reviewed head. */
+  /** Heads the PR was pushed from by ADD Auto, newest first, starting with the reviewed head. */
   pushChain: string[];
   /** For a conflicting open PR: what fix-up does and the base branch. */
   conflict: { bucket: string; base: string; /** The base branch name is one fix-up may merge. */ baseOk: boolean; /** When a capped bucket ends, or an ask-retry bucket's comment is due again (ms). */ until?: number; } | null;
@@ -349,7 +349,7 @@ export type PrFacts = {
   postmerge: { mergedAt: string; head: string | null; why: LandedWhy | null; since: string; review: { at: string; error: string | null } | null } | null;
   /** The batch the reviewed head is in. */
   batch: "batch-checking" | "in-batch" | "batch-failed" | null;
-  /** The PR is one AutoCraft opened to fix main CI. */
+  /** The PR is one ADD Auto opened to fix main CI. */
   mainFix: boolean;
   /**
    * The implementation (src/implement) whose PR this is: the latest attempt that opened it, with its issue, its state and the
@@ -358,7 +358,7 @@ export type PrFacts = {
    */
   implementation?: {
     issue: number; state: string; revisedHeads: string[];
-    /** A revision AutoCraft goes on with itself after a stop of its own (src/implement/start-retry.ts): the retry's number, and when (ms) it is due. */
+    /** A revision ADD Auto goes on with itself after a stop of its own (src/implement/start-retry.ts): the retry's number, and when (ms) it is due. */
     ownRetry?: { n: number; dueAt: number };
     /** Who the issue's live implement workflow runs for (src/workflow/work.ts settlerOf); null while none is live. */
     queuedBy: string | null;
@@ -517,9 +517,9 @@ export type ItemFacts = {
       asked: "author" | "maintainer" | null;
       /** The attempt's PR is open. */
       prOpen: boolean;
-      /** AutoCraft starts the attempt's plan again itself after its workspace did not start (src/implement/start-retry.ts): the failures in a row, and when (ms) the next start is due. */
+      /** ADD Auto starts the attempt's plan again itself after its workspace did not start (src/implement/start-retry.ts): the failures in a row, and when (ms) the next start is due. */
       startRetry?: { failures: number; dueAt: number };
-      /** AutoCraft goes on with the attempt itself after a stop of its own (src/implement/start-retry.ts): the retry's number, and when (ms) it is due. */
+      /** ADD Auto goes on with the attempt itself after a stop of its own (src/implement/start-retry.ts): the retry's number, and when (ms) it is due. */
       ownRetry?: { n: number; dueAt: number };
     } | null;
     /** Live implementations in the repo other than this issue's. */

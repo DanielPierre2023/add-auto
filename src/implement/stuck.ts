@@ -1,10 +1,10 @@
 // A stuck implementation is a workflow blocker (a step failing twice): the attempt moves to `stuck` with a `question` round
-// that says why and what AutoCraft can do next: Try again (a new attempt; on our open PR, the same revision again) and Open as
+// that says why and what ADD Auto can do next: Try again (a new attempt; on our open PR, the same revision again) and Open as
 // draft PR (only when the change passes the PR step's diff check). Try again is recommended when it is offered. A maintainer's
 // answer is an `answer` round after it, which the next build job carries out (applyStuckAnswer); closing the issue or PR,
 // stopping and the backlog are commands of their own. Three attempts per issue text version at most get Try again.
 //
-// A stop on a failure of AutoCraft's own (OWN) asks nobody at first: the attempt goes back to where its step starts again and
+// A stop on a failure of ADD Auto's own (OWN) asks nobody at first: the attempt goes back to where its step starts again and
 // runs after a backoff (start-retry.ts), and only the stop after the retries asks. Three implementations in a row on a repo
 // that end stuck on the item's own cause, or failed without a PR, trip the repo's Implement breaker (`implement:<repo>`) until a
 // person resumes it; a stop of our own neither counts nor breaks that row. Three issues in a row whose implementations stopped
@@ -39,8 +39,8 @@ export const STUCK_CAUSES = {
   "no-report": "The session did not reply with its report",
   blocked: "The session could not finish",
   "needs-dependency": "The change needs a dependency the workspace does not have",
-  "checks-failing": "AutoCraft's checks still fail after three follow-up rounds",
-  "checks-no-verdict": "AutoCraft's checks gave no verdict twice (timeout, killed or did not run)",
+  "checks-failing": "ADD Auto's checks still fail after three follow-up rounds",
+  "checks-no-verdict": "ADD Auto's checks gave no verdict twice (timeout, killed or did not run)",
   "no-change": "The session finished without changing anything",
   "diff-refused": "The change touches what an implementation may not change",
   "push-failed": "Pushing the branch failed repeatedly",
@@ -50,7 +50,7 @@ export const STUCK_CAUSES = {
 export type StuckCause = keyof typeof STUCK_CAUSES;
 
 /**
- * Whose failure each stop is: `ours` when AutoCraft's own machinery failed (a model or Task Runner call, the workspace, the checks
+ * Whose failure each stop is: `ours` when ADD Auto's own machinery failed (a model or Task Runner call, the workspace, the checks
  * harness, a push or a GitHub write), which a later run may get past by itself; `theirs` when the item's change or the session's
  * judgement stopped it, which needs a person.
  */
@@ -74,7 +74,7 @@ export const STUCK_OPTIONS = {
 } as const satisfies Record<string, QuestionOption>;
 
 /** The `question` round of a stuck attempt: the blocker's options, and why it stopped. */
-/** `retried`: AutoCraft's own retries of the stop's kind before it asked (a stop of our own only). */
+/** `retried`: ADD Auto's own retries of the stop's kind before it asked (a stop of our own only). */
 export type StuckQuestion = QuestionRound & { stuck: true; cause: StuckCause; facts: string[]; retried?: number };
 export const isStuckQuestion = (r: ImplementationRound | null | undefined): boolean => r?.kind === "question" && (r.result as Partial<StuckQuestion> | null)?.stuck === true;
 
@@ -117,16 +117,16 @@ async function stuckQuestion(db: Db, impl: Implementation, cause: StuckCause, re
 }
 
 /**
- * How markStuck ended the attempt's step: the reason, AutoCraft's own retry when it goes on by itself instead of asking, and
+ * How markStuck ended the attempt's step: the reason, ADD Auto's own retry when it goes on by itself instead of asking, and
  * whether the attempt had left its step meanwhile (a cancel, its PR merged), so nothing was written.
  */
 export type StuckEnd = { reason: string; retry: { n: number; of: number; at: string } | null; left?: true };
 
-/** The stop as a job's summary line: stuck, the retry AutoCraft makes itself, or an attempt that ended meanwhile. */
+/** The stop as a job's summary line: stuck, the retry ADD Auto makes itself, or an attempt that ended meanwhile. */
 export const stuckLine = (cause: StuckCause, end: StuckEnd): string => (end.left
   ? `stopped (${cause}: ${end.reason}); the attempt left its step meanwhile, so nothing was recorded`
   : end.retry
-  ? `stopped (${cause}: ${end.reason}); AutoCraft tries again at ${end.retry.at.slice(11, 16)} UTC (retry ${end.retry.n} of ${end.retry.of})`
+  ? `stopped (${cause}: ${end.reason}); ADD Auto tries again at ${end.retry.at.slice(11, 16)} UTC (retry ${end.retry.n} of ${end.retry.of})`
   : `stuck (${cause}: ${end.reason})`);
 
 /**
@@ -196,7 +196,7 @@ export async function markStuck(db: Db, impl: Implementation, cause: StuckCause,
     if (retry === "left") return { reason, retry: null, left: true };
     if ("n" in retry) return { reason, retry };
     retried = retry.retried;
-    if (retried) head = `AutoCraft tried again ${retried} ${retried === 1 ? "time" : "times"} on its own`;
+    if (retried) head = `ADD Auto tried again ${retried} ${retried === 1 ? "time" : "times"} on its own`;
   }
   const q: StuckQuestion = { ...await stuckQuestion(db, impl, cause, reason, o.diffCheck ?? noDiffCheck, head), ...(ours && { retried }) };
   const moved = await db.write(async () => {
@@ -226,12 +226,12 @@ export async function tripIfStuckInARow(db: Db, repo: string, at = new Date().to
 
 /** The login that lifts an own-failures trip by itself, and the words its reason carries, which only that trip's reason has. */
 export const OWN_TRIP_LIFTER = "implement-probe";
-const OWN_TRIP_MARK = "stopped on failures of AutoCraft's own";
+const OWN_TRIP_MARK = "stopped on failures of ADD Auto's own";
 const hhmm = (ms: number): string => new Date(ms).toISOString().slice(11, 16);
 
 /**
  * Trips `implement:<repo>` when the repo's last finished implementations since its last resume stopped on failures of our own
- * after using up their own retries, on STUCK_IN_A_ROW different issues in a row: AutoCraft's own machinery is broken on the
+ * after using up their own retries, on STUCK_IN_A_ROW different issues in a row: ADD Auto's own machinery is broken on the
  * repo, and every further attempt would run its sessions for nothing. One issue's repeated attempts count once. A stop on the
  * item's own cause is left out of this row; a PR or a stop that asked before its retries breaks it. The trip lifts itself
  * IMPLEMENT_OWN_TRIP_LIFT_MS after it tripped, which its reason says (liftOwnTrips), and every queued implementation on the repo

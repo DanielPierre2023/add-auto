@@ -37,14 +37,14 @@ export function implTitle(kind: PlanReply["kind"], title: string): string {
   return lower ? `${VERB[kind] ?? "Change"} ${lower}` : `${VERB[kind] ?? "Change"} the behaviour the issue describes`;
 }
 
-/** `autocraft/impl-<number>-<slug>`: the slug comes from the issue title only, and never holds the pipeline account's login. */
+/** `add-auto/impl-<number>-<slug>`: the slug comes from the issue title only, and never holds the pipeline account's login. */
 export function implBranch(number: number, title: string, login: string): string {
   let slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30).replace(/-+$/, "");
   if (login && slug.includes(login.toLowerCase())) slug = "";
-  return `autocraft/impl-${number}${slug ? `-${slug}` : ""}`;
+  return `add-auto/impl-${number}${slug ? `-${slug}` : ""}`;
 }
 
-/** One check AutoCraft ran on the implementation in the workspace (fmt, clippy, tests), as the PR body lists it. */
+/** One check ADD Auto ran on the implementation in the workspace (fmt, clippy, tests), as the PR body lists it. */
 export type CheckLine = { name: string; ok: boolean; detail?: string | null };
 
 export type PrBodyInput = {
@@ -77,15 +77,15 @@ export function implPrBody(o: PrBodyInput): string {
   const summary = block(o.summary, SUMMARY_MAX);
   if (summary) parts.push(summary);
   parts.push(o.checks.length
-    ? `Checks AutoCraft ran in the workspace:\n${o.checks.map((c) => `- [${c.ok ? "x" : " "}] ${code(c.name.slice(0, 100))}${c.detail ? `: ${oneLine(c.detail, CHECK_MAX)}` : ""}`).join("\n")}`
-    : "AutoCraft ran no checks on this change.");
+    ? `Checks ADD Auto ran in the workspace:\n${o.checks.map((c) => `- [${c.ok ? "x" : " "}] ${code(c.name.slice(0, 100))}${c.detail ? `: ${oneLine(c.detail, CHECK_MAX)}` : ""}`).join("\n")}`
+    : "ADD Auto ran no checks on this change.");
   if (o.manifests.length) parts.push(`This PR changes ${o.manifests.map(code).join(", ")}: check the dependency changes.`);
   if (o.compileTime?.length) {
     parts.push(`Opened as a draft: this change makes Cargo run new code while it builds, so a maintainer decides whether it goes further.\n${o.compileTime.map((c) => `- ${code(c.path)}: ${c.what}`).join("\n")}`);
   } else if (o.draft) parts.push("Opened as a draft: the implementation stopped before it passed every step, and a maintainer chose to open it as it is.");
   const plan = o.plan ? block(o.plan, PLAN_MAX) : "";
   if (plan) parts.push(`<details><summary>Plan</summary>\n\n${plan}\n\n</details>`);
-  parts.push(`Written by ${modelLabel(o.model)} in a workspace session. The checks above are AutoCraft's own runs, not the session's report.`);
+  parts.push(`Written by ${modelLabel(o.model)} in a workspace session. The checks above are ADD Auto's own runs, not the session's report.`);
   return `${parts.join("\n\n")}\n`;
 }
 

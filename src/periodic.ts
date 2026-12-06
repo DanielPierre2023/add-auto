@@ -1,4 +1,4 @@
-// `autocraft-server periodic [command ...]`: runs the periodic chores of a container install (deploy/periodic.sh: sync
+// `add-auto-server periodic [command ...]`: runs the periodic chores of a container install (deploy/periodic.sh: sync
 // every minute, the SQLite snapshot once a day) while this copy leads the periodic role (src/db/leader.ts), so of two
 // replicas only one runs them. The chores run as a child in a process group of their own, fenced to this copy's epoch.
 import { spawn } from "node:child_process";

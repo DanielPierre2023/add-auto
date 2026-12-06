@@ -1,5 +1,5 @@
 // The warm caches report: what each node's warm-sync agent holds, where the runner placed each key, the warm producer's
-// state per repository and the crate mirror's git allowlist (GET /api/envs/caches, `autocraft-server envs caches`).
+// state per repository and the crate mirror's git allowlist (GET /api/envs/caches, `add-auto-server envs caches`).
 // Only the runner reads the Kubernetes API, so its pod launcher stores what it read in the settings row CACHE_REPORT_KEY
 // (CacheReporter); the dashboard and the CLI combine that with the warm tasks and settings in the database (cacheReport).
 // The row is bookkeeping for the planner and bumps only the `envs` topic (src/live.ts).

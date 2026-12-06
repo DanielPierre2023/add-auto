@@ -1,5 +1,5 @@
-// The item page: a header (repo#number, kind and state, badges, title, AutoCraft's status in one line) over the chat with
-// AutoCraft, which is always the main column. GitHub (the item's GitHub side) and Events (every step AutoCraft and GitHub recorded)
+// The item page: a header (repo#number, kind and state, badges, title, ADD Auto's status in one line) over the chat with
+// ADD Auto, which is always the main column. GitHub (the item's GitHub side) and Events (every step ADD Auto and GitHub recorded)
 // sit in a resizable side panel on wide screens and in tabs under the header on phones.
 // `?tab=github|events` opens that view; `?event=<id>` opens Events on that event.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";

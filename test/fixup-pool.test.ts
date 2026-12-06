@@ -16,7 +16,7 @@ import { connectDb, type Db } from "./helpers/raw-db.ts";
 
 mkdirSync(SCRATCH, { recursive: true });
 const dir = mkdtempSync(join(SCRATCH, "fixup-pool-"));
-process.env.AUTOCRAFT_DIFF_CACHE = join(dir, "diffs");
+process.env.ADD_AUTO_DIFF_CACHE = join(dir, "diffs");
 const T0 = "2026-01-01T00:00:00Z";
 const FIXES = JSON.stringify([{ file: "src/lib.rs", change: "rename a to b" }]);
 const head = (n: number) => String(n).repeat(40);

@@ -29,7 +29,7 @@ export function useWrite({ latestOnly = false }: { latestOnly?: boolean } = {}) 
   return { busy, error, setError, run };
 }
 
-const URL_PATCH_EVENT = "autocraft:url-patch";
+const URL_PATCH_EVENT = "add-auto:url-patch";
 
 /** Read the router's live query, including the hash-router used only by the published demo. */
 function liveSearch(hashRouter: boolean): string {
@@ -100,7 +100,7 @@ const chatMoving = (c: ItemChat | undefined) =>
 const chatQueued = (c: ItemChat | undefined) => !!c?.conversations.some((v) => v.queued.length > 0);
 
 /**
- * An item's chat with AutoCraft, asked `since` its last stamp, with sending and withdrawing in its main conversation. A send or a
+ * An item's chat with ADD Auto, asked `since` its last stamp, with sending and withdrawing in its main conversation. A send or a
  * withdraw keeps the read it returned, so the next read is small.
  */
 export function useItemChat(repo: string, number: number) {

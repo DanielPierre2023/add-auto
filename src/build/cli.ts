@@ -1,5 +1,5 @@
-// autocraft-server envs list | add | set | rotate-key, autocraft-server tasks list | show | cancel | enqueue-test,
-// autocraft-server workspace start | list | show | run | tool | try | end (the operator's tools for workspace pods)
+// add-auto-server envs list | add | set | rotate-key, add-auto-server tasks list | show | cancel | enqueue-test,
+// add-auto-server workspace start | list | show | run | tool | try | end (the operator's tools for workspace pods)
 // Recorded as `cli`: only someone with a shell on the host can run these. Worker keys go to a
 // file (mode 0600) and are printed only with --print. Text a worker sent is shown with control
 // characters removed, so it cannot drive the terminal.
@@ -29,10 +29,10 @@ import { capReply, requestTrySession, TRY_DEADLINE_SEC, TRY_PROMPT_MAX_BYTES, TR
 import { CLI_QUEUE_BY, enqueue, JobError } from "../runner/jobs.ts";
 import { capJson, createWorkspace, describeHeader, endWorkspace, execWs, getWorkspace, type WorkspaceRow, type WsHeader } from "./workspaces.ts";
 
-const USAGE = `usage: autocraft-server envs list
-       autocraft-server envs add <id> --label TEXT --kind local-sandbox|remote --slots N [--confidential yes|no] (--out FILE | --print)
-       autocraft-server envs add <id> --label TEXT --kind kubernetes --slots N [POD SETTINGS]
-       autocraft-server envs set <id> [--label TEXT] [--enabled yes|no] [--slots N] [--confidential yes|no] [POD SETTINGS]
+const USAGE = `usage: add-auto-server envs list
+       add-auto-server envs add <id> --label TEXT --kind local-sandbox|remote --slots N [--confidential yes|no] (--out FILE | --print)
+       add-auto-server envs add <id> --label TEXT --kind kubernetes --slots N [POD SETTINGS]
+       add-auto-server envs set <id> [--label TEXT] [--enabled yes|no] [--slots N] [--confidential yes|no] [POD SETTINGS]
          POD SETTINGS (kubernetes): --namespace NS  --image REF|runner  --toolchain-image NAME=REF|NAME=none  --worker-url URL
            --cpu-request Q --cpu-limit Q --memory-request Q --memory-limit Q --ephemeral-request Q --ephemeral-limit Q
            --storage Q --storage-class NAME --deadline-sec N --max-step-sec N --runtime-class NAME|none --arch x86_64|aarch64
@@ -40,26 +40,26 @@ const USAGE = `usage: autocraft-server envs list
            --workspace-ephemeral-request Q --workspace-ephemeral-limit Q --workspace-storage Q --sccache-url URL|none
            --crate-mirror IP|none  --display yes|no  --warm-writer yes|no --cache-write-url URL|none --writer-secret NAME|none --signing-secret NAME|none
            --capacity cluster|fixed --priority-class NAME|none --node-reserve-cpu Q --node-reserve-memory Q --max-pod-memory Q
-       autocraft-server envs rotate-key <id> (--out FILE | --print)
-       autocraft-server envs warm-repos [add|exclude|remove <owner/name>]   (repos the warm producer builds: every pipeline repo once a publish was trimmed; add and exclude override, remove undoes either)
-       autocraft-server envs warm rebuild <owner/name>   (queue a warm build of the repo's current head now, even if it was built)
-       autocraft-server envs warm-interval [<minutes>]   (least time between two warm builds of a repo)
-       autocraft-server envs caches [--json]   (warm versions per node, placement, warm state per repo, crate mirror allowlist)
-       autocraft-server tasks list [--state S] [--env ID] [--repo NAME] [--limit N]
-       autocraft-server tasks show <id>
-       autocraft-server tasks cancel <id>
-       autocraft-server tasks mem [--days N]
-       autocraft-server tasks sizes list | set <repo> [--memory Q [--limit Q] | --memory auto] [--warm-target tmpfs|pvc|none|auto] | clear <repo>   (step pod memory and warm target per repo: automatic unless set)
-       autocraft-server tasks enqueue-test --env-requires linux --repo NAME --sha SHA [--build]
-       autocraft-server workspace start <repo> <sha> [--env ID] [--app NAME] [--deadline-sec N]
-       autocraft-server workspace list [--all]
-       autocraft-server workspace show <id>
-       autocraft-server workspace run <id> -- <command...>     (in the runner container: needs pods/exec)
-       autocraft-server workspace tool <id> <tool> '<json args>' [--out FILE]  (a session tool call, as a session makes it; same container;
+       add-auto-server envs rotate-key <id> (--out FILE | --print)
+       add-auto-server envs warm-repos [add|exclude|remove <owner/name>]   (repos the warm producer builds: every pipeline repo once a publish was trimmed; add and exclude override, remove undoes either)
+       add-auto-server envs warm rebuild <owner/name>   (queue a warm build of the repo's current head now, even if it was built)
+       add-auto-server envs warm-interval [<minutes>]   (least time between two warm builds of a repo)
+       add-auto-server envs caches [--json]   (warm versions per node, placement, warm state per repo, crate mirror allowlist)
+       add-auto-server tasks list [--state S] [--env ID] [--repo NAME] [--limit N]
+       add-auto-server tasks show <id>
+       add-auto-server tasks cancel <id>
+       add-auto-server tasks mem [--days N]
+       add-auto-server tasks sizes list | set <repo> [--memory Q [--limit Q] | --memory auto] [--warm-target tmpfs|pvc|none|auto] | clear <repo>   (step pod memory and warm target per repo: automatic unless set)
+       add-auto-server tasks enqueue-test --env-requires linux --repo NAME --sha SHA [--build]
+       add-auto-server workspace start <repo> <sha> [--env ID] [--app NAME] [--deadline-sec N]
+       add-auto-server workspace list [--all]
+       add-auto-server workspace show <id>
+       add-auto-server workspace run <id> -- <command...>     (in the runner container: needs pods/exec)
+       add-auto-server workspace tool <id> <tool> '<json args>' [--out FILE]  (a session tool call, as a session makes it; same container;
          --out writes the result's image to FILE, or to stdout with -, the text then going to stderr)
-       autocraft-server workspace try <repo> <sha> --item N --prompt TEXT [--workspace ID] [--env ID] --for LOGIN [--keep] [--deadline-sec N]
+       add-auto-server workspace try <repo> <sha> --item N --prompt TEXT [--workspace ID] [--env ID] --for LOGIN [--keep] [--deadline-sec N]
          (queues a test session job; its log has the result)
-       autocraft-server workspace end <id>`;
+       add-auto-server workspace end <id>`;
 
 function die(msg: string): never {
   console.error(msg);
@@ -191,7 +191,7 @@ async function envs(args: string[]): Promise<void> {
       const settings = podSettings(opt, null);
       const { env } = await run(async () => await createEnv(db, { id: pos[0], label: opt.get("label"), kind: "kubernetes", slots: Number(opt.get("slots")), ...(confidential !== undefined && { confidential }), ...(settings && { settings }) }, "cli"));
       console.log(`environment ${env.id} created (no worker key: the runner starts its pods)\n${settingsLine(env.settings!)}`);
-      if (!env.settings!.image && !envVar("IMAGE")) console.log("note: this shell has no AUTOCRAFT_IMAGE; the runner must have it, or set --image");
+      if (!env.settings!.image && !envVar("IMAGE")) console.log("note: this shell has no ADD_AUTO_IMAGE; the runner must have it, or set --image");
       return;
     }
     if (podSettings(opt, null)) die("pod settings are only for --kind kubernetes");

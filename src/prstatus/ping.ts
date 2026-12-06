@@ -45,7 +45,7 @@ export function answerHow(slug: string, wf: Pick<ItemWorkflow, "rec" | "plan">):
 
 const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9]))*$/;
 
-/** Of `logins`, the GitHub logins of people with an AutoCraft login: no names that are not a GitHub account. */
+/** Of `logins`, the GitHub logins of people with an ADD Auto login: no names that are not a GitHub account. */
 export async function pingable(db: Db, logins: readonly string[]): Promise<string[]> {
   const shaped = logins.filter((l) => l.length <= 39 && LOGIN.test(l));
   const access = await loadAccess(db, shaped);

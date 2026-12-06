@@ -74,7 +74,7 @@ export type IssueOpts = { label?: string; flags?: string[]; title?: string; body
 
 export async function world() {
   const db: Db = await connectDb(join(tmpdir("world"), "t.db"));
-  process.env.AUTOCRAFT_ARTIFACT_DIR = tmpdir("artifacts");
+  process.env.ADD_AUTO_ARTIFACT_DIR = tmpdir("artifacts");
   const restore: (() => void)[] = [];
   const live = new Map<number, Live>();
   const writes: Write[] = [];
@@ -165,9 +165,9 @@ export async function world() {
             }
             if (cmd === "gh") {
               if (a[0] === "api" && a[1] === "user") return ok(JSON.stringify({ login: "bot", id: 7, node_id: "N7" }));
-              if (a[0] === "api") return ok("storytold/app\n");
+              if (a[0] === "api") return ok("DanielPierre2023/app\n");
               if (a[0] === "pr" && a[1] === "list") return ok("");
-              if (a[0] === "pr" && a[1] === "create") { writes.push({ kind: "pr", number: 900, head: tip, detail: opts?.input }); return ok("https://github.com/storytold/app/pull/900\n"); }
+              if (a[0] === "pr" && a[1] === "create") { writes.push({ kind: "pr", number: 900, head: tip, detail: opts?.input }); return ok("https://github.com/DanielPierre2023/app/pull/900\n"); }
               if (a[0] === "pr" && a[1] === "close") return ok();
             }
             throw new Error(`unexpected ${cmd} ${a.join(" ")}`);

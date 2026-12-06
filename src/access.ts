@@ -57,7 +57,7 @@ export async function setRole(db: Db, by: string, login: string, role: Role, opt
 
 export const operatorCount = access.countOperators;
 
-const USAGE = "usage: autocraft-server access list | add <login> [--operator|--maintainer] [--note TEXT] | remove <login> | role <login> operator|maintainer|viewer";
+const USAGE = "usage: add-auto-server access list | add <login> [--operator|--maintainer] [--note TEXT] | remove <login> | role <login> operator|maintainer|viewer";
 
 async function run(args: string[]): Promise<void> {
   const [sub, login, ...rest] = args;

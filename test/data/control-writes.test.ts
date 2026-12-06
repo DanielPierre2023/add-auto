@@ -1,5 +1,5 @@
 // The writers of M05 that record an audit row (tracked repos, pipeline flags, settings): the change and its audit row commit
-// together, and roll back together. Runs on SQLite, and on Postgres when AUTOCRAFT_TEST_PG_URL is set.
+// together, and roll back together. Runs on SQLite, and on Postgres when ADD_AUTO_TEST_PG_URL is set.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Db } from "../../src/db/index.ts";

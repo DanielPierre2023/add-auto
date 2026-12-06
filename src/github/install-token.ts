@@ -1,4 +1,4 @@
-// Installation tokens for AutoCraft's GitHub App: the minter, and the child
+// Installation tokens for ADD Auto's GitHub App: the minter, and the child
 // environment/credential-helper wiring that hands a token to git and gh.
 //
 // The private key is read here, in the process that mints, and goes no further:
@@ -168,7 +168,7 @@ export async function installationToken(owner: string, repo?: string, scope?: To
 /** Who a child acts as: the box account's own git/gh credentials, or the app's installation. */
 export type Identity = { kind: "box" } | { kind: "app"; token: string };
 
-export const TOKEN_ENV = "AUTOCRAFT_GIT_TOKEN";
+export const TOKEN_ENV = "ADD_AUTO_GIT_TOKEN";
 
 /**
  * A credential helper for git. It is a shell snippet that prints the token from
@@ -200,7 +200,7 @@ export function withIdentityEnv(identity: Identity, env: Record<string, string |
 }
 
 /** Variables an app-lane child may inherit: process basics only, so no account credential of the box leaks into it. */
-const INHERITED = /^(PATH|HOME|USER|LOGNAME|SHELL|LANG|LANGUAGE|TZ|TMPDIR|TERM|NODE_OPTIONS|NODE_EXTRA_CA_CERTS|LC_.*|XDG_.*|SSL_CERT_.*|AUTOCRAFT_.*|CRAFT_AUTO_.*)$/;
+const INHERITED = /^(PATH|HOME|USER|LOGNAME|SHELL|LANG|LANGUAGE|TZ|TMPDIR|TERM|NODE_OPTIONS|NODE_EXTRA_CA_CERTS|LC_.*|XDG_.*|SSL_CERT_.*|ADD_AUTO_.*|CRAFT_AUTO_.*)$/;
 const CREDENTIAL = /TOKEN|SECRET|PASSWORD|KEY/i;
 
 /**

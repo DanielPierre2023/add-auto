@@ -50,7 +50,7 @@ const OWN_SHOWN = 8;
 /** One of the reader's items: the item, the conversation's last line, and a dot when that line is a question to the reader. */
 function OwnRow({ r }: { r: MaintainRow }) {
   const ask = !!r.last?.question;
-  const by = r.last?.by ?? "AutoCraft";
+  const by = r.last?.by ?? "ADD Auto";
   return (
     <li className="relative flex items-start gap-2.5 py-3 pl-2.5 pr-3 transition-colors duration-fast hover:bg-ink/[0.03]">
       <span aria-hidden className={cn("mt-[6px] size-2 shrink-0 rounded-full", ask ? "bg-accent" : "bg-transparent")} />
@@ -62,7 +62,7 @@ function OwnRow({ r }: { r: MaintainRow }) {
         </div>
         <p className={cn("mt-1 line-clamp-2 pl-6 text-sm", ask ? "font-medium text-accent-ink" : "text-ink/70")}>
           {ask && <span className="sr-only">{t("Question for you:")} </span>}
-          <span className={ask ? undefined : "text-ink"}>{by === "AutoCraft" ? "AutoCraft" : `@${by}`}</span>: {r.last?.text ?? r.line}
+          <span className={ask ? undefined : "text-ink"}>{by === "ADD Auto" ? "ADD Auto" : `@${by}`}</span>: {r.last?.text ?? r.line}
         </p>
       </div>
     </li>

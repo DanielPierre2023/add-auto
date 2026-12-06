@@ -181,7 +181,7 @@ export async function stats(db: Db, req: Req): Promise<MaintainStats> {
 // line (the plan view), veiled for the reader as on every other list. Grouping runs here over the open items' narrow columns;
 // only the rows sent are read in full. Closed items are read newest first, one page at a time.
 
-/** Plan phases in which AutoCraft works an item that nobody started. */
+/** Plan phases in which ADD Auto works an item that nobody started. */
 const WORKING_PHASES: ReadonlySet<ItemPhase> = new Set(["Review", "Fixing", "Verifying", "In queue"]);
 const SHOWS: readonly MaintainItemsShow[] = ["open", "backlog", "closed", "merged"];
 const FILTERS: readonly MaintainItemsFilter[] = ["security", "outside", "stuck", "duplicates", "mine"];

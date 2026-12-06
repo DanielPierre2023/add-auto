@@ -101,6 +101,6 @@ export async function health(db: Db, req: Req): Promise<Health> {
   for (const l of facts.stops.zeroLimits) problems.push({ id: `limit:${l.step}`, area: "limit", tone: "warn", text: `${steps.get(l.step)?.title ?? l.step} is paused (limit 0 a day)`, to: "/pipeline", since: null });
   // The signed-in person's own stored token can no longer be refreshed, so merges and closes they approve cannot run as them.
   const own = facts.health.userTokens.find((u) => u.login.toLowerCase() === req.user.login.toLowerCase());
-  if (own) problems.unshift({ id: "user-token:own", area: "account", tone: "bad", text: t("AutoCraft can no longer act as you on GitHub. Authorize again"), to: "/auth/authorize-app", fullPage: true, since: own.updated_at });
+  if (own) problems.unshift({ id: "user-token:own", area: "account", tone: "bad", text: t("ADD Auto can no longer act as you on GitHub. Authorize again"), to: "/auth/authorize-app", fullPage: true, since: own.updated_at });
   return { pipeline: { enabled: state.enabled, by: state.changedBy, at: state.changedAt }, problems };
 }

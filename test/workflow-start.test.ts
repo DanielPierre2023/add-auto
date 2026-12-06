@@ -278,7 +278,7 @@ test("an approved merge at a pre-merge defect goes on without a question once th
   assert.ok(leg.head === "theirs" && !["failed", "cancelled"].includes(leg.state as string), JSON.stringify(leg));
 });
 
-test("drop of a blocking pre-merge finding overrules it and withdraws the fix-up AutoCraft asked for it: the merge goes on with green CI and no new pre-merge review", async () => {
+test("drop of a blocking pre-merge finding overrules it and withdraws the fix-up ADD Auto asked for it: the merge goes on with green CI and no new pre-merge review", async () => {
   const w = await unstarted(false);
   await w.db.run(w.db.k.deleteFrom("main.premerge_reviews"));
   await run(w, "merge");
@@ -287,7 +287,7 @@ test("drop of a blocking pre-merge finding overrules it and withdraws the fix-up
   await settle(w);
   const fixing = (await liveWorkflow(w.db, "app", 1))!;
   assert.deepEqual([fixing.state, fixing.rec, fixing.plan.filter((p) => p.premerge).map((p) => p.n)], ["running", null, [1]]);
-  assert.equal((await w.rows("SELECT id FROM operator_fixups WHERE state = 'queued'")).length, 1, "AutoCraft asked for the fix-up");
+  assert.equal((await w.rows("SELECT id FROM operator_fixups WHERE state = 'queued'")).length, 1, "ADD Auto asked for the fix-up");
   const o = await send(w, "drop 1");
   assert.equal(o.outcome, "run", o.line);
   await settle(w);

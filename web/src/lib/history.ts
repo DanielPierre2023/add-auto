@@ -1,4 +1,4 @@
-// The rows of an item's History: what people told AutoCraft beside the trace, oldest first.
+// The rows of an item's History: what people told ADD Auto beside the trace, oldest first.
 import type { MaintainEvent, TraceEvent } from "../api/types.ts";
 
 export type HistoryRow = { t: "said"; at: string; e: MaintainEvent } | { t: "trace"; at: string; e: TraceEvent };

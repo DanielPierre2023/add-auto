@@ -158,7 +158,7 @@ export function jobSession(db: Db, workspaceId: number): ToolSession {
   let s = m.get(workspaceId);
   if (!s) {
     const api = inClusterApi();
-    // A job inherits its runner's fence (AUTOCRAFT_FENCE): once another copy leads, its commands no longer reach the pod.
+    // A job inherits its runner's fence (ADD_AUTO_FENCE): once another copy leads, its commands no longer reach the pod.
     s = api ? new WorkspaceSession(db, guardedApi(api, () => assertFence(db)), workspaceId) : { call: async () => refusal("this runner is not in the cluster, so it cannot reach the workspace") };
     m.set(workspaceId, s);
   }

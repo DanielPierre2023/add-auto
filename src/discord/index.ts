@@ -1,4 +1,4 @@
-// Optional Discord mention counting, ping replies and issue search. It runs only when AUTOCRAFT_DISCORD_TOKEN_FILE and AUTOCRAFT_DISCORD_KEY_FILE
+// Optional Discord mention counting, ping replies and issue search. It runs only when ADD_AUTO_DISCORD_TOKEN_FILE and ADD_AUTO_DISCORD_KEY_FILE
 // are set; the runner starts it next to the worker server. See docs/pipeline.md.
 import { loadConfig, type Config } from "../dash/server/config.ts";
 import { bindSecrets, processAppKeys } from "../github/app-keys.ts";
@@ -119,7 +119,7 @@ export async function startDiscord(db: Db, signal: AbortSignal, log: (l: string)
   try {
     token = readTokenFile(tokenFile);
     const keyFile = envVar("DISCORD_KEY_FILE");
-    if (!keyFile) throw new DiscordConfigError("AUTOCRAFT_DISCORD_KEY_FILE is not set");
+    if (!keyFile) throw new DiscordConfigError("ADD_AUTO_DISCORD_KEY_FILE is not set");
     keys = readKeyFile(keyFile);
   } catch (e) {
     log(`runner: Discord not started: ${(e as Error).message}`);
@@ -160,13 +160,13 @@ export async function startDiscord(db: Db, signal: AbortSignal, log: (l: string)
   void gw.run(signal).catch((e: Error) => log(`runner: Discord stopped: ${e.message}`));
 }
 
-const USAGE = `usage: autocraft-server discord forget --message <message link or id> | --user <user id>
-       autocraft-server discord channels
-       autocraft-server discord watch <channel id> | unwatch <channel id>
-       autocraft-server discord panel post <channel id>
-       autocraft-server discord role-panel | role-panel set <channel id> <role id> | role-panel off
-       autocraft-server discord filing list | add <owner/name> | remove <owner/name>
-       autocraft-server discord offer list | hide <name> | show <name>`;
+const USAGE = `usage: add-auto-server discord forget --message <message link or id> | --user <user id>
+       add-auto-server discord channels
+       add-auto-server discord watch <channel id> | unwatch <channel id>
+       add-auto-server discord panel post <channel id>
+       add-auto-server discord role-panel | role-panel set <channel id> <role id> | role-panel off
+       add-auto-server discord filing list | add <owner/name> | remove <owner/name>
+       add-auto-server discord offer list | hide <name> | show <name>`;
 
 function die(msg: string): never {
   console.error(msg);
@@ -175,7 +175,7 @@ function die(msg: string): never {
 
 function keysOrDie(): DiscordKeys {
   const f = envVar("DISCORD_KEY_FILE");
-  if (!f) die("AUTOCRAFT_DISCORD_KEY_FILE is not set");
+  if (!f) die("ADD_AUTO_DISCORD_KEY_FILE is not set");
   try {
     return readKeyFile(f);
   } catch (e) {
@@ -222,7 +222,7 @@ async function discord(args: string[]): Promise<void> {
     console.log(`${sub === "watch" ? "watching" : "no longer watching"} ${a}`);
   } else if (sub === "panel" && a === "post" && b) {
     const tokenFile = envVar("DISCORD_TOKEN_FILE");
-    if (!tokenFile) die("AUTOCRAFT_DISCORD_TOKEN_FILE is not set");
+    if (!tokenFile) die("ADD_AUTO_DISCORD_TOKEN_FILE is not set");
     let token: string;
     try { token = readTokenFile(tokenFile); } catch (e) { die((e as Error).message); }
     const r = await postPanel(db, new RestClient({ token }), b).catch((e: Error) => die(`posting the panel failed: ${e.message}`));

@@ -12,7 +12,7 @@ import { connectDb } from "./helpers/raw-db.ts";
 
 const carriedReview = async (db: Db, c: { repo: string; number: number; head_oid: string }, stale?: Set<string>) => (await carriedReviews(db, [c], stale)).get(`${c.repo}#${c.number}`) ?? null;
 
-process.env.AUTOCRAFT_DIFF_CACHE = join(tmpdir("conflict-cost-diffs"), "cache");
+process.env.ADD_AUTO_DIFF_CACHE = join(tmpdir("conflict-cost-diffs"), "cache");
 
 const diff = (ctx: string, add: string) => `diff --git a/src/a.rs b/src/a.rs
 index 1111111..2222222 100644

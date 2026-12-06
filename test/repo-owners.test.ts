@@ -1,4 +1,4 @@
-// Repos of other owners: tracking owner/name, the owner each write and query uses, storytold's repos unchanged.
+// Repos of other owners: tracking owner/name, the owner each write and query uses, DanielPierre2023's repos unchanged.
 import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { join } from "node:path";
@@ -14,26 +14,26 @@ import { SCRATCH } from "./scratch.ts";
 import { connectDb } from "./helpers/raw-db.ts";
 import { saveSyncState, loadSyncState } from "../src/data/mirror/index.ts";
 
-test("a tracked repo of another owner is written to under its own owner; storytold repos are unchanged", async () => {
+test("a tracked repo of another owner is written to under its own owner; DanielPierre2023 repos are unchanged", async () => {
   resetOwners();
   const db = await connectDb(join(mkdtempSync(join(SCRATCH, "owners-")), "o.db"));
-  assert.ok(await trackRepo(db, "t", "example-org/autocraft-sandbox"));
+  assert.ok(await trackRepo(db, "t", "example-org/add-auto-sandbox"));
   await trackRepo(db, "t", "designcraft");
-  assert.equal(ownerOf("autocraft-sandbox"), "example-org");
-  assert.equal(ownerOf("designcraft"), "storytold");
-  assert.deepEqual(await trackedOwners(db), ["example-org", "storytold"]);
+  assert.equal(ownerOf("add-auto-sandbox"), "example-org");
+  assert.equal(ownerOf("designcraft"), "DanielPierre2023");
+  assert.deepEqual(await trackedOwners(db), ["DanielPierre2023", "example-org"]);
   await assert.rejects(async () => await trackRepo(db, "t", "other/designcraft"), RepoError);
   await assert.rejects(async () => await trackRepo(db, "t", "bad owner/x"), RepoError);
 
   const seen: string[][] = [];
   const exec = async (_c: string, args: string[]) => { seen.push(args); return { code: 0, stdout: "", stderr: "" }; };
   const w = { db, login: "t" };
-  await ghClosePr(w, G("autocraft-sandbox"), exec, { repo: "autocraft-sandbox", number: 3 }, { by: "fixed" }, "x");
+  await ghClosePr(w, G("add-auto-sandbox"), exec, { repo: "add-auto-sandbox", number: 3 }, { by: "fixed" }, "x");
   await ghClosePr(w, G("designcraft"), exec, { repo: "designcraft", number: 4 }, { by: "fixed" }, "x");
-  assert.equal(seen[0]![seen[0]!.indexOf("--repo") + 1], "example-org/autocraft-sandbox");
-  assert.equal(seen[1]![seen[1]!.indexOf("--repo") + 1], "storytold/designcraft");
+  assert.equal(seen[0]![seen[0]!.indexOf("--repo") + 1], "example-org/add-auto-sandbox");
+  assert.equal(seen[1]![seen[1]!.indexOf("--repo") + 1], "DanielPierre2023/designcraft");
 
-  assert.deepEqual(mainCiVars(["autocraft-sandbox", "designcraft"]), { o0: "example-org", o1: "storytold" });
+  assert.deepEqual(mainCiVars(["add-auto-sandbox", "designcraft"]), { o0: "example-org", o1: "DanielPierre2023" });
   assert.match(mainCiQuery(["a", "b"]), /^query\(\$o0: String!, \$o1: String!\)/);
 });
 
@@ -56,13 +56,13 @@ const opts = { only: [], all: false, full: false, perRepo: false };
 
 test("a search node of another owner's same-named repo is skipped", async () => {
   const db = await syncDb();
-  const nodes = [item("designcraft", "example-org", 1), item("designcraft", "storytold", 2)];
+  const nodes = [item("designcraft", "example-org", 1), item("designcraft", "DanielPierre2023", 2)];
   const client = { spent: 0, remaining: 4000 as number | null, async query() { return { search: { issueCount: 2, pageInfo: { hasNextPage: false, endCursor: null }, nodes } }; } };
   await runSync(db, client, opts, new Date("2026-11-02T10:05:00Z"));
   assert.deepEqual((await db.all(db.k.selectFrom("items").select("number").where("repo", "=", "designcraft"))).map((r) => r.number), [2]);
 });
 
-test("a failing fetch of another owner's repo leaves the storytold sync working", async () => {
+test("a failing fetch of another owner's repo leaves the DanielPierre2023 sync working", async () => {
   const db = await syncDb();
   const exists = async (o: string, n: string) => o === "example-org" && n === "sandbox";
   await trackRepoChecked(db, "t", "example-org/sandbox", exists);
@@ -75,10 +75,16 @@ test("a failing fetch of another owner's repo leaves the storytold sync working"
     async query(q: string, v: Record<string, unknown>) {
       if (v.owner === "example-org") throw new Error("HTTP 502");
       assert.ok(q.includes("search("));
-      return { search: { issueCount: 1, pageInfo: { hasNextPage: false, endCursor: null }, nodes: [item("designcraft", "storytold", 5)] } };
+      return { search: { issueCount: 1, pageInfo: { hasNextPage: false, endCursor: null }, nodes: [item("designcraft", "DanielPierre2023", 5)] } };
     },
   };
   const r = await runSync(db, client, opts, new Date("2026-11-02T10:05:00Z"));
   assert.equal(r.mode, "search");
   assert.equal((await db.get(db.k.selectFrom("items").select((eb) => eb.fn.countAll<number>().as("n")).where("repo", "=", "designcraft")))!.n, 1);
+});
+
+test("the default owner written in another case is not another owner: GitHub is not asked whether its name is taken", async () => {
+  resetOwners();
+  const db = await connectDb(join(mkdtempSync(join(SCRATCH, "owners-")), "case.db"));
+  assert.ok(await trackRepoChecked(db, "t", "danielpierre2023/caseapp", async () => { throw new Error("asked GitHub about the default owner"); }));
 });

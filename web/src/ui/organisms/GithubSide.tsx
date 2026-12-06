@@ -1,4 +1,4 @@
-// The GitHub side, drawn like GitHub's own sections. AutoCraft's writes carry a brand-blue edge, the identity they were made as, and a link to the run.
+// The GitHub side, drawn like GitHub's own sections. ADD Auto's writes carry a brand-blue edge, the identity they were made as, and a link to the run.
 import { useState } from "react";
 import { CheckCircleIcon, CircleNotchIcon, GitCommitIcon, GitMergeIcon, TagIcon, XCircleIcon, ChatCircleIcon, UploadSimpleIcon, EyeIcon, CircleIcon } from "@phosphor-icons/react";
 import type { CiState, GithubEvent, GithubTab, ItemPageData } from "../../api/types";
@@ -38,9 +38,9 @@ export function GithubSide({ d }: { d: ItemPageData }) {
         {tab === "commits" && (
           <ul className="overflow-hidden rounded-md border border-line">
             {g.commits.map((c) => (
-              <li key={c.sha} className={cn("flex items-center gap-2.5 border-t border-line px-3 py-2 text-sm first:border-t-0", c.byAutoCraft && "border-l-2 border-l-accent")}>
+              <li key={c.sha} className={cn("flex items-center gap-2.5 border-t border-line px-3 py-2 text-sm first:border-t-0", c.byAddAuto && "border-l-2 border-l-accent")}>
                 <GitCommitIcon className="shrink-0 text-ink/70" />
-                <span className="min-w-0 flex-1 break-words">{c.message}<span className="block text-xs text-ink/70">{c.byAutoCraft ? "AutoCraft" : <AuthorName login={c.author} />} · <MessageTime iso={c.at} /></span></span>
+                <span className="min-w-0 flex-1 break-words">{c.message}<span className="block text-xs text-ink/70">{c.byAddAuto ? "ADD Auto" : <AuthorName login={c.author} />} · <MessageTime iso={c.at} /></span></span>
                 <span className="code text-ink/70">{c.sha}</span>
               </li>
             ))}
@@ -85,13 +85,13 @@ function Conversation({ d }: { d: ItemPageData }) {
       )}
       {rest.map((e) => {
         const Ico = EVENT_ICON[e.type];
-        if (e.autocraft)
+        if (e.add_auto)
           return (
             <li key={e.id} className="rounded-md border border-line border-l-[3px] border-l-accent bg-accent/[0.04]">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 px-3 py-2 text-xs">
                 <Ico className="text-accent-ink" />
-                <span className="font-medium text-accent-ink">AutoCraft</span>
-                <span className="text-ink/70">as {e.autocraft.as}</span>
+                <span className="font-medium text-accent-ink">ADD Auto</span>
+                <span className="text-ink/70">as {e.add_auto.as}</span>
                 <MessageTime iso={e.at} className="num text-ink/70" />
               </div>
               {e.body && <div className="px-3 pb-2.5 text-sm"><Markdown source={e.body} /></div>}

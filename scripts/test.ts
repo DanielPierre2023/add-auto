@@ -23,15 +23,15 @@ import { report } from "./test-report.ts";
 const ROOT = resolve(import.meta.dirname, "..");
 process.chdir(ROOT);
 
-const pg = !!process.env.AUTOCRAFT_TEST_PG_URL;
+const pg = !!process.env.ADD_AUTO_TEST_PG_URL;
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: { concurrency: { type: "string" }, slowest: { type: "string" }, "file-timeout": { type: "string" } },
 });
-const concurrency = Number(values.concurrency ?? process.env.AUTOCRAFT_TEST_CONCURRENCY ?? Math.max(1, availableParallelism() - 2));
+const concurrency = Number(values.concurrency ?? process.env.ADD_AUTO_TEST_CONCURRENCY ?? Math.max(1, availableParallelism() - 2));
 if (!Number.isInteger(concurrency) || concurrency < 1) throw new Error("--concurrency needs a number of test files to run at once");
 const slowest = Number(values.slowest ?? 15);
-const fileTimeoutMin = Number(values["file-timeout"] ?? process.env.AUTOCRAFT_TEST_FILE_TIMEOUT ?? 10);
+const fileTimeoutMin = Number(values["file-timeout"] ?? process.env.ADD_AUTO_TEST_FILE_TIMEOUT ?? 10);
 if (!(fileTimeoutMin >= 0)) throw new Error("--file-timeout needs a number of minutes (0 for none)");
 
 const CACHE = join(ROOT, ".test-cache");
@@ -57,7 +57,7 @@ const left = !positionals.length && pg ? listed.size : 0;
 const weight = new Map(files.map((f) => [f, times[f] ?? statSync(f).size / 1000]));
 files.sort((a, b) => weight.get(b)! - weight.get(a)!);
 
-const scratch = join(homedir(), ".cache/autocraft-scratch");
+const scratch = join(homedir(), ".cache/add-auto-scratch");
 mkdirSync(scratch, { recursive: true });
 const dir = mkdtempSync(join(scratch, "suite-"));
 process.on("exit", () => rmSync(dir, { recursive: true, force: true }));
@@ -65,13 +65,13 @@ for (const sig of ["SIGINT", "SIGTERM"] as const) process.on(sig, () => process.
 
 const template = join(dir, "template.db");
 buildTemplate(template);
-process.env.AUTOCRAFT_TEST_DB_TEMPLATE = template;
+process.env.ADD_AUTO_TEST_DB_TEMPLATE = template;
 process.env.NODE_COMPILE_CACHE ??= join(CACHE, "compile");
 const preload = `--import=${join(ROOT, "test/suite-preload.ts")}`;
 // NODE_OPTIONS on Postgres: processes the tests spawn (the CLI, workers' children) redirect too.
 if (pg) process.env.NODE_OPTIONS = [process.env.NODE_OPTIONS, preload].filter(Boolean).join(" ");
 
-const log = join(mkdtempSync(join(tmpdir(), "autocraft-test-")), "spec.log");
+const log = join(mkdtempSync(join(tmpdir(), "add-auto-test-")), "spec.log");
 console.error(`${files.length} test files on ${pg ? "Postgres" : "SQLite"}, ${concurrency} at once (load ${loadavg()[0]!.toFixed(0)} on ${availableParallelism()} CPUs)${left ? `, ${left} files without a database left to the SQLite suite` : ""}; spec output in ${log}`);
 
 const events = run({ files, concurrency, execArgv: ["--no-warnings", ...(pg ? [] : [preload])] });

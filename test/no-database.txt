@@ -1,11 +1,11 @@
 # Test files that open no database (test/no-database.ts). One path from test/ per line.
-autocraft-cli-layout.test.ts
-autocraft-runner-migrate.test.ts
-autocraft-runner-retry.test.ts
-autocraft-runner-selfupdate.test.ts
-autocraft-runner-setup.test.ts
-autocraft-runner-tools.test.ts
-autocraft-runner.test.ts
+add-auto-cli-layout.test.ts
+add-auto-runner-migrate.test.ts
+add-auto-runner-retry.test.ts
+add-auto-runner-selfupdate.test.ts
+add-auto-runner-setup.test.ts
+add-auto-runner-tools.test.ts
+add-auto-runner.test.ts
 build-capacity.test.ts
 build-display.test.ts
 build-disruption.test.ts

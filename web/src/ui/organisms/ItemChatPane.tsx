@@ -7,7 +7,7 @@ import { Pending } from "../atoms/Pending";
 import { ItemConversation } from "./ItemConversation";
 
 /**
- * An item's chat with AutoCraft as one column: its main conversation with the composer, or one line while it has none, with the
+ * An item's chat with ADD Auto as one column: its main conversation with the composer, or one line while it has none, with the
  * item's holds (`holds`) right above the composer either way.
  */
 export function ItemChatPane({ chat, error, holds, onSend, onWithdraw, onEvent, onGithub, draftKey }: {

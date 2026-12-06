@@ -1,5 +1,5 @@
 // Links between a Discord account and a dashboard login. The Discord user id is never stored: a link holds its keyed hash.
-// A signed-in dashboard user asks for a short single-use code and types it into the bot in Discord (`/autocraft account action:link`), so
+// A signed-in dashboard user asks for a short single-use code and types it into the bot in Discord (`/add-auto account action:link`), so
 // the link is always made by the person who controls both accounts. Codes are stored as keyed hashes and expire.
 import { randomInt } from "node:crypto";
 import type { DiscordKeys } from "./keys.ts";
@@ -32,7 +32,7 @@ export const loginOf = async (db: Db, keys: DiscordKeys, discordUserId: string):
   (await access.loginsOfLinks(db, [userHash(keys, discordUserId)])).get(userHash(keys, discordUserId)) ?? null;
 
 /**
- * GitHub actors need an AutoCraft login as well as write access to run commands: the Discord account's link must have been made
+ * GitHub actors need an ADD Auto login as well as write access to run commands: the Discord account's link must have been made
  * with a dashboard code (a link from the /verify pages proves only the GitHub account), and the login must have an access row.
  */
 export async function mayCommand(db: Db, keys: DiscordKeys, discordUserId: string, login: string): Promise<boolean> {

@@ -110,7 +110,7 @@ function AppBlock({ s, onChange }: { s: GithubAppStatus; onChange: () => void })
             />
             <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
               <a href={authorizeHref()} className="text-accent-ink hover:underline">
-                {s.authorized ? "Authorize again" : "Authorize AutoCraft to act as you"}
+                {s.authorized ? "Authorize again" : "Authorize ADD Auto to act as you"}
               </a>
               <TextLink href={s.app.installUrl}>Install</TextLink>
               <TextLink href={s.app.transferUrl}>Transfer</TextLink>

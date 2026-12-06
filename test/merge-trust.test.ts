@@ -1,4 +1,4 @@
-// The merge approval of a started PR and AutoCraft's own pushes: whatever step made the push and wherever the merge leg is, the approval stays, nobody
+// The merge approval of a started PR and ADD Auto's own pushes: whatever step made the push and wherever the merge leg is, the approval stays, nobody
 // is asked again, and the new head goes through the review, CI and the pre-merge review it needs. Anyone else's commits end it.
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";

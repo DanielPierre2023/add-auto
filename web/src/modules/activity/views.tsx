@@ -32,11 +32,11 @@ export function ActivityView() {
   const api = useApi();
   const [kinds, setKinds] = useState<TraceKind[]>([]);
   const [repo, setRepo] = useState<string | null>(null);
-  const [autocraftOnly, setAutocraftOnly] = useState(false);
+  const [addAutoOnly, setAddAutoOnly] = useState(false);
   const project = usePageProject();
   // The project is in the key too: a remembered page or stamp belongs to one project's stream.
-  const filterKey = `${[...kinds].sort().join(",")}|${repo ?? ""}|${autocraftOnly ? 1 : 0}|${project ?? ""}`;
-  const query = { kinds: kinds.length ? kinds : undefined, repo: repo ?? undefined, autocraftOnly, limit: PAGE };
+  const filterKey = `${[...kinds].sort().join(",")}|${repo ?? ""}|${addAutoOnly ? 1 : 0}|${project ?? ""}`;
+  const query = { kinds: kinds.length ? kinds : undefined, repo: repo ?? undefined, addAutoOnly, limit: PAGE };
 
   // A `since` that still matches returns the last answer, so a pushed refresh of an idle stream costs one small reply.
   const last = useRef<{ key: string; page: ActivityPage } | null>(null);
@@ -88,7 +88,7 @@ export function ActivityView() {
     <Page title="Activity">
       <div className="mt-3 flex flex-col gap-2">
         <UnlessProject><RepoSelect value={repo} onChange={setRepo} className="self-start" /></UnlessProject>
-        <TraceFilters kinds={kinds} onKinds={setKinds} autocraftOnly={autocraftOnly} onAutocraftOnly={setAutocraftOnly} choices={ACTIVITY_KINDS} />
+        <TraceFilters kinds={kinds} onKinds={setKinds} addAutoOnly={addAutoOnly} onAddAutoOnly={setAddAutoOnly} choices={ACTIVITY_KINDS} />
       </div>
       <ErrorLine error={q.error?.message} className="mt-3" />
       {first ? (

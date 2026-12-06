@@ -13,11 +13,12 @@ import { sweepSessions } from "../src/prepush/resume.ts";
 import { regressionName } from "../src/verify/types.ts";
 import { patchFor } from "../src/verify/plan.ts";
 import { SCRATCH } from "./scratch.ts";
-import { connectDb } from "./helpers/raw-db.ts";
+import { connectDb, trackUpstreamRepos } from "./helpers/raw-db.ts";
 import { jsonNum } from "../src/db/kx.ts";
 
 mkdirSync(SCRATCH, { recursive: true });
 const db = await connectDb(join(mkdtempSync(join(SCRATCH, "secfix-rounds-")), "dash.db"));
+await trackUpstreamRepos(db);
 // A confidential build environment that has reported: private fixes and their builds can run.
 await db.prepare("INSERT INTO build_envs (id, label, kind, slots, key_hash, confidential, confidential_since, confidential_online_at, created_at) VALUES ('vault', 'vault', 'remote', 1, 'x', 1, '2020-01-01T00:00:00Z', '2020-01-01T00:00:00Z', '2020-01-01T00:00:00Z')").run();
 const SHA = "b".repeat(40);
@@ -124,7 +125,7 @@ describe("security fix rounds", () => {
     const row = (await rawFinding(db, "photocraft", n))!;
     assert.equal(row.state, "ready");
     assert.equal(row.fix_commit, "d".repeat(40));
-    assert.equal(row.fix_ref, `refs/autocraft/security/photocraft-${n}`);
+    assert.equal(row.fix_ref, `refs/add-auto/security/photocraft-${n}`);
     assert.ok(w.calls.some((c) => c.includes("update-ref") && c.includes(row.fix_ref!)));
     assert.ok(!w.calls.some((c) => /(^| )(push|send-pack)( |$)/.test(c)), "nothing is pushed");
     assert.deepEqual(await rounds(n), [], "the rounds are forgotten when the fix ends");

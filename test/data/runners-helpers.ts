@@ -15,7 +15,7 @@ export async function openApp(dialect: Dialect): Promise<Opened> {
 
 export const dialects = (): Dialect[] => ["sqlite", ...(TEST_PG_URL ? ["postgres" as const] : [])];
 
-/** Runs `fn` on SQLite, and on Postgres when AUTOCRAFT_TEST_PG_URL names a server. */
+/** Runs `fn` on SQLite, and on Postgres when ADD_AUTO_TEST_PG_URL names a server. */
 export function both(name: string, fn: (o: Opened) => Promise<unknown>): void {
   for (const dialect of dialects()) {
     test(`${name} (${dialect})`, async () => {

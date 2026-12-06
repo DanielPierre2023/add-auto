@@ -34,7 +34,7 @@ const NO_AREA = "none";
 const PLACE = ["wf_state", "has_rec", "last_event", "plan_state", "plan_item_state", "phase"] as const;
 
 /**
- * The open items of `scope.repos` that pass the filter, or one page of the closed ones or of the pull requests AutoCraft merged (newest merge first),
+ * The open items of `scope.repos` that pass the filter, or one page of the closed ones or of the pull requests ADD Auto merged (newest merge first),
  * with plan, rank and live workflow columns and the kind of the item's latest workflow event. Open items that agree in what decides their group (workflow
  * state and recommendation, last event, plan state and phase) are placed together: `places` has one of each with its count, and `rows` the first
  * `limit` of each in the asked order. `closedTotal` counts the closed or merged items the filter matches, whatever `limit` cuts.
@@ -96,7 +96,7 @@ export async function loadItemsBase(db: Db, scope: Pick<Scope, "repos" | "hidden
       return b.orderBy(eb.fn.coalesce("k.updated_at", eb.val("")), "desc");
     }).as("place_rank"),
   ]);
-  // The closed or merged items that match: the page is cut from their narrow rows before any is joined. The merged ones start from what AutoCraft merged.
+  // The closed or merged items that match: the page is cut from their narrow rows before any is joined. The merged ones start from what ADD Auto merged.
   const ended = (): any => where(merged ? (q.k.selectFrom(mergedPrs(db, scope.repos).as("mg")) as any).innerJoin("main.items as i", (j: any) => j.onRef("i.repo", "=", "mg.repo").onRef("i.number", "=", "mg.number")) : q.k.selectFrom("main.items as i"));
   // A merge GitHub's copy does not show yet has the time of our merge step.
   const shown = ended().select((eb: any) => ["i.repo as repo", "i.number as number", ...(merged ? [eb.fn.coalesce("i.merged_at", "mg.at").as("at"), "mg.own as own_merge", "mg.approved as approved"] : [eb.fn.coalesce("i.updated_at", eb.val("")).as("at")])])

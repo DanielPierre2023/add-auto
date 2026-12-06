@@ -1,4 +1,4 @@
-// Worker configuration: one JSON file (`--config` or AUTOCRAFT_WORKER_CONFIG).
+// Worker configuration: one JSON file (`--config` or ADD_AUTO_WORKER_CONFIG).
 import { createPrivateKey, createPublicKey, type KeyObject } from "node:crypto";
 import { existsSync, readFileSync, statfsSync } from "node:fs";
 import { arch, availableParallelism, homedir, platform, totalmem } from "node:os";

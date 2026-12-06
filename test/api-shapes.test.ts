@@ -66,7 +66,7 @@ describe("dashboard API shapes", () => {
     const dir = tmpdir("api-shapes");
     const perms = join(dir, "perms.json");
     writeFileSync(perms, JSON.stringify({ op: { app: "admin" } }));
-    const config = loadConfig({ AUTOCRAFT_DEV_AUTH: "1", AUTOCRAFT_LISTEN: "127.0.0.1:0", AUTOCRAFT_DB: join(dir, "x.db"), AUTOCRAFT_DEV_PERMS: perms });
+    const config = loadConfig({ ADD_AUTO_DEV_AUTH: "1", ADD_AUTO_LISTEN: "127.0.0.1:0", ADD_AUTO_DB: join(dir, "x.db"), ADD_AUTO_DEV_PERMS: perms });
     const s = await startServer({ config, db: w.db, provider: new FakeProvider(perms), routes: apiRoutes({}) });
     base = s.url;
     stop = s.close;

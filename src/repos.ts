@@ -23,7 +23,7 @@ const knownRepo = async (db: Db, name: string) => (await loadRepos(db, { names: 
 
 const NAME = /^[A-Za-z0-9._-]{1,100}$/;
 
-/** Tracks `name` (a storytold repo) or `owner/name`. Repo names are unique across owners. */
+/** Tracks `name` (a DanielPierre2023 repo) or `owner/name`. Repo names are unique across owners. */
 export async function trackRepo(db: Db, by: string, input: string): Promise<boolean> {
   const { owner, name } = splitSlug(input);
   if (!NAME.test(name)) throw new RepoError("Not a repo name.");
@@ -59,13 +59,13 @@ export const ghRepoExists: RepoExists = async (owner, name) => {
 
 /**
  * trackRepo for an operator's input: a repo of another owner is tracked only when GitHub confirms it
- * and storytold has no repo of that name (names are unique across owners).
+ * and DanielPierre2023 has no repo of that name (names are unique across owners).
  */
 export async function trackRepoChecked(db: Db, by: string, input: string, exists: RepoExists = ghRepoExists, mint?: (owner: string, repo: string) => Promise<string>): Promise<boolean> {
   const { owner, name } = splitSlug(input);
   const known2 = NAME.test(name) ? await knownRepo(db, name) : undefined;
   const known = known2 !== undefined;
-  if (input.includes("/") && owner.toLowerCase() !== DEFAULT_OWNER && OWNER.test(owner) && NAME.test(name) && !known) {
+  if (input.includes("/") && owner.toLowerCase() !== DEFAULT_OWNER.toLowerCase() && OWNER.test(owner) && NAME.test(name) && !known) {
     if (await exists(DEFAULT_OWNER, name)) throw new RepoError(`${DEFAULT_OWNER}/${name} exists; repo names are unique across owners.`);
     if (!(await exists(owner, name))) throw new RepoError(`${owner}/${name} was not found or is not readable.`);
   }
@@ -124,7 +124,7 @@ async function list(): Promise<void> {
 
 function need(args: string[], usage: string): string {
   if (!args[0]) {
-    console.error(`usage: autocraft-server repos ${usage}`);
+    console.error(`usage: add-auto-server repos ${usage}`);
     process.exit(1);
   }
   return args[0];
@@ -206,7 +206,7 @@ export const commands = {
     run: async (args: string[]) => {
       const f = args[0] ? sub[args[0]] : undefined;
       if (!f) {
-        console.error(`usage: autocraft-server repos ${Object.keys(sub).join("|")}`);
+        console.error(`usage: add-auto-server repos ${Object.keys(sub).join("|")}`);
         process.exit(1);
       }
       return await f(args.slice(1));

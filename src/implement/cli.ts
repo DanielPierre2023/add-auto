@@ -1,9 +1,9 @@
-// autocraft-server implement run <repo#n> --plan-only [--no-post] | run <repo#n> --no-pr | show <repo#n> --call <id>
+// add-auto-server implement run <repo#n> --plan-only [--no-post] | run <repo#n> --no-pr | show <repo#n> --call <id>
 // `run --plan-only` queues the implement job's plan bucket for the issue and waits for it: a ready plan is stored as
 // `planned`; questions are posted or asked; with --no-post it is a dry run that stores and posts nothing. The plan and any
 // question are printed here, never in the job log, which every signed-in user can read.
 // `run --no-pr` runs the build of the issue's current attempt in this process: the session in the attempt's workspace (on
-// the queuer's Task Runner), AutoCraft's checks and the follow-up turns, until the attempt is ready for its PR or stuck.
+// the queuer's Task Runner), ADD Auto's checks and the follow-up turns, until the attempt is ready for its PR or stuck.
 // Nothing is written to GitHub; a stuck attempt still becomes a blocker of its workflow.
 import type { Db } from "../db/index.ts";
 import { loadTrackedRepos } from "../data/control/index.ts";
@@ -147,7 +147,7 @@ async function run(args: string[]): Promise<void> {
 
 export const commands = {
   implement: {
-    summary: "implement queued issues: run <repo#n> --plan-only [--no-post] (stop after the plan; --no-post stores and posts nothing) | run <repo#n> --no-pr (the session, AutoCraft's checks and follow-up turns of the current attempt; nothing to GitHub) | show <repo#n> --call <id>",
+    summary: "implement queued issues: run <repo#n> --plan-only [--no-post] (stop after the plan; --no-post stores and posts nothing) | run <repo#n> --no-pr (the session, ADD Auto's checks and follow-up turns of the current attempt; nothing to GitHub) | show <repo#n> --call <id>",
     run,
   },
   "implement-approval": {

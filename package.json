@@ -1,8 +1,8 @@
 {
-  "name": "autocraft",
+  "name": "add-auto",
   "license": "MIT OR Apache-2.0",
   "version": "0.1.0",
-  "description": "Backlog mirror, triage pipeline state and dashboard for the storytold craft apps",
+  "description": "Backlog mirror, triage pipeline state and dashboard for the ADD apps",
   "private": true,
   "packageManager": "pnpm@11.28.10",
   "type": "module",
@@ -10,7 +10,7 @@
     "node": ">=24"
   },
   "bin": {
-    "autocraft-server": "src/cli.ts",
+    "add-auto-server": "src/cli.ts",
     "craft-auto": "src/cli.ts"
   },
   "scripts": {

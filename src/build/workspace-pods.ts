@@ -1,14 +1,14 @@
 // The pod and volume of a workspace: one session's checkout, toolchain and virtual display in a kubernetes environment.
 // Pod Security `restricted` with nothing added, no credentials and no network (craft.build/network=none). The source
-// arrives over exec stdin; the helper `ws` (deploy/container/ws) is copied from the AutoCraft image by an init container.
-// The labels are not the build tasks': the build launcher's orphan sweep deletes every autocraft-build pod it does not own.
+// arrives over exec stdin; the helper `ws` (deploy/container/ws) is copied from the ADD Auto image by an init container.
+// The labels are not the build tasks': the build launcher's orphan sweep deletes every add-auto-build pod it does not own.
 import { mirrorParts, POD_UID, type KubeSettings } from "./pods.ts";
 import { toolchainIdParts, warmCopyParts, warmNodeVolume, warmVerifyVolume, WARM_COPY_CONTAINER, type WarmUse } from "./warm-mount.ts";
 import { TOOLCHAIN_ID_CONTAINER } from "../warm/toolchain.ts";
 import { WS_IMAGE_PATH, WS_POD_PATH } from "./workspace.ts";
 import { ciStepEnv, LAYOUT_SH, workspaceEnvHash, type WorkspacePrepared } from "./workspace-layout.ts";
 
-export const WORKSPACE_APP = "autocraft-workspace";
+export const WORKSPACE_APP = "add-auto-workspace";
 export const WS_CONTAINER = "workspace";
 const COPY_CONTAINER = "ws-helper";
 const LAYOUT_CONTAINER = "ws-layout";
@@ -88,7 +88,7 @@ export function workspacePodSpec(c: WorkspacePodCtx) {
     name: WARM_COPY_CONTAINER, image: c.appImage, imagePullPolicy: "IfNotPresent",
     ...warmCopyParts(ci.copy, {
       checkout: ci.checkout, image: c.toolchainImage, envHash: workspaceEnvHash(ci.prepared), targetVolume: target!, tmpVolume: "tmp",
-      env: { ...(ci.prepared.cargoLock ? { AUTOCRAFT_WARM_CARGO_LOCK: ci.prepared.cargoLock } : {}), AUTOCRAFT_WARM_MTIMES: "later" },
+      env: { ...(ci.prepared.cargoLock ? { ADD_AUTO_WARM_CARGO_LOCK: ci.prepared.cargoLock } : {}), ADD_AUTO_WARM_MTIMES: "later" },
     }),
     resources: {
       requests: { cpu: "500m", memory: "1Gi", "ephemeral-storage": "64Mi" },

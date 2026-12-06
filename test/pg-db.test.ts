@@ -1,5 +1,5 @@
 // The Db handle on Postgres: transaction semantics, the writer lock, parameter rewriting and value shapes. Runs only
-// against a server (AUTOCRAFT_TEST_PG_URL; `pnpm test:pg` starts one) and is skipped with the reason otherwise.
+// against a server (ADD_AUTO_TEST_PG_URL; `pnpm test:pg` starts one) and is skipped with the reason otherwise.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";

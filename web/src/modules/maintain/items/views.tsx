@@ -12,13 +12,13 @@ import {
 } from "@phosphor-icons/react";
 import { t } from "../../../../../src/i18n/index.ts";
 import {
-  AUTOCRAFT_STATES, DEFAULT_QUERY, itemOfValue, itemsTerm, KINDS, MAX_ITEMS, PRESETS, PRIORITIES, parseItemQuery, presetOf, splitWords, STEPS, termValues, tokens, withTerm,
+  ADD_AUTO_STATES, DEFAULT_QUERY, itemOfValue, itemsTerm, KINDS, MAX_ITEMS, PRESETS, PRIORITIES, parseItemQuery, presetOf, splitWords, STEPS, termValues, tokens, withTerm,
   type QueryKey, type QueryTerm, type StepValue,
 } from "../../../../../src/core/item-query.ts";
 import { itemsIn, listForm, parse } from "../../../../../src/workflow/parse.ts";
 import { useApi, useQuery } from "../../../api/client";
 import { usePageProject } from "../../../api/scope";
-import type { BrowseAutocraft, BrowseRow, BrowseStepState, MaintainCommandResult } from "../../../api/types";
+import type { BrowseAddAuto, BrowseRow, BrowseStepState, MaintainCommandResult } from "../../../api/types";
 import { githubItemUrl, itemPath, ownerOfRepo } from "../../../lib/links";
 import { num } from "../../../lib/format";
 import { useUser } from "../../../shell/UserContext";
@@ -60,7 +60,7 @@ const LEGACY = ["filter", "show", "discord", "area", "sort"];
 /** Links from before the search box (`filter=`, `show=`, `discord=1`, `area=`) as a query; null when the URL has none of them. */
 function legacyQuery(p: URLSearchParams): string | null {
   const show = p.get("show");
-  const parts = [show === "closed" ? "is:closed" : show === "merged" ? "is:merged" : show === "backlog" ? "autocraft:backlog" : "is:open"];
+  const parts = [show === "closed" ? "is:closed" : show === "merged" ? "is:merged" : show === "backlog" ? "add-auto:backlog" : "is:open"];
   const flags: Record<string, string> = { mine: "is:mine", outside: "is:outside-held", duplicates: "is:duplicate", security: "is:security", stuck: "is:stuck" };
   for (const f of (p.get("filter") ?? "").split(",")) if (flags[f]) parts.push(flags[f]!);
   if (p.get("discord") === "1") parts.push("discord:mentioned");
@@ -97,7 +97,7 @@ function useBrowseUrl() {
   return { q, offset, meaning, opened: parseOpenItem(params.get(OPEN_PARAM)), go };
 }
 
-const AUTOCRAFT_WORD: Record<BrowseAutocraft, { label: string; tone: Tone } | null> = {
+const ADD_AUTO_WORD: Record<BrowseAddAuto, { label: string; tone: Tone } | null> = {
   running: { label: "Working", tone: "accent" },
   waiting: { label: "Waiting", tone: "warn" },
   author: { label: "Waiting for author", tone: "neutral" },
@@ -107,8 +107,8 @@ const AUTOCRAFT_WORD: Record<BrowseAutocraft, { label: string; tone: Tone } | nu
   done: { label: "Done", tone: "ok" },
   none: null,
 };
-const AUTOCRAFT_TITLE: Record<BrowseAutocraft, string> = {
-  running: "AutoCraft is working on it", waiting: "AutoCraft waits for a person", author: "AutoCraft waits for the author", stopped: "Stopped by the automatic merge rule; a maintainer's yes takes it over", held: "Held", backlog: "In the Backlog", done: "AutoCraft is done with it", none: "Not started",
+const ADD_AUTO_TITLE: Record<BrowseAddAuto, string> = {
+  running: "ADD Auto is working on it", waiting: "ADD Auto waits for a person", author: "ADD Auto waits for the author", stopped: "Stopped by the automatic merge rule; a maintainer's yes takes it over", held: "Held", backlog: "In the Backlog", done: "ADD Auto is done with it", none: "Not started",
 };
 /** Each step as the item's step list names it (src/workflow/status.ts), and the shorter name a phone row shows. */
 const STEP_WORD: Record<StepValue, { label: string; short: string }> = {
@@ -132,7 +132,7 @@ const STEP_STATE: Record<BrowseStepState, { word: string; icon: Icon }> = {
 
 /** "Fix-up · running". Back with its recommendation the state says it all: "Waiting for an answer". */
 function stepText(r: BrowseRow, step: NonNullable<BrowseRow["step"]>): string {
-  const rule = r.autocraft === "stopped";
+  const rule = r.add_auto === "stopped";
   if (step.name === "recommend" && step.state === "answer") return t("Waiting for an answer");
   if (step.name === "recommend" && step.state === "stopped") return rule ? t("Stopped by the rule") : t("Stopped");
   return t("{step} · {state}", { step: t(STEP_WORD[step.name].label), state: rule ? t("stopped by the rule") : t(STEP_STATE[step.state].word) });
@@ -180,20 +180,20 @@ function SelectAll({ refs, picked, onPick, boxRef }: { refs: string[]; picked: R
 /** A row's facts, each one element, so the desktop line and the phone strip place the same pieces. `compact`: narrower badges. */
 function factsOf(r: BrowseRow, compact = false) {
   const pad = compact ? "px-1.5" : undefined;
-  const word = AUTOCRAFT_WORD[r.autocraft];
+  const word = ADD_AUTO_WORD[r.add_auto];
   const size = r.size ? t("Size {s}", { s: r.size }) : "";
   return {
     asks: r.asksYou && <Badge tone="accent">{t("Asks you")}</Badge>,
     // A workflow that waits for its author's push says so, whatever step it stands at.
-    state: (short: boolean) => r.step && r.autocraft !== "author" ? <StepBadge r={r} step={r.step} short={short} className={pad} /> : word && (
-      <span title={t(AUTOCRAFT_TITLE[r.autocraft])} className="relative z-10">
+    state: (short: boolean) => r.step && r.add_auto !== "author" ? <StepBadge r={r} step={r.step} short={short} className={pad} /> : word && (
+      <span title={t(ADD_AUTO_TITLE[r.add_auto])} className="relative z-10">
         <Badge tone={word.tone} className={pad}>
-          {short && r.autocraft === "stopped" ? (
+          {short && r.add_auto === "stopped" ? (
             <>
               {t("Stopped")}
               <span className="sr-only"> {t("by the rule")}</span>
             </>
-          ) : short && r.autocraft === "author" ? (
+          ) : short && r.add_auto === "author" ? (
             <>
               {t("Author")}
               <span className="sr-only">{t(": waiting for their push")}</span>
@@ -242,10 +242,10 @@ function factsOf(r: BrowseRow, compact = false) {
 /** The step a live workflow is at and how it stands. A phone row shows the state as an icon beside the step's short name. */
 function StepBadge({ r, step, short, className }: { r: BrowseRow; step: NonNullable<BrowseRow["step"]>; short: boolean; className?: string }) {
   const text = stepText(r, step);
-  const tone = AUTOCRAFT_WORD[r.autocraft]?.tone ?? "accent";
+  const tone = ADD_AUTO_WORD[r.add_auto]?.tone ?? "accent";
   if (!short) {
     return (
-      <span title={t(AUTOCRAFT_TITLE[r.autocraft])} className="relative z-10">
+      <span title={t(ADD_AUTO_TITLE[r.add_auto])} className="relative z-10">
         <Badge tone={tone} className={className}>{text}</Badge>
       </span>
     );
@@ -264,7 +264,7 @@ function StepBadge({ r, step, short, className }: { r: BrowseRow; step: NonNulla
 /** Lines 2 and 3 start under the ref, past the kind icon (1.2em of the title's 14 px) and its gap. */
 const UNDER_TITLE = "pl-[calc(16.8px+0.5rem)]";
 
-/** Desktop line 2: AutoCraft's state and markers, then size, CI, counts and the linked item, then the labels. */
+/** Desktop line 2: ADD Auto's state and markers, then size, CI, counts and the linked item, then the labels. */
 function Facts({ r }: { r: BrowseRow }) {
   const f = factsOf(r);
   return (
@@ -437,10 +437,10 @@ function FilterControls({ q, set, facets, repos, meaning }: { q: string; set: (q
       <FilterField label={t("Area")} value={area} onChange={setOne("area")} options={[any, ...pairs(withCurrent(facets?.areas ?? [], area === "none" ? "" : area)), ["none", t("None")]]} />
       <FilterField label={t("Author")} value={one("author")} onChange={setOne("author")} options={[any, ...pairs(withCurrent(facets?.authors ?? [], one("author")))]} />
       <FilterField
-        label={t("AutoCraft")}
-        value={one("autocraft")}
-        onChange={setOne("autocraft")}
-        options={[any, ...AUTOCRAFT_STATES.map((s): [string, string] => [s, s === "none" ? t("Not started") : t(AUTOCRAFT_WORD[s]!.label)])]}
+        label={t("ADD Auto")}
+        value={one("add-auto")}
+        onChange={setOne("add-auto")}
+        options={[any, ...ADD_AUTO_STATES.map((s): [string, string] => [s, s === "none" ? t("Not started") : t(ADD_AUTO_WORD[s]!.label)])]}
       />
       <FilterField
         label={t("Step")}
@@ -456,7 +456,7 @@ function FilterControls({ q, set, facets, repos, meaning }: { q: string; set: (q
 }
 
 const KEY_LABEL: Partial<Record<QueryKey, string>> = {
-  type: "Type", state: "State", label: "Label", priority: "Priority", area: "Area", author: "Author", repo: "Repository", kind: "Kind", size: "Size", ci: "CI", autocraft: "AutoCraft",
+  type: "Type", state: "State", label: "Label", priority: "Priority", area: "Area", author: "Author", repo: "Repository", kind: "Kind", size: "Size", ci: "CI", "add-auto": "ADD Auto",
 };
 const VALUE_LABEL: Record<string, string> = { issue: "Issues", pr: "Pull requests", open: "Open", closed: "Closed", merged: "Merged", green: "passed", red: "failed", pending: "running" };
 const FLAG_LABEL: Record<string, string> = {
@@ -476,7 +476,7 @@ function termLabel(term: QueryTerm): string {
     case "review": return not(t("Clean review"));
     case "kind": return not(t("{key}: {value}", { key: t("Kind"), value: vs.map((v) => KINDS[v] ?? v).join(", ") }));
     case "step": return not(t("{key}: {value}", { key: t("Step"), value: vs.map((v) => t(STEP_WORD[v as StepValue]?.label ?? v)).join(", ") }));
-    case "autocraft": return not(t("{key}: {value}", { key: "AutoCraft", value: vs.map((v) => (v === "none" ? t("Not started") : t(AUTOCRAFT_WORD[v as BrowseAutocraft]?.label ?? v))).join(", ") }));
+    case "add-auto": return not(t("{key}: {value}", { key: "ADD Auto", value: vs.map((v) => (v === "none" ? t("Not started") : t(ADD_AUTO_WORD[v as BrowseAddAuto]?.label ?? v))).join(", ") }));
     default: return not(t("{key}: {value}", { key: t(KEY_LABEL[term.key] ?? term.key), value: vs.map((v) => t(VALUE_LABEL[v] ?? v)).join(", ") }));
   }
 }

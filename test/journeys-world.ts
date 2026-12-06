@@ -12,7 +12,7 @@ import { type PremergeDeps } from "../src/premerge/review.ts";
 import { appLane } from "./acting.ts";
 import { CHECK, T1, tmpdir, world, type World } from "./world-db.ts";
 
-process.env.AUTOCRAFT_DIFF_CACHE = join(tmpdir("diffs"), "cache");
+process.env.ADD_AUTO_DIFF_CACHE = join(tmpdir("diffs"), "cache");
 
 export const quiet = () => {};
 let current: World | null = null;
@@ -117,7 +117,7 @@ export function gitWorld(n: number, lib = "fn a() {}\nfn main() { a(); }\n", con
         ask: base.ask as unknown as CifixDeps["ask"],
         gh: async (args) => {
           if (args[0] === "api" && args[1]!.includes("/pulls/")) return `${"b".repeat(40)}\n`;
-          if (args[0] === "api") return JSON.stringify({ check_runs: [{ name: CHECK, status: "completed", conclusion: "failure", completed_at: "2026-01-03T12:00:00Z", details_url: "https://github.com/storytold/app/actions/runs/11/job/5" }] });
+          if (args[0] === "api") return JSON.stringify({ check_runs: [{ name: CHECK, status: "completed", conclusion: "failure", completed_at: "2026-01-03T12:00:00Z", details_url: "https://github.com/DanielPierre2023/app/actions/runs/11/job/5" }] });
           return log;
         },
         check: async () => JSON.stringify({ verdict: "approve", reasons: "fixes the compile error only", problems: [] }),

@@ -1,7 +1,7 @@
 // Which logins are bots for the review stage. Imports nothing but the environment reader, so the database layer can use it.
 import { envVar } from "../env.ts";
 
-/** Review bots whose accounts do not carry GitHub's Bot type or a `[bot]` suffix; `AUTOCRAFT_REVIEW_BOTS` (comma-separated logins) replaces the list. */
+/** Review bots whose accounts do not carry GitHub's Bot type or a `[bot]` suffix; `ADD_AUTO_REVIEW_BOTS` (comma-separated logins) replaces the list. */
 const DEFAULT_REVIEW_BOTS = ["coderabbitai", "dependabot", "renovate"];
 
 /** The configured review bot logins, lower case. */

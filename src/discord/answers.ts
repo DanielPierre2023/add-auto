@@ -1,4 +1,4 @@
-// Answers to `@AutoCraft ask <question>` (src/discord/at-commands.ts), posted as a reply to the question's message, in the channel or
+// Answers to `@ADD Auto ask <question>` (src/discord/at-commands.ts), posted as a reply to the question's message, in the channel or
 // thread where it was asked. The question is the asker's message in the item's chat (src/conversations/ask.ts); its payload keeps the
 // place it was asked, sealed with the message row's id (keys.ts), and, once Opus's turn has ended, the text to post (`answer`: the
 // answer that passed reply lint, a pointer to the item's chat, or why there is none). A posted answer, or one that has nowhere to go,

@@ -1,4 +1,4 @@
-// The item page: the chat with AutoCraft beside the item's GitHub side and its events.
+// The item page: the chat with ADD Auto beside the item's GitHub side and its events.
 import type { FeatureModule } from "../../../registry/types";
 import { lazyView } from "../../../registry/lazyView";
 import { t } from "../../../../../src/i18n/index.ts";

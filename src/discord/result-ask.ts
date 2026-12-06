@@ -1,5 +1,5 @@
 // The short version of an item's result that is too long for one Discord message (src/discord/results.ts): Haiku shortens the
-// numbered parts of the review; AutoCraft keeps the recommendation line word for word and adds the link to GitHub. Pure; no Node
+// numbered parts of the review; ADD Auto keeps the recommendation line word for word and adds the link to GitHub. Pure; no Node
 // imports (the Prompts page imports it).
 import { wholeReplyJson } from "../core/reply-json.ts";
 

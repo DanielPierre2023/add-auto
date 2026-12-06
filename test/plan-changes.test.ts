@@ -240,8 +240,8 @@ test("a person's fix-up request stops counting at the PR's refreshAt, when GitHu
 });
 
 test("the incremental pass reloads only logged and due items, and its PlanSet equals a full load after each write", async () => {
-  const prev = process.env.AUTOCRAFT_PLAN_SHADOW;
-  process.env.AUTOCRAFT_PLAN_SHADOW = "throw";
+  const prev = process.env.ADD_AUTO_PLAN_SHADOW;
+  process.env.ADD_AUTO_PLAN_SHADOW = "throw";
   try {
     const w = await (await (await (await (await (await (await world()).repo()).pr(1)).pr(2)).issue(3)).review(1)).review(2, { verdict: "take-fix" });
     let now = Date.parse(T) + 3600_000;
@@ -279,7 +279,7 @@ test("the incremental pass reloads only logged and due items, and its PlanSet eq
     // The pass's records are not planner inputs.
     assert.deepEqual(await pass(), { kind: "incremental", refs: 0 });
   } finally {
-    if (prev === undefined) delete process.env.AUTOCRAFT_PLAN_SHADOW; else process.env.AUTOCRAFT_PLAN_SHADOW = prev;
+    if (prev === undefined) delete process.env.ADD_AUTO_PLAN_SHADOW; else process.env.ADD_AUTO_PLAN_SHADOW = prev;
   }
 });
 

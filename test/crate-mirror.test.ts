@@ -88,10 +88,10 @@ before(async () => {
     writeFileSync(join(work, "lib.rs"), `// ${repo}\n`);
     git(work, "add", ".");
     git(work, "commit", "--quiet", "-m", "first");
-    mkdirSync(join(upstreamGit, "storytold"), { recursive: true });
-    git(root, "clone", "--quiet", "--bare", work, join(upstreamGit, "storytold", `${repo}.git`));
+    mkdirSync(join(upstreamGit, "danielpierre2023"), { recursive: true });
+    git(root, "clone", "--quiet", "--bare", work, join(upstreamGit, "danielpierre2023", `${repo}.git`));
   }
-  writeFileSync(allowFile, "# test\nstorytold/craft-libs\n");
+  writeFileSync(allowFile, "# test\nDanielPierre2023/craft-libs\n");
   mirror = await startMirror(
     { listen: "127.0.0.1:0", dataDir, tlsDir, gitAllowlistFile: allowFile, crateCapBytes: crateBody("1.0.0").length * 2.5, indexCapBytes: 1024 * 1024 },
     { log: process.env.MIRROR_TEST_LOG ? undefined : () => undefined, fetch: fakeFetch, indexUpstream: "https://idx.test", staticUpstream: "https://static.test", gitUpstream: upstreamGit, crateMaxBytes: 1024, now: () => clock },
@@ -115,7 +115,7 @@ test("the server name picks the certificate; an unknown name gets none", { skip:
     s.on("error", reject);
   }));
   assert.equal((await get("static.crates.io", "/crates/demo/1.0.0/download", { headers: { host: "github.com" } })).status, 421);
-  assert.equal((await get("api.github.com", "/repos/storytold/craft-libs/commits/main")).status, 404);
+  assert.equal((await get("api.github.com", "/repos/DanielPierre2023/craft-libs/commits/main")).status, 404);
 });
 
 test("index files are cached briefly and served stale while upstream fails", { skip: !hasTools }, async () => {
@@ -166,28 +166,28 @@ test("git serves allowlisted repos to a real client and 404s the rest", { skip: 
   const dest = join(root, "clone");
   const env = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_SSL_CAINFO: join(tlsDir, "ca.pem"), GIT_TERMINAL_PROMPT: "0" };
   // Async: the mirror runs in this process, so a synchronous child would block it.
-  await promisify(execFile)("git", ["-c", `http.curloptResolve=github.com:${mirror.port}:127.0.0.1`, "clone", "--quiet", `https://github.com:${mirror.port}/storytold/craft-libs`, dest], { env });
+  await promisify(execFile)("git", ["-c", `http.curloptResolve=github.com:${mirror.port}:127.0.0.1`, "clone", "--quiet", `https://github.com:${mirror.port}/DanielPierre2023/craft-libs`, dest], { env });
   assert.equal(readFileSync(join(dest, "lib.rs"), "utf8"), "// craft-libs\n");
-  assert.ok(existsSync(join(dataDir, "git", "storytold", "craft-libs.git")));
+  assert.ok(existsSync(join(dataDir, "git", "danielpierre2023", "craft-libs.git")));
 
-  assert.equal((await get("github.com", "/storytold/other/info/refs?service=git-upload-pack")).status, 404);
-  assert.equal((await get("github.com", "/storytold/craft-libs/info/refs?service=git-receive-pack")).status, 404);
-  assert.equal((await get("github.com", "/storytold/craft-libs/git-receive-pack", { method: "POST" })).status, 404);
-  assert.equal((await get("github.com", "/storytold/craft-libs")).status, 404);
+  assert.equal((await get("github.com", "/DanielPierre2023/other/info/refs?service=git-upload-pack")).status, 404);
+  assert.equal((await get("github.com", "/DanielPierre2023/craft-libs/info/refs?service=git-receive-pack")).status, 404);
+  assert.equal((await get("github.com", "/DanielPierre2023/craft-libs/git-receive-pack", { method: "POST" })).status, 404);
+  assert.equal((await get("github.com", "/DanielPierre2023/craft-libs")).status, 404);
 });
 
 test("an unreadable allowlist keeps the previous list and deletes no mirror", { skip: !hasTools }, async () => {
-  const mirrorDir = join(dataDir, "git", "storytold", "craft-libs.git");
-  assert.equal((await get("github.com", "/storytold/craft-libs/info/refs?service=git-upload-pack")).status, 200);
+  const mirrorDir = join(dataDir, "git", "danielpierre2023", "craft-libs.git");
+  assert.equal((await get("github.com", "/DanielPierre2023/craft-libs/info/refs?service=git-upload-pack")).status, 200);
   renameSync(allowFile, `${allowFile}.away`);
   await mirror.git.sync();
   assert.ok(existsSync(mirrorDir));
-  assert.equal((await get("github.com", "/storytold/craft-libs/info/refs?service=git-upload-pack")).status, 200);
+  assert.equal((await get("github.com", "/DanielPierre2023/craft-libs/info/refs?service=git-upload-pack")).status, 200);
 
-  writeFileSync(allowFile, "storytold/other\n");
+  writeFileSync(allowFile, "DanielPierre2023/other\n");
   await mirror.git.sync();
   assert.ok(!existsSync(mirrorDir), "a readable list without the repo removes its mirror");
-  assert.equal((await get("github.com", "/storytold/craft-libs/info/refs?service=git-upload-pack")).status, 404);
+  assert.equal((await get("github.com", "/DanielPierre2023/craft-libs/info/refs?service=git-upload-pack")).status, 404);
 });
 
 test("requests past the upstream slots wait in line, and identical ones share one fetch", async () => {

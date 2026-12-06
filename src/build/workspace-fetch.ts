@@ -1,4 +1,4 @@
-// The fetch_dependencies tool. A workspace has no network, so a session that adds or bumps a crate asks AutoCraft to fetch
+// The fetch_dependencies tool. A workspace has no network, so a session that adds or bumps a crate asks ADD Auto to fetch
 // it: a short-lived pod with network `mirror` (src/build/workspace-pods.ts workspaceFetchPodSpec) on the workspace's volume
 // runs `cargo fetch`, which updates Cargo.lock and CARGO_HOME there, through the crate mirror only. The tool then returns the
 // Cargo.lock changes against the base commit, read in the workspace pod. Without a crate mirror it refuses: there is no

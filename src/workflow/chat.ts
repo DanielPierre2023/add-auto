@@ -1,4 +1,4 @@
-// What AutoCraft writes into an item's chat (src/data/chat) about a workflow: each recommendation it comes back with, and the line it
+// What ADD Auto writes into an item's chat (src/data/chat) about a workflow: each recommendation it comes back with, and the line it
 // ends with. Also the words of a command whose text was never kept (commands given before the chat existed), rebuilt from its parse.
 import { t, tk } from "../i18n/index.ts";
 import { askedLogins, asksNobody } from "./asked.ts";
@@ -7,8 +7,8 @@ import { ruleStopLine } from "./status.ts";
 import { type Entry, type ItemWorkflow, type Parsed, type PlanPart, type Recommendation } from "./types.ts";
 import { ENTRY_LABEL, weightWord } from "./vocab.ts";
 
-/** The author and surface of AutoCraft's own messages. */
-export const CHAT_AUTHOR = "autocraft";
+/** The author and surface of ADD Auto's own messages. */
+export const CHAT_AUTHOR = "add-auto";
 
 /** The title of a conversation started before its item had a workflow. */
 export const UNTITLED = tk("Conversation");
@@ -19,7 +19,7 @@ export const conversationTitle = (entry: Entry | null | undefined): string => (e
 /** `asked`: who the question goes to (askedLogins); empty, with `rule`, for a row the automatic merge rule started. */
 export type RecommendedPayload = { workflowId: number; rec: Recommendation; parts: PlanPart[]; asked: string[]; rule?: true };
 
-/** The body is the recommendation's sentence; a rule row's, which asks nobody, is its state line: why it stopped and what AutoCraft would do. */
+/** The body is the recommendation's sentence; a rule row's, which asks nobody, is its state line: why it stopped and what ADD Auto would do. */
 export function recommendedMessage(w: Pick<ItemWorkflow, "id" | "startedBy" | "approvedBy" | "plan"> & { takenBy?: string | null }, rec: Recommendation): { body: string; payload: RecommendedPayload } {
   const rule = asksNobody(w);
   return { body: rule ? ruleStopLine(rec) : rec.text, payload: { workflowId: w.id, rec, parts: w.plan, asked: askedLogins(w), ...(rule ? { rule: true as const } : {}) } };

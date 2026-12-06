@@ -1,5 +1,5 @@
 // A stand-in for a Task Runner: it claims every queued remote call, hands the call's bundle to `answer` and submits what
-// `answer` returns, as a maintainer's `autocraft` command would. Tests that reach askClaude use it instead of a fake `claude`.
+// `answer` returns, as a maintainer's `add-auto` command would. Tests that reach askClaude use it instead of a fake `claude`.
 import { allocation } from "../src/agents/call.ts";
 import { createToken } from "../src/dash/mcp/tokens.ts";
 import { bundleOf, claimCall, heartbeat, submitCall, type Caller } from "../src/remote/calls.ts";

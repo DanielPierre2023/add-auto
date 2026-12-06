@@ -2,7 +2,7 @@
 // within one repo, among open items and items closed in the last year. Runs
 // after Embed. Reads the local database and calls models; writes nothing to GitHub.
 //
-//   autocraft-server dupes [--limit N] [--dry-run]
+//   add-auto-server dupes [--limit N] [--dry-run]
 import { localEmbedder, modelName } from "../embed/model.ts";
 import { VectorIndex } from "../embed/vectors.ts";
 import { CLI_BY, type By } from "../core/gates.ts";

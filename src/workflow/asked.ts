@@ -1,7 +1,7 @@
 // Who an item's open question goes to: the people who started the workflow and approved it for merge, and on a row the automatic merge
 // rule started, the person whose answer took it over (`takenBy`). Only they see it as theirs (Home, the rail badge, Discord alerts, the
 // agent's own items); anyone with write access may still answer it. A rule row nobody took over asks nobody: it has no open question,
-// and its state line says why it stopped and what AutoCraft would do (status.ts stateLine). A person's answer runs and takes it over.
+// and its state line says why it stopped and what ADD Auto would do (status.ts stateLine). A person's answer runs and takes it over.
 import { openRecommendation, RULE_STARTER, type ItemWorkflow, type Recommendation } from "./types.ts";
 
 /** The parts of a workflow that say who it asks; `takenBy` left out reads as nobody took it over. */

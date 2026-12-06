@@ -110,21 +110,21 @@ test("a revision after a base merge keeps main's change, also in the revision af
     if (cmd === "gh") {
       const path = args[0] === "api" ? args[1]! : "";
       if (path === "user") return ok(JSON.stringify({ login: LOGIN, id: 42, node_id: "U42" }));
-      if (path === `repos/${LOGIN}/app`) return ok("storytold/app\n");
-      if (path === "repos/storytold/app/issues/5") return ok("open\n");
-      if (path === "repos/storytold/app/pulls/12") return ok(args.includes(".head.sha") ? `${git(fork, "rev-parse", `refs/heads/${branch}`)}\n` : "open\n");
+      if (path === `repos/${LOGIN}/app`) return ok("DanielPierre2023/app\n");
+      if (path === "repos/DanielPierre2023/app/issues/5") return ok("open\n");
+      if (path === "repos/DanielPierre2023/app/pulls/12") return ok(args.includes(".head.sha") ? `${git(fork, "rev-parse", `refs/heads/${branch}`)}\n` : "open\n");
       if (args[0] === "pr" && args[1] === "list") return ok("");
       if (args[0] === "pr" && args[1] === "create") {
         branch = args[args.indexOf("--head") + 1]!.split(":")[1]!;
         await w.pr(12, { head: git(fork, "rev-parse", `refs/heads/${branch}`), author: LOGIN, authorId: null });
-        return ok("https://github.com/storytold/app/pull/12\n");
+        return ok("https://github.com/DanielPierre2023/app/pull/12\n");
       }
-      if (args[0] === "issue" && args[1] === "comment") return ok("https://github.com/storytold/app/issues/5#issuecomment-1\n");
+      if (args[0] === "issue" && args[1] === "comment") return ok("https://github.com/DanielPierre2023/app/issues/5#issuecomment-1\n");
       return ok("", 1);
     }
     const at = args.findIndex((a) => a.startsWith("https://github.com/"));
     if (at < 0) return realExec(cmd, args, opt);
-    const target = args[at]!.includes("/storytold/") && !args.includes("push") && !args.some((a) => a.includes("refs/heads/autocraft/")) ? upstream : fork;
+    const target = args[at]!.includes("/DanielPierre2023/") && !args.includes("push") && !args.some((a) => a.includes("refs/heads/add-auto/")) ? upstream : fork;
     return realExec(cmd, args.map((a, i) => (i === at ? target : a)).filter((a, i, all) => a !== "protocol.file.allow=never" && !(a === "-c" && all[i + 1] === "protocol.file.allow=never")), opt);
   };
   const opened = await openImplementationPr(db, { implementation: (await implementationById(db, started.id))!, diff: diffFor("pub fn a() -> u8 { 1 }\n"), base, model: "claude-opus-5-5", checks: [], by: "pipeline" }, { exec, root: join(dir, "cache"), log: () => {}, mint: async () => "installation-token" });
@@ -164,13 +164,13 @@ test("a revision whose tree reset failed resets again after Try again, and never
   const w = await (await (await (await world()).repo()).pr(12)).issue(5);
   const db = w.db;
   const base = "a".repeat(40);
-  await createEnv(db, { id: "pods", label: "Pods", kind: "kubernetes", slots: 2, settings: { image: "autocraft:test" } }, "op");
+  await createEnv(db, { id: "pods", label: "Pods", kind: "kubernetes", slots: 2, settings: { image: "add-auto:test" } }, "op");
   const ws = await createWorkspace(db, { repo: "app", baseSha: base, envId: "pods", owner: "test" });
   await moveWorkspace(db, ws, ["requested"], "ready", { pod: "ws-1", base_commit: base });
   const impl = await startImplementation(db, { repo: "app", number: 5, queuedBy: "op", textHash: "h", baseSha: base });
-  await setImplementationState(db, impl.id, "revising", { prNumber: 12, branch: "autocraft/app-5", workspaceId: ws, diffHash: "d".repeat(64) });
+  await setImplementationState(db, impl.id, "revising", { prNumber: 12, branch: "add-auto/app-5", workspaceId: ws, diffHash: "d".repeat(64) });
   const req: ReviseRound = { prNumber: 12, head: "b".repeat(40), from: "c".repeat(40), review: true, ci: false, message: "fix" };
-  // A stop of AutoCraft's own started the revision over, on a tree to be reset to the change last pushed.
+  // A stop of ADD Auto's own started the revision over, on a tree to be reset to the change last pushed.
   const retry: RetryRound = { cause: "session-lost", detail: null, runner: true, from: "revising", to: "revising", reset: true };
   await addRounds(db, impl.id, [{ kind: "revise", result: req }, { kind: "retry", result: retry }, { kind: "revise", result: req }]);
 
@@ -213,7 +213,7 @@ test("a revision's push goes out only when its start was checked to hold the cha
   const base = git("rev-parse", "HEAD");
   writeFileSync(join(dir, "src/lib.rs"), "pub fn a() -> u8 { 2 }\n");
   const helper = new URL("../deploy/container/ws", import.meta.url).pathname;
-  // Paths in the scripts AutoCraft runs there too.
+  // Paths in the scripts ADD Auto runs there too.
   const local = (p: string, root: string) => p.replace(/\/work(?=\/|$|\s|")/g, root);
   const api = {
     listPods: async (_ns: string, selector: string) => {
@@ -223,9 +223,12 @@ test("a revision's push goes out only when its start was checked to hold the cha
     exec: async (_ns: string, pod: string, _c: string, argv: string[], o: { stdin?: Buffer }) => {
       const root = join(top, pod);
       if (!existsSync(root)) cpSync(dir, root, { recursive: true });
-      // The helper's commands, and the fixed commands AutoCraft runs in the pod beside it.
-      const [cmd, ...args] = argv[0] === WS_POD_PATH ? ["sh", helper, ...argv.slice(1)] : argv;
-      const p = spawn(cmd!, args.map((a) => local(a, root)), { env: { ...process.env, WS_ROOT: root } });
+      // The helper's commands, and the fixed commands ADD Auto runs in the pod beside it.
+      // The helper's own path is not a path in the pod: a checkout below a directory named `work` (a GitHub runner's) keeps it.
+      const ws = argv[0] === WS_POD_PATH;
+      const [cmd, ...rest] = ws ? ["sh", ...argv.slice(1)] : argv;
+      const args = rest.map((a) => local(a, root));
+      const p = spawn(cmd!, ws ? [helper, ...args] : args, { env: { ...process.env, WS_ROOT: root } });
       const out: Buffer[] = [];
       p.stdout.on("data", (b: Buffer) => out.push(b));
       p.stdin.end(Buffer.isBuffer(o.stdin) ? o.stdin : undefined);
@@ -233,7 +236,7 @@ test("a revision's push goes out only when its start was checked to hold the cha
       return { exitCode: code, stdout: Buffer.concat(out), stderr: Buffer.alloc(0), truncated: false };
     },
   } as unknown as KubeApi;
-  await createEnv(db, { id: "pods", label: "Pods", kind: "kubernetes", slots: 2, settings: { image: "autocraft:test" } }, "op");
+  await createEnv(db, { id: "pods", label: "Pods", kind: "kubernetes", slots: 2, settings: { image: "add-auto:test" } }, "op");
 
   const pushed = "d".repeat(64);
   // A revision whose session reported and whose checks came back clean on the tree: the next step is the push.
@@ -243,7 +246,7 @@ test("a revision's push goes out only when its start was checked to hold the cha
     const d = await workspaceDiff(db, api, ws);
     assert.ok(d.ok, d.ok ? "" : d.reason);
     const impl = await startImplementation(db, { repo: "app", number: n, queuedBy: "op", textHash: "h", baseSha: base });
-    await setImplementationState(db, impl.id, "revising", { prNumber: n + 1, branch: `autocraft/app-${n}`, workspaceId: ws, diffHash: pushed });
+    await setImplementationState(db, impl.id, "revising", { prNumber: n + 1, branch: `add-auto/app-${n}`, workspaceId: ws, diffHash: pushed });
     const req: ReviseRound = { prNumber: n + 1, head: "b".repeat(40), from: "c".repeat(40), review: true, ci: false, message: "fix", ...(verified && { verified }) };
     const report = { status: "done", summary: "Fixed", changes: [], tests_run: [], shots: [], deviations: [] };
     const checks = { round: 1, base, diffStat: "1 file", files: ["src/lib.rs"], crates: [], findings: [], notes: [], noVerdict: [], needsDependency: false, clean: true, diffHash: createHash("sha256").update(Buffer.from(d.diff)).digest("hex") };

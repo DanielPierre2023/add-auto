@@ -23,7 +23,7 @@ const NAME_MAX = 80;
 /** Discord's attachment hosts; a link elsewhere is never fetched. */
 const DISCORD_HOSTS = new Set(["cdn.discordapp.com", "media.discordapp.net"]);
 
-/** The bucket from AUTOCRAFT_ATTACH_*; null (screenshots off) when any is missing or the endpoint or public URL is not an https URL. */
+/** The bucket from ADD_AUTO_ATTACH_*; null (screenshots off) when any is missing or the endpoint or public URL is not an https URL. */
 export function attachStoreFromEnv(env: NodeJS.ProcessEnv = process.env): AttachStore | null {
   const endpoint = envVar("ATTACH_S3_ENDPOINT", env), bucket = envVar("ATTACH_BUCKET", env), accessKeyId = envVar("ATTACH_ACCESS_KEY_ID", env),
     secretAccessKey = envVar("ATTACH_SECRET_ACCESS_KEY", env), publicUrl = envVar("ATTACH_PUBLIC_URL", env);

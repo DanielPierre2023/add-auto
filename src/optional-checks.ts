@@ -47,7 +47,7 @@ export const commands = {
       const [verb, repo, ...rest] = args;
       if (verb === "add" || verb === "remove") {
         const name = rest.join(" ");
-        if (!repo || !name) { console.error("usage: autocraft-server optional-checks add|remove REPO NAME"); process.exit(2); }
+        if (!repo || !name) { console.error("usage: add-auto-server optional-checks add|remove REPO NAME"); process.exit(2); }
         try {
           const changed = await setOptionalCheck(db, "cli", repo, name, verb === "add");
           console.log(changed ? `${repo}: ${verb === "add" ? "added" : "removed"} ${name}` : `${repo}: ${name} was ${verb === "add" ? "already" : "not"} listed`);
@@ -58,7 +58,7 @@ export const commands = {
         return;
       }
       const only = verb === "--repo" ? repo : undefined;
-      if (verb && !only) { console.error("usage: autocraft-server optional-checks [--repo R] | add R NAME | remove R NAME"); process.exit(2); }
+      if (verb && !only) { console.error("usage: add-auto-server optional-checks [--repo R] | add R NAME | remove R NAME"); process.exit(2); }
       const repos = [...(await loadTrackedRepos(db)).keys()].filter((r) => !only || r === only);
       for (const r of repos) {
         const list = await optionalChecks(db, r);

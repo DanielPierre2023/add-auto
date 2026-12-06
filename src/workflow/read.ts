@@ -138,7 +138,7 @@ async function mayRead(db: Db, actor: Actor, own: readonly ItemRef[]): Promise<b
   return true;
 }
 
-/** The call's input: the text, and each item's kind, AutoCraft's work on it and an open question with its plan parts (left out on a quiet item). */
+/** The call's input: the text, and each item's kind, ADD Auto's work on it and an open question with its plan parts (left out on a quiet item). */
 async function askOf(db: Db, read: ReadText): Promise<{ ask: ReadAsk; quiet: boolean }> {
   const refs = read.own.slice(0, READ_ITEMS_MAX).map((i) => ({ repo: i.repo.split("/").pop()!, number: i.number }));
   const keys = refs.map((r) => `${r.repo}#${r.number}`);
@@ -276,7 +276,7 @@ export async function runText(db: Db, actor: Actor, via: Surface, given: Command
   // An option of the open question named on its own ("2", "go with one archive") answers it as the parser reads it: no model reading.
   if (await namesOption(db, input.items.length ? input.items : read.own, input.parsed)) return await runCommand(db, actor, via, input.items.length ? input : { ...input, items: [...read.own] });
   const reading = await within(read.waitMs ?? READ_WAIT_MS, readCommand(db, actor.login, read));
-  // A question on a surface that answers none (the agent, `/autocraft do`) is no reading: nothing to propose there.
+  // A question on a surface that answers none (the agent, `/add-auto do`) is no reading: nothing to propose there.
   if (!reading || (reading.asks && !read.ask)) return await runCommand(db, actor, via, input);
   const runs = readingRuns(reading, read);
   const hash = createHash("sha256").update(read.text).digest("hex").slice(0, 16);

@@ -53,7 +53,7 @@ before(async () => {
       converted.push(code);
       onConvert();
       return code === "good-code"
-        ? send(201, { id: 4242, slug: "autocraft-test", name: "AutoCraft", owner: { login: "glasswing", type: "Organization" }, client_id: "Iv1.test", client_secret: CLIENT_SECRET, webhook_secret: WEBHOOK_SECRET, pem: PEM })
+        ? send(201, { id: 4242, slug: "add-auto-test", name: "ADD Auto", owner: { login: "glasswing", type: "Organization" }, client_id: "Iv1.test", client_secret: CLIENT_SECRET, webhook_secret: WEBHOOK_SECRET, pem: PEM })
         : send(404, { message: "Not Found" });
     }
     if (!(req.headers.authorization ?? "").startsWith("Bearer ")) return send(401, {});
@@ -74,7 +74,7 @@ before(async () => {
     }
     if (url === "/app/installations/99") return send(200, { id: 99, account: { login: "Glasswing" } });
     if (url === "/app/installations/98") return send(200, { id: 98, account: { login: "elsewhere" } });
-    if (url === "/app") return send(200, { name: "AutoCraft" });
+    if (url === "/app") return send(200, { name: "ADD Auto" });
     if (url.startsWith("/app/installations?")) return send(200, [{ id: 7, account: { login: "glasswing" }, repository_selection: "selected" }]);
     if (req.method === "POST" && url === "/app/installations/7/access_tokens") return send(201, { token: "ghs_installation" });
     if (url.startsWith("/installation/repositories")) return send(200, { repositories: [{ full_name: "glasswing/photocraft" }] });
@@ -85,7 +85,7 @@ before(async () => {
   await addLogin(db, "cli", "boss", "operator", null);
   await addLogin(db, "cli", "viewer1", "viewer", null);
   await addLogin(db, "cli", "maint", "maintainer", null);
-  const env = { AUTOCRAFT_DEV_AUTH: "1", AUTOCRAFT_LISTEN: "127.0.0.1:0", AUTOCRAFT_DB: dbFile, AUTOCRAFT_DEV_PERMS: permsFile, AUTOCRAFT_SECRETS_FILE: secretsFile };
+  const env = { ADD_AUTO_DEV_AUTH: "1", ADD_AUTO_LISTEN: "127.0.0.1:0", ADD_AUTO_DB: dbFile, ADD_AUTO_DEV_PERMS: permsFile, ADD_AUTO_SECRETS_FILE: secretsFile };
   const s = await startServer({ config: loadConfig(env), db, provider: new FakeProvider(permsFile), routes: [], githubApi });
   base = s.url;
   closers.push(s.close);
@@ -164,8 +164,8 @@ describe("github app registration", () => {
     const before = (await (await boss.req("/api/admin/github-app")).json()) as { configured: boolean };
     assert.equal(before.configured, false);
 
-    assert.equal((await boss.post("/auth/github-app/start", { name: "AutoCraft", csrf: "wrong" })).status, 403);
-    const page = await (await boss.post("/auth/github-app/start", { name: "AutoCraft", csrf: await boss.csrf() })).text();
+    assert.equal((await boss.post("/auth/github-app/start", { name: "ADD Auto", csrf: "wrong" })).status, 403);
+    const page = await (await boss.post("/auth/github-app/start", { name: "ADD Auto", csrf: await boss.csrf() })).text();
     const state = /settings\/apps\/new\?state=([A-Za-z0-9_-]+)/.exec(page)?.[1];
     assert.ok(state, "the start page posts to GitHub with a state");
     assert.match(page, /&#34;active&#34;:false/);
@@ -176,7 +176,7 @@ describe("github app registration", () => {
     assert.equal(done.headers.get("location"), "/admin/github-app");
     assert.ok(!existsSync(secretsFile), "registration writes no file");
     const row = (await db.get(db.k.selectFrom("github_app").select(["slug", "keys_enc"])))!;
-    assert.equal(row.slug, "autocraft-test");
+    assert.equal(row.slug, "add-auto-test");
     for (const secret of [PEM.slice(40, 80), CLIENT_SECRET, WEBHOOK_SECRET]) assert.ok(!row.keys_enc!.includes(secret));
 
     const replay = await boss.req(`/auth/github-app/callback?code=good-code&state=${state}`);
@@ -186,20 +186,20 @@ describe("github app registration", () => {
     const text = await (await boss.req("/api/admin/github-app")).text();
     const status = JSON.parse(text) as { configured: boolean; app: { slug: string; installUrl: string; transferUrl: string }; installations: { owner: string; repos: string[] }[] };
     assert.equal(status.configured, true);
-    assert.equal(status.app.slug, "autocraft-test");
-    assert.equal(status.app.installUrl, "https://github.com/apps/autocraft-test/installations/new");
-    assert.equal(status.app.transferUrl, "https://github.com/organizations/glasswing/settings/apps/autocraft-test/advanced");
+    assert.equal(status.app.slug, "add-auto-test");
+    assert.equal(status.app.installUrl, "https://github.com/apps/add-auto-test/installations/new");
+    assert.equal(status.app.transferUrl, "https://github.com/organizations/glasswing/settings/apps/add-auto-test/advanced");
     assert.deepEqual(status.installations, [{ id: 7, owner: "glasswing", type: null, selection: "selected", repos: ["glasswing/photocraft"], createdAt: null, allowed: false, protected: true }]);
     const audit = JSON.stringify(await db.all(db.k.selectFrom("audit").select(kx.cols("audit"))));
     for (const secret of [PEM.slice(40, 80), CLIENT_SECRET, WEBHOOK_SECRET, "ghs_installation"]) {
       assert.ok(!text.includes(secret) && !page.includes(secret) && !audit.includes(secret));
     }
-    assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM audit WHERE action = 'github-app-register' AND target = 'autocraft-test'").get() as { n: number }).n, 1);
+    assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM audit WHERE action = 'github-app-register' AND target = 'add-auto-test'").get() as { n: number }).n, 1);
   });
 
   test("app sign-in keeps the user's token sealed in user_tokens", async () => {
     await db.prepare("INSERT INTO settings (key, value) VALUES ('github_identity', 'app') ON CONFLICT (key) DO UPDATE SET value = excluded.value").run();
-    const env = { AUTOCRAFT_DEV_AUTH: "1", AUTOCRAFT_LISTEN: "127.0.0.1:0", AUTOCRAFT_DB: dbFile, AUTOCRAFT_DEV_PERMS: permsFile, AUTOCRAFT_SECRETS_FILE: secretsFile };
+    const env = { ADD_AUTO_DEV_AUTH: "1", ADD_AUTO_LISTEN: "127.0.0.1:0", ADD_AUTO_DB: dbFile, ADD_AUTO_DEV_PERMS: permsFile, ADD_AUTO_SECRETS_FILE: secretsFile };
     const s = await startServer({ config: loadConfig(env), db, provider: new FakeProvider(permsFile), routes: [] });
     closers.push(s.close);
     await signedIn("maint", s.url);
@@ -213,7 +213,7 @@ describe("github app registration", () => {
   test("a secrets file's app keys are imported once, other processes see the stored keys, and a removed app stays removed", async () => {
     const file = join(dir, "import-secrets.json");
     writeFileSync(file, JSON.stringify({ github_app_id: "9", github_app_slug: "file-app", github_app_private_key: PEM, github_app_client_id: "Iv1.file", github_app_client_secret: CLIENT_SECRET, github_app_owner: { login: "glasswing", type: "Organization" } }), { mode: 0o600 });
-    const env = { AUTOCRAFT_DEV_AUTH: "1", AUTOCRAFT_LISTEN: "127.0.0.1:0", AUTOCRAFT_DB: dbFile, AUTOCRAFT_DEV_PERMS: permsFile, AUTOCRAFT_SECRETS_FILE: file };
+    const env = { ADD_AUTO_DEV_AUTH: "1", ADD_AUTO_LISTEN: "127.0.0.1:0", ADD_AUTO_DB: dbFile, ADD_AUTO_DEV_PERMS: permsFile, ADD_AUTO_SECRETS_FILE: file };
     await resetApp();
     const githubApi = `http://127.0.0.1:${(github.address() as AddressInfo).port}`;
     const one = await startServer({ config: loadConfig(env), db, provider: new FakeProvider(permsFile), routes: [], githubApi });
@@ -225,7 +225,7 @@ describe("github app registration", () => {
     // A second dashboard (another replica) whose secrets file has no app keys reads them from the database.
     const bare = join(dir, "import-bare.json");
     writeFileSync(bare, "{}", { mode: 0o600 });
-    const two = await startServer({ config: loadConfig({ ...env, AUTOCRAFT_SECRETS_FILE: bare }), db, provider: new FakeProvider(permsFile), routes: [], githubApi });
+    const two = await startServer({ config: loadConfig({ ...env, ADD_AUTO_SECRETS_FILE: bare }), db, provider: new FakeProvider(permsFile), routes: [], githubApi });
     closers.push(two.close);
     assert.equal((await status(two.url)).app?.slug, "file-app");
 
@@ -249,8 +249,8 @@ describe("github app registration", () => {
 
   test("the identity route refuses with the uncovered repos listed, and a switch ends every session", async () => {
     const file = join(dir, "identity-secrets.json");
-    writeFileSync(file, JSON.stringify({ github_app_id: "4242", github_app_slug: "autocraft-test", github_app_private_key: PEM, github_app_client_id: "Iv1.test", github_app_client_secret: CLIENT_SECRET }), { mode: 0o600 });
-    const env = { AUTOCRAFT_DEV_AUTH: "1", AUTOCRAFT_LISTEN: "127.0.0.1:0", AUTOCRAFT_DB: dbFile, AUTOCRAFT_DEV_PERMS: permsFile, AUTOCRAFT_SECRETS_FILE: file };
+    writeFileSync(file, JSON.stringify({ github_app_id: "4242", github_app_slug: "add-auto-test", github_app_private_key: PEM, github_app_client_id: "Iv1.test", github_app_client_secret: CLIENT_SECRET }), { mode: 0o600 });
+    const env = { ADD_AUTO_DEV_AUTH: "1", ADD_AUTO_LISTEN: "127.0.0.1:0", ADD_AUTO_DB: dbFile, ADD_AUTO_DEV_PERMS: permsFile, ADD_AUTO_SECRETS_FILE: file };
     await resetApp();
     const s = await startServer({ config: loadConfig(env), db, provider: new FakeProvider(permsFile), routes: [] });
     closers.push(s.close);
@@ -273,7 +273,7 @@ describe("github app registration", () => {
 
   test("a refreshed app sign-in token reaches user_tokens", async () => {
     await db.prepare("INSERT INTO settings (key, value) VALUES ('github_identity', 'app') ON CONFLICT (key) DO UPDATE SET value = excluded.value").run();
-    const env = { AUTOCRAFT_DEV_AUTH: "1", AUTOCRAFT_LISTEN: "127.0.0.1:0", AUTOCRAFT_DB: dbFile, AUTOCRAFT_DEV_PERMS: permsFile, AUTOCRAFT_SECRETS_FILE: secretsFile };
+    const env = { ADD_AUTO_DEV_AUTH: "1", ADD_AUTO_LISTEN: "127.0.0.1:0", ADD_AUTO_DB: dbFile, ADD_AUTO_DEV_PERMS: permsFile, ADD_AUTO_SECRETS_FILE: secretsFile };
     const provider = new FakeProvider(permsFile, 300);
     const routes: Route[] = [{ method: "GET", pattern: "/api/test/can/:repo", handler: async (_db, r) => ({ json: { can: await r.user.canWrite(r.params.repo!) } }) }];
     const s = await startServer({ config: loadConfig(env), db, provider, routes });
@@ -292,7 +292,7 @@ describe("github app registration", () => {
   test("org setup link: owners only, single use, the owner's token is kept nowhere, the role list 404 falls back to the settings link", async () => {
     const file = join(dir, "setup-secrets.json");
     writeFileSync(file, "{}", { mode: 0o600 });
-    const env = { AUTOCRAFT_DEV_AUTH: "1", AUTOCRAFT_LISTEN: "127.0.0.1:0", AUTOCRAFT_DB: dbFile, AUTOCRAFT_DEV_PERMS: permsFile, AUTOCRAFT_SECRETS_FILE: file };
+    const env = { ADD_AUTO_DEV_AUTH: "1", ADD_AUTO_LISTEN: "127.0.0.1:0", ADD_AUTO_DB: dbFile, ADD_AUTO_DEV_PERMS: permsFile, ADD_AUTO_SECRETS_FILE: file };
     await resetApp();
     const s = await startServer({ config: loadConfig(env), db, provider: new FakeProvider(permsFile), routes: [], githubApi: `http://127.0.0.1:${(github.address() as AddressInfo).port}` });
     closers.push(s.close);
@@ -341,13 +341,13 @@ describe("github app registration", () => {
     assert.ok(state, "the manifest goes to the org");
     assert.match(create.t, /&#34;setup_url&#34;:&#34;http:\/\/127\.0\.0\.1:\d+\/auth\/github-app\/setup&#34;/);
     assert.equal((await owner.req(`/auth/github-app/callback?code=good-code&state=${state}`)).status, 303);
-    assert.equal((await db.get(db.k.selectFrom("github_app").select("slug")))!.slug, "autocraft-test");
+    assert.equal((await db.get(db.k.selectFrom("github_app").select("slug")))!.slug, "add-auto-test");
 
     // Organization roles answer 404 (Free plan): the page offers the settings link instead.
     const manage = await owner.post("/auth/setup/manager", {});
     assert.equal(manage.status, 303);
     const fallback = await get(owner, "/auth/setup");
-    assert.match(fallback.t, /href="https:\/\/github\.com\/organizations\/glasswing\/settings\/apps\/autocraft-test"[^>]*>App managers &rarr; Grant boss/);
+    assert.match(fallback.t, /href="https:\/\/github\.com\/organizations\/glasswing\/settings\/apps\/add-auto-test"[^>]*>App managers &rarr; Grant boss/);
     assert.deepEqual(rolePuts, []);
 
     // Install: GitHub returns to the setup URL; the link is then used up.
@@ -383,7 +383,7 @@ describe("github app registration", () => {
   test("org setup link: unticked manager keeps no token, flows are bound to their cookie and link, a 403 on roles falls back, a foreign installation is refused", async () => {
     const file = join(dir, "setup2-secrets.json");
     writeFileSync(file, "{}", { mode: 0o600 });
-    const env = { AUTOCRAFT_DEV_AUTH: "1", AUTOCRAFT_LISTEN: "127.0.0.1:0", AUTOCRAFT_DB: dbFile, AUTOCRAFT_DEV_PERMS: permsFile, AUTOCRAFT_SECRETS_FILE: file };
+    const env = { ADD_AUTO_DEV_AUTH: "1", ADD_AUTO_LISTEN: "127.0.0.1:0", ADD_AUTO_DB: dbFile, ADD_AUTO_DEV_PERMS: permsFile, ADD_AUTO_SECRETS_FILE: file };
     await resetApp();
     const provider = new FakeProvider(permsFile);
     const s = await startServer({ config: loadConfig(env), db, provider, routes: [], githubApi: `http://127.0.0.1:${(github.address() as AddressInfo).port}` });
@@ -432,7 +432,7 @@ describe("github app registration", () => {
 
     // The owner's flow still works: create, then a 403 on the role list leaves the settings link and the Install step.
     assert.equal((await a.req(`/auth/github-app/callback?code=good-code&state=${stateA2}`)).status, 303);
-    assert.equal((await db.get(db.k.selectFrom("github_app").select("slug")))!.slug, "autocraft-test");
+    assert.equal((await db.get(db.k.selectFrom("github_app").select("slug")))!.slug, "add-auto-test");
     const pageB = await text(b, "/auth/setup");
     assert.match(pageB, /Make boss an app manager/);
     rolesAnswer = 403;
@@ -455,8 +455,8 @@ describe("github app registration", () => {
 
   test("remove clears the app's keys from the database and memory, and is refused while the GitHub identity is the app", async () => {
     const file = join(dir, "remove-secrets.json");
-    writeFileSync(file, JSON.stringify({ other_key: "kept", github_app_id: "4242", github_app_slug: "autocraft-test", github_app_private_key: PEM, github_app_client_id: "Iv1.test", github_app_client_secret: CLIENT_SECRET, github_app_webhook_secret: "", github_app_owner: { login: "glasswing", type: "Organization" } }), { mode: 0o600 });
-    const env = { AUTOCRAFT_DEV_AUTH: "1", AUTOCRAFT_LISTEN: "127.0.0.1:0", AUTOCRAFT_DB: dbFile, AUTOCRAFT_DEV_PERMS: permsFile, AUTOCRAFT_SECRETS_FILE: file };
+    writeFileSync(file, JSON.stringify({ other_key: "kept", github_app_id: "4242", github_app_slug: "add-auto-test", github_app_private_key: PEM, github_app_client_id: "Iv1.test", github_app_client_secret: CLIENT_SECRET, github_app_webhook_secret: "", github_app_owner: { login: "glasswing", type: "Organization" } }), { mode: 0o600 });
+    const env = { ADD_AUTO_DEV_AUTH: "1", ADD_AUTO_LISTEN: "127.0.0.1:0", ADD_AUTO_DB: dbFile, ADD_AUTO_DEV_PERMS: permsFile, ADD_AUTO_SECRETS_FILE: file };
     await resetApp();
     const githubApi = `http://127.0.0.1:${(github.address() as AddressInfo).port}`;
     await db.prepare("INSERT INTO settings (key, value) VALUES ('github_identity', 'app') ON CONFLICT (key) DO UPDATE SET value = excluded.value").run();
@@ -464,7 +464,7 @@ describe("github app registration", () => {
     closers.push(appMode.close);
     const locked = await signedIn("boss", appMode.url);
     assert.equal((await locked.json("/api/admin/github-app/remove", {})).status, 409);
-    assert.equal(JSON.parse(readFileSync(file, "utf8")).github_app_slug, "autocraft-test");
+    assert.equal(JSON.parse(readFileSync(file, "utf8")).github_app_slug, "add-auto-test");
     await db.prepare("DELETE FROM settings WHERE key = 'github_identity'").run();
 
     const s = await startServer({ config: loadConfig(env), db, provider: new FakeProvider(permsFile), routes: [], githubApi });
@@ -475,11 +475,11 @@ describe("github app registration", () => {
     const res = await boss.json("/api/admin/github-app/remove", {});
     assert.equal(res.status, 200);
     const text = await res.text();
-    assert.deepEqual(JSON.parse(text), { settingsUrl: "https://github.com/organizations/glasswing/settings/apps/autocraft-test" });
+    assert.deepEqual(JSON.parse(text), { settingsUrl: "https://github.com/organizations/glasswing/settings/apps/add-auto-test" });
     assert.equal((await db.get(db.k.selectFrom("github_app").select("keys_enc")))!.keys_enc, null);
     assert.equal((await (await boss.req("/api/admin/github-app")).json() as { configured: boolean }).configured, false);
     assert.equal((await db.get(db.k.selectFrom("github_app_states").select((eb) => eb.fn.countAll<number>().as("n"))))!.n, 0);
-    assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM audit WHERE action = 'github-app-remove' AND target = 'autocraft-test'").get() as { n: number }).n, 1);
+    assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM audit WHERE action = 'github-app-remove' AND target = 'add-auto-test'").get() as { n: number }).n, 1);
     assert.ok(!JSON.stringify(await db.all(db.k.selectFrom("audit").select(kx.cols("audit")))).includes(CLIENT_SECRET));
     assert.equal((await boss.json("/api/admin/github-app/remove", {})).status, 409);
   });

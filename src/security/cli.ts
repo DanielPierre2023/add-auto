@@ -1,4 +1,4 @@
-// `autocraft-server security`: drive the security deep scan from a session. Starting and stopping scans and acting on findings
+// `add-auto-server security`: drive the security deep scan from a session. Starting and stopping scans and acting on findings
 // are refused unless the repo is a test repo and --as names an operator, as any person-started write; list and show only read.
 import type { FindingAction } from "../../web/src/api/types.ts";
 import { loginsWithRole } from "../data/access/index.ts";
@@ -9,12 +9,12 @@ import { activeScan, findingRow, overview, reconcileFindings, scanRow, toFinding
 import type { Db } from "../db/index.ts";
 import { openDb } from "../db/open.ts";
 
-const USAGE = `usage: autocraft-server security scan REPO --as LOGIN (--cap USD | --no-cap)
-       autocraft-server security continue REPO SCAN_ID --as LOGIN (--cap USD | --no-cap)
-       autocraft-server security stop SCAN_ID --as LOGIN
-       autocraft-server security list REPO
-       autocraft-server security show REPO N
-       autocraft-server security act REPO N fix|dismiss|backlog|reopen|land|advisory|publish --as LOGIN [--reason TEXT] [--cve]`;
+const USAGE = `usage: add-auto-server security scan REPO --as LOGIN (--cap USD | --no-cap)
+       add-auto-server security continue REPO SCAN_ID --as LOGIN (--cap USD | --no-cap)
+       add-auto-server security stop SCAN_ID --as LOGIN
+       add-auto-server security list REPO
+       add-auto-server security show REPO N
+       add-auto-server security act REPO N fix|dismiss|backlog|reopen|land|advisory|publish --as LOGIN [--reason TEXT] [--cve]`;
 const ACTIONS = ["fix", "dismiss", "backlog", "reopen", "land", "advisory", "publish"];
 const FROM_SESSION: AuditExtra = { source: "cli", via: "session" };
 

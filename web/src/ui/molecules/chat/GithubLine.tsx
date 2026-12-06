@@ -5,7 +5,7 @@ import { MessageTime } from "../../atoms/MessageTime";
 
 type Github = Extract<ChatEntry, { t: "github" }>;
 
-/** GitHub activity not addressed to AutoCraft, folded into one line that opens the GitHub tab. */
+/** GitHub activity not addressed to ADD Auto, folded into one line that opens the GitHub tab. */
 export function GithubLine({ e, onGithub }: { e: Github; onGithub: () => void }) {
   const n = e.count ?? e.lines.length;
   return (

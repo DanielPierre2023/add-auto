@@ -35,7 +35,7 @@ const WORKS: [string, () => string][] = [
 /** Phrasings that run nothing, with why. */
 const NOT_RUN: [string, () => string][] = [
   ["maybe merge it?", () => t("A question or maybe never runs.")],
-  ["merge after Friday's release", () => t("A condition AutoCraft can't check. At most it suggests a command.")],
+  ["merge after Friday's release", () => t("A condition ADD Auto can't check. At most it suggests a command.")],
   ["don't fix 2", () => t("A negation never runs. Write drop 2.")],
 ];
 
@@ -91,21 +91,21 @@ function Start() {
   const mention = useMention();
   return (
     <Page id="start">
-      <p>{t("AutoCraft reviews, fixes, implements and merges issues and pull requests. It classifies everything new on its own. It does more only when a maintainer sends a command, except small and medium bug fixes, which it handles itself.")}</p>
+      <p>{t("ADD Auto reviews, fixes, implements and merges issues and pull requests. It classifies everything new on its own. It does more only when a maintainer sends a command, except small and medium bug fixes, which it handles itself.")}</p>
       <Part title={t("Connect a Task Runner")}>
         <p>
-          {t("Model work runs on Task Runners: maintainers' own machines, on their own subscription. Run")} <Code>autocraft login</Code> {t("on yours, then pick what it takes on the")}{" "}
+          {t("Model work runs on Task Runners: maintainers' own machines, on their own subscription. Run")} <Code>add-auto login</Code> {t("on yours, then pick what it takes on the")}{" "}
           <Link to="/runner" className="rounded text-accent-ink underline underline-offset-2">
             {t("Runner page")}
           </Link>
           .
         </p>
         <p>{t("Without one, your work waits for another runner that takes it. Home shows how many there are.")}</p>
-        <p>{t("When no Task Runner can take work you start or approve, AutoCraft's reply says why and links the setup page. Work that waits for one later says so once, in the item's chat and its Discord thread.")}</p>
+        <p>{t("When no Task Runner can take work you start or approve, ADD Auto's reply says why and links the setup page. Work that waits for one later says so once, in the item's chat and its Discord thread.")}</p>
       </Part>
       <Part title={t("Link Discord")}>
         <p>
-          {t("Link your Discord account on the Runner page, so")} <Code>@AutoCraft</Code> {t("and")} <Code>/autocraft do</Code> {t("act as you.")}
+          {t("Link your Discord account on the Runner page, so")} <Code>@ADD Auto</Code> {t("and")} <Code>/add-auto do</Code> {t("act as you.")}
         </p>
         <p>{t("Once linked, the Verify button in the server's contributor role channel gives you the contributor role when you have a merged pull request.")}</p>
       </Part>
@@ -115,12 +115,12 @@ function Start() {
             {t("GitHub: a comment that starts with the app's name,")} <Code>{`@${mention} ${COMMANDS[1]!.example}`}</Code>
           </li>
           <li>
-            {t("Discord: mention the bot in a watched channel:")} <Code>{`@AutoCraft ${COMMANDS[1]!.example} ${ITEM}`}</Code>.{" "}
-            {t("Reply to a message that names items with")} <Code>@AutoCraft review</Code> {t("to act on all of them. AutoCraft answers in a thread, where a command that names no item acts on the thread's items.")}{" "}
-            <Code>{`/autocraft do text:${COMMANDS[1]!.example}: ${ITEM}`}</Code> {t("does the same with a private answer.")}{" "}
-            {t("Reply to a message with")} <Code>@AutoCraft status</Code> {t("for the status of the items it names, or name items after it; anyone may ask.")}
+            {t("Discord: mention the bot in a watched channel:")} <Code>{`@ADD Auto ${COMMANDS[1]!.example} ${ITEM}`}</Code>.{" "}
+            {t("Reply to a message that names items with")} <Code>@ADD Auto review</Code> {t("to act on all of them. ADD Auto answers in a thread, where a command that names no item acts on the thread's items.")}{" "}
+            <Code>{`/add-auto do text:${COMMANDS[1]!.example}: ${ITEM}`}</Code> {t("does the same with a private answer.")}{" "}
+            {t("Reply to a message with")} <Code>@ADD Auto status</Code> {t("for the status of the items it names, or name items after it; anyone may ask.")}
           </li>
-          <li>{t("Your agent: the AutoCraft tools take the same words.")}</li>
+          <li>{t("Your agent: the ADD Auto tools take the same words.")}</li>
           <li>{t("This app: the chat on an item's page, or the command bar on Items after ticking items.")}</li>
         </ul>
       </Part>
@@ -141,7 +141,7 @@ function Surfaces({ c }: { c: HelpCommand }) {
       </dd>
       <dt className={dt}>Discord</dt>
       <dd className="min-w-0 break-words">
-        <Code>{ask ? `@AutoCraft ask ${ITEM} ${c.example.replace(/^ask\s+/, "")}` : `@AutoCraft ${c.example} ${ITEM}`}</Code>
+        <Code>{ask ? `@ADD Auto ask ${ITEM} ${c.example.replace(/^ask\s+/, "")}` : `@ADD Auto ${c.example} ${ITEM}`}</Code>
       </dd>
       {!ask && (
         <>
@@ -236,7 +236,7 @@ function Commands() {
             </li>
           ))}
         </ul>
-        <p>{t("A message with not, maybe or a question mark never runs as written. The phrases don't merge yet, not yet and not now still hold. When nothing runs, AutoCraft says what it understood.")}</p>
+        <p>{t("A message with not, maybe or a question mark never runs as written. The phrases don't merge yet, not yet and not now still hold. When nothing runs, ADD Auto says what it understood.")}</p>
       </Part>
       <Part title={t("Several items")}>
         <p>
@@ -279,12 +279,12 @@ function After() {
         <p>{t("One status comment per started item, edited in place: the steps, the state, the open recommendation, who it asks and who approved.")}</p>
       </Part>
       <Part title={t("Following progress")}>
-        <p>{t("Each item page is a chat with AutoCraft: what people said on every surface, AutoCraft's replies and the work it did. GitHub and Discord activity shows as short lines between them. The status and next step are at the top, and the GitHub and Events tabs open beside the chat.")}</p>
+        <p>{t("Each item page is a chat with ADD Auto: what people said on every surface, ADD Auto's replies and the work it did. GitHub and Discord activity shows as short lines between them. The status and next step are at the top, and the GitHub and Events tabs open beside the chat.")}</p>
         <p>{t("Home lists your items: the ones you started, approved, held, answered or wrote about, with the last message. An item with a question for you is marked, and the Home entry in the sidebar counts those questions.")}</p>
         <p>{t("The Work queue shows what runs, what waits and why.")}</p>
       </Part>
-      <Part title={t("When AutoCraft asks you")}>
-        <p>{t("AutoCraft asks one question with one recommendation, in the item's chat, with the findings numbered. It asks whoever started the item and whoever approved its merge; anyone with write access may answer.")}</p>
+      <Part title={t("When ADD Auto asks you")}>
+        <p>{t("ADD Auto asks one question with one recommendation, in the item's chat, with the findings numbered. It asks whoever started the item and whoever approved its merge; anyone with write access may answer.")}</p>
         <MessageSample tone="asks">{t("Recommendation: Fix 1 and 2, then merge. Reply to go ahead: fix 1 and 2, then merge (after the pre-merge check and green CI).")}</MessageSample>
         <ul className="flex list-disc flex-col gap-1 pl-5">
           <li>
@@ -296,25 +296,25 @@ function After() {
           <li>
             {t("Or say what you want instead:")} <Code>fix 1, drop 2, then merge</Code>, <Code>fix the export normals, then merge</Code>, <Code>review</Code>, <Code>close</Code>, <Code>hold</Code>.
           </li>
-          <li>{t("Anything unclear runs nothing as written. AutoCraft reads it as the part below says.")}</li>
+          <li>{t("Anything unclear runs nothing as written. ADD Auto reads it as the part below says.")}</li>
         </ul>
         <p>{t("It comes back to you when:")}</p>
         <ul className="flex list-disc flex-col gap-1 pl-5">
           <li>{t("the steps are done and the merge is not approved;")}</li>
           <li>{t("an implementation's plan has a question, approved or not;")}</li>
-          <li>{t("only a person can go on: the base branch, missing CI, red CI AutoCraft can't repair, or an approver who lost write access;")}</li>
+          <li>{t("only a person can go on: the base branch, missing CI, red CI ADD Auto can't repair, or an approver who lost write access;")}</li>
           <li>{t("an approved item reaches a blocker (below).")}</li>
         </ul>
       </Part>
       <Part title={t("Merge approval")}>
         <ul className="flex list-disc flex-col gap-1 pl-5">
           <li>
-            <Code>merge</Code> {t("asks AutoCraft to get the item merged, alone or with a start command. So does a yes to a recommendation that ends in a merge.")}
+            <Code>merge</Code> {t("asks ADD Auto to get the item merged, alone or with a start command. So does a yes to a recommendation that ends in a merge.")}
           </li>
           <li>{t("An approved item merges when its steps are done, the pre-merge check is clean and CI is green, in the approver's name.")}</li>
-          <li>{t("AutoCraft makes every fix the merge needs: what the review finds, a hold or close of the review, the pre-merge check's defects, a failed verification, red CI and conflicts. Findings that don't block the merge go to a follow-up issue.")}</li>
-          <li>{t("The approval stays through AutoCraft's own fixes and through a hold. It ends with backlog or close, and when the approver loses write access.")}</li>
-          <li>{t("An approved item comes back only where AutoCraft cannot get to the merge:")}</li>
+          <li>{t("ADD Auto makes every fix the merge needs: what the review finds, a hold or close of the review, the pre-merge check's defects, a failed verification, red CI and conflicts. Findings that don't block the merge go to a follow-up issue.")}</li>
+          <li>{t("The approval stays through ADD Auto's own fixes and through a hold. It ends with backlog or close, and when the approver loses write access.")}</li>
+          <li>{t("An approved item comes back only where ADD Auto cannot get to the merge:")}</li>
         </ul>
         <ol className="list-decimal pl-6 text-sm">
           {BLOCKERS.map((b) => (
@@ -323,27 +323,27 @@ function After() {
         </ol>
         <p className="text-sm">{t("At a blocker the approval stays. A yes resumes the plan.")}</p>
         <p className="text-sm">{t("New commits from the author after the approval are reviewed first, and the approval stays. Fixes, answers to review or CI, a merge of the base branch and small adjustments go on to the merge; the item comes back only when the review finds the commits beyond what was approved. A merge of the base branch that leaves the pull request's own changes as they were keeps the earlier review.")}</p>
-        <p className="text-sm">{t("After the merge, a model reviews the change if AutoCraft changed code after the approval, wrote the pull request after it, or merged it automatically.")}</p>
+        <p className="text-sm">{t("After the merge, a model reviews the change if ADD Auto changed code after the approval, wrote the pull request after it, or merged it automatically.")}</p>
       </Part>
-      <Part title={t("Messages AutoCraft can't read")}>
+      <Part title={t("Messages ADD Auto can't read")}>
         <ul className="flex list-disc flex-col gap-1 pl-5">
-          <li>{t("AutoCraft reads a message it can't read as a command with a model, on your own Task Runner or another free one.")}</li>
+          <li>{t("ADD Auto reads a message it can't read as a command with a model, on your own Task Runner or another free one.")}</li>
           <li>{t("A clear reading runs. The confirmation line ends with the command it read from your words.")}</li>
-          <li>{t("Otherwise AutoCraft replies with the command it thinks you meant. Send that command to run it.")}</li>
+          <li>{t("Otherwise ADD Auto replies with the command it thinks you meant. Send that command to run it.")}</li>
           <li>{t("A message that says not to, hedges, asks a question or sets a condition never runs this way, except a hold.")}</li>
-          <li>{t("With no Task Runner free, AutoCraft says what it understood and waits.")}</li>
+          <li>{t("With no Task Runner free, ADD Auto says what it understood and waits.")}</li>
         </ul>
       </Part>
       <Part title={t("Holding and resuming")}>
         <ul className="flex list-disc flex-col gap-1 pl-5">
           <li>
-            <Code>hold</Code> {t("ends all work on the item at once, its place in a batch included. AutoCraft keeps off it and shows who holds it. It works on any open item, started or not.")}
+            <Code>hold</Code> {t("ends all work on the item at once, its place in a batch included. ADD Auto keeps off it and shows who holds it. It works on any open item, started or not.")}
           </li>
           <li>
             {t("On their own,")} <Code>stop</Code>, <Code>pause</Code>, <Code>wait</Code>, <Code>hold on</Code>, <Code>not yet</Code> {t("mean the same. In a longer message that asks for something else they run nothing.")}
           </li>
           <li>
-            <Code>resume</Code>, <Code>continue</Code>, <Code>yes</Code> {t("on a held item go on with its plan, merge approval included, in the name of whoever wrote it. If the author pushed commits meanwhile, AutoCraft reviews them first.")}
+            <Code>resume</Code>, <Code>continue</Code>, <Code>yes</Code> {t("on a held item go on with its plan, merge approval included, in the name of whoever wrote it. If the author pushed commits meanwhile, ADD Auto reviews them first.")}
           </li>
           <li>{t("Any other command starts the item again as usual.")}</li>
         </ul>
@@ -352,7 +352,7 @@ function After() {
   );
 }
 
-/** One flow per starting point; the person's command first, the points where AutoCraft asks marked. */
+/** One flow per starting point; the person's command first, the points where ADD Auto asks marked. */
 function flows(): { title: string; note?: string; rows: FlowRow[] }[] {
   const ends = (approved: string): FlowRow => [
     { when: t("Merge approved"), text: approved, kind: "done" },
@@ -444,9 +444,9 @@ function Examples() {
         title={t("A contributor's bug fix")}
         steps={[
           { text: t("A contributor with a good merge history opens a 40-line bug fix. Nobody types anything.") },
-          { text: t("AutoCraft reviews it, finds two small problems and fixes them.") },
-          { text: t("The pre-merge check is clean and CI is green. AutoCraft merges it, then reviews the merged change.") },
-          { text: t("Another time the review is unsure. AutoCraft stops and asks nobody. The item's status says why and what it would do:"), said: t("Stopped: the review is unsure. AutoCraft would: review it again, then come back with the result."), tone: "neutral" },
+          { text: t("ADD Auto reviews it, finds two small problems and fixes them.") },
+          { text: t("The pre-merge check is clean and CI is green. ADD Auto merges it, then reviews the merged change.") },
+          { text: t("Another time the review is unsure. ADD Auto stops and asks nobody. The item's status says why and what it would do:"), said: t("Stopped: the review is unsure. ADD Auto would: review it again, then come back with the result."), tone: "neutral" },
           { text: <>{by("mira", `@${mention} fix-up and merge`)} {t("Mira now owns the item. Had the author pushed before anyone wrote, the automatic rule would have taken the pull request back.")}</> },
         ]}
       />
@@ -455,19 +455,19 @@ function Examples() {
         steps={[
           { text: by("mira", `@${mention} review`), said: t("Reviewing, then coming back with a recommendation (started by mira, 09:31 UTC). Reply hold to halt.") },
           { text: t("The review finds three problems. Nothing is fixed yet: the merge is not approved.") },
-          { text: t("AutoCraft asks:"), said: t("Recommendation: Fix 1 and 2, then merge."), tone: "asks" },
+          { text: t("ADD Auto asks:"), said: t("Recommendation: Fix 1 and 2, then merge."), tone: "asks" },
           { text: by("mira", "drop 2, merge"), said: t("Dropping 2, fixing 1, then merging when CI is green (approved by mira, 10:02 UTC). Reply hold to halt.") },
-          { text: t("AutoCraft fixes 1, reviews again, waits for the pre-merge check and green CI, and merges in Mira's name. It changed code after the approval, so it reviews the merged change.") },
+          { text: t("ADD Auto fixes 1, reviews again, waits for the pre-merge check and green CI, and merges in Mira's name. It changed code after the approval, so it reviews the merged change.") },
         ]}
       />
       <Story
         title={t("A normal reply read by the model")}
         steps={[
-          { text: t("AutoCraft has asked: Fix 1 and 2, then merge.") },
+          { text: t("ADD Auto has asked: Fix 1 and 2, then merge.") },
           { text: by("mira", `@${mention} sure thing, just get the export bug sorted and land it`) },
-          { text: t("That is not a command AutoCraft can read. A model on Mira's Task Runner reads it as fix 1, merge.") },
+          { text: t("That is not a command ADD Auto can read. A model on Mira's Task Runner reads it as fix 1, merge.") },
           { text: t("A second model check is sure, and the message has no but, if or question. So it runs:"), said: t("Fixing 1, then merging when CI is green (approved by mira, 10:02 UTC). Reply hold to halt. Read from your words as `fix 1, merge`.") },
-          { text: t("Had she written land it once you've sorted the export bug, it would not run. AutoCraft would reply with the command to send instead.") },
+          { text: t("Had she written land it once you've sorted the export bug, it would not run. ADD Auto would reply with the command to send instead.") },
         ]}
       />
     </Page>
@@ -546,8 +546,8 @@ function HelpPage({ page }: { page?: string }) {
   if (page === "keyboard") return <Keyboard />;
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 text-md leading-relaxed">
-      <h1 className="text-xl font-semibold">{t("How to use AutoCraft")}</h1>
-      <p>{t("Tell AutoCraft what to do with an issue or pull request: on GitHub, in Discord, from your agent or here. The words are the same everywhere.")}</p>
+      <h1 className="text-xl font-semibold">{t("How to use ADD Auto")}</h1>
+      <p>{t("Tell ADD Auto what to do with an issue or pull request: on GitHub, in Discord, from your agent or here. The words are the same everywhere.")}</p>
       <ul className="divide-y divide-line rounded-lg border border-line bg-panel">
         {PAGES.map((p) => (
           <li key={p.id}>

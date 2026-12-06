@@ -325,7 +325,7 @@ export const STEPS: StepDef[] = [
   {
     name: "merge",
     title: "Merge queued pull requests",
-    description: "Lands the pull requests of one repo that may merge in integration batches: up to 10 at a time are merged into one integration branch, checked in the sandbox, opened as one pull request on the storytold repo and merged with merge commits through the safe-merge command once upstream CI is green. A failed batch is split in half; a single failing PR is held. Pull requests in a repo the sandbox cannot build are merged one at a time. When a few pull requests are ready (at most the single-merge limit, 3 by default), each is mergeable with green CI and no two change the same file, they are merged one at a time in order without a batch; each is checked again just before its merge and the first that is no longer ready ends the round.",
+    description: "Lands the pull requests of one repo that may merge in integration batches: up to 10 at a time are merged into one integration branch, checked in the sandbox, opened as one pull request on the DanielPierre2023 repo and merged with merge commits through the safe-merge command once upstream CI is green. A failed batch is split in half; a single failing PR is held. Pull requests in a repo the sandbox cannot build are merged one at a time. When a few pull requests are ready (at most the single-merge limit, 3 by default), each is mergeable with green CI and no two change the same file, they are merged one at a time in order without a batch; each is checked again just before its merge and the first that is no longer ready ends the round.",
     stage: runStage("merge"),
     requires: "operator",
     models: [],
@@ -357,7 +357,7 @@ export const STEPS: StepDef[] = [
   {
     name: "act",
     title: "Comment and close",
-    description: "Posts one short comment on each item a maintainer told AutoCraft to close and closes it as that maintainer. Skips an item that already closed or whose PR head moved; waits for a maintainer who has to sign in. Also carries out queued card presses and opens the follow-up issues cards held until their PR merged. Calls no model.",
+    description: "Posts one short comment on each item a maintainer told ADD Auto to close and closes it as that maintainer. Skips an item that already closed or whose PR head moved; waits for a maintainer who has to sign in. Also carries out queued card presses and opens the follow-up issues cards held until their PR merged. Calls no model.",
     stage: runStage("act"),
     requires: "operator",
     params: [
@@ -1112,14 +1112,14 @@ export const STEPS: StepDef[] = [
   {
     name: "eval",
     title: "Self-evaluation",
-    description: "Looks for stalls, loops, repeated failures and cost outliers in AutoCraft's own records, groups them by cause, and has Opus investigate each new or grown cause in the eval repo's code. Each real defect becomes one issue on the eval repo (setting eval_repo), new evidence a comment on it at most once a day. Runs once an hour while the setting is set; implements nothing.",
+    description: "Looks for stalls, loops, repeated failures and cost outliers in ADD Auto's own records, groups them by cause, and has Opus investigate each new or grown cause in the eval repo's code. Each real defect becomes one issue on the eval repo (setting eval_repo), new evidence a comment on it at most once a day. Runs once an hour while the setting is set; implements nothing.",
     stage: runStage("eval"),
     requires: "operator",
     models: ["opus"],
     params: [{ name: "repo", label: "Repo", kind: "repo", required: true, help: "the eval repo (setting eval_repo)" }],
     check: async (db, p) => {
       const { evalRepo } = await import("../eval/schedule.ts");
-      return await evalRepo(db) === String(p.repo) ? null : `${p.repo} is not the eval repo (autocraft-server eval repo <name>)`;
+      return await evalRepo(db) === String(p.repo) ? null : `${p.repo} is not the eval repo (add-auto-server eval repo <name>)`;
     },
     run: async (ctx) => {
       const { runEval } = await import("../eval/run.ts");
@@ -1142,7 +1142,7 @@ let loadedMap: Map<string, StepDef> | null = null;
 export const knownStep = (name: string): StepDef | undefined => loadedMap?.get(name) ?? STEPS.find((s) => s.name === name);
 
 /**
- * Every step by name. AUTOCRAFT_EXTRA_STEPS names a module exporting `steps:
+ * Every step by name. ADD_AUTO_EXTRA_STEPS names a module exporting `steps:
  * StepDef[]` that is added too; tests and development smoke runs use it for
  * fake steps. The dashboard, the runner and each job's child read the same
  * variable, so they see the same list.

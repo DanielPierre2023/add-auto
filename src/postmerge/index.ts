@@ -1,5 +1,5 @@
-// CLI of the post-merge review stage: `autocraft-server postmerge review <repo>#<n> [--again]`,
-// `autocraft-server postmerge file <repo>#<n> <finding>` and `autocraft-server postmerge backfill --since <ISO date> [--yes]`.
+// CLI of the post-merge review stage: `add-auto-server postmerge review <repo>#<n> [--again]`,
+// `add-auto-server postmerge file <repo>#<n> <finding>` and `add-auto-server postmerge backfill --since <ISO date> [--yes]`.
 // Operator only: the box's shell is the operator's.
 import { addAudit } from "../data/control/index.ts";
 import { isRunning } from "../data/jobs/index.ts";
@@ -33,21 +33,21 @@ export const commands = {
       if (sub === "review") {
         const again = rest.includes("--again");
         const refs = rest.filter((a) => a !== "--again");
-        if (refs.length !== 1 || refs[0]!.startsWith("--")) throw new Error(`usage: autocraft ${USAGE}`);
+        if (refs.length !== 1 || refs[0]!.startsWith("--")) throw new Error(`usage: add-auto ${USAGE}`);
         await reviewOne(await openDb(), refs[0]!, again);
       } else if (sub === "file") {
         const idx = Number(rest[1]);
-        if (rest.length !== 2 || !Number.isInteger(idx) || idx < 0) throw new Error(`usage: autocraft ${USAGE}`);
+        if (rest.length !== 2 || !Number.isInteger(idx) || idx < 0) throw new Error(`usage: add-auto ${USAGE}`);
         const { fileFinding } = await import("./file.ts");
         await fileFinding(await openDb(), rest[0]!, idx);
       } else if (sub === "backfill") {
         const yes = rest.includes("--yes");
         const a = rest.filter((x) => x !== "--yes");
-        if (a[0] !== "--since" || a.length !== 2 || Number.isNaN(Date.parse(a[1]!))) throw new Error("usage: autocraft-server postmerge backfill --since <ISO date> [--yes]");
+        if (a[0] !== "--since" || a.length !== 2 || Number.isNaN(Date.parse(a[1]!))) throw new Error("usage: add-auto-server postmerge backfill --since <ISO date> [--yes]");
         const { queueBackfill } = await import("./review.ts");
         const n = await queueBackfill(await openDb(), ACTOR, a[1]!, { yes });
         console.log(`${n} merged PRs wait for a post-merge review; the postmerge step reviews them`);
-      } else throw new Error(`usage: autocraft ${USAGE}`);
+      } else throw new Error(`usage: add-auto ${USAGE}`);
     },
   },
 };

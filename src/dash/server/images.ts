@@ -32,7 +32,7 @@ const SOURCES: { host: string; path: RegExp; token?: boolean }[] = [
   { host: "github.com", path: /^\/user-attachments\/assets\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, token: true },
   { host: "private-user-images.githubusercontent.com", path: /^\/./ },
   { host: "user-images.githubusercontent.com", path: /^\/./ },
-  { host: "raw.githubusercontent.com", path: /^\/storytold\/./ },
+  { host: "raw.githubusercontent.com", path: /^\/DanielPierre2023\/./ },
   { host: "avatars.githubusercontent.com", path: /^\/./ },
 ];
 /** Text every served URL contains: the index reads only bodies that contain one of these. */
@@ -100,16 +100,16 @@ export async function imageRepo(raw: string): Promise<string | null> {
 }
 
 /**
- * Where the image token comes from: the file named by AUTOCRAFT_IMAGE_TOKEN_FILE
+ * Where the image token comes from: the file named by ADD_AUTO_IMAGE_TOKEN_FILE
  * (re-read when its mtime changes), else `gh auth token`. Logs which one, never the value.
  */
 export function imageTokenSource(env: NodeJS.ProcessEnv = process.env, log: (line: string) => void = console.log): (owner?: string) => Promise<string | null> {
   const file = envVar("IMAGE_TOKEN_FILE", env);
   if (!file) {
-    log("image proxy token: from `gh auth token`, or under the GitHub App identity an installation token of the image's owner (AUTOCRAFT_IMAGE_TOKEN_FILE is not set)");
+    log("image proxy token: from `gh auth token`, or under the GitHub App identity an installation token of the image's owner (ADD_AUTO_IMAGE_TOKEN_FILE is not set)");
     return ghToken;
   }
-  log("image proxy token: from the file named by AUTOCRAFT_IMAGE_TOKEN_FILE");
+  log("image proxy token: from the file named by ADD_AUTO_IMAGE_TOKEN_FILE");
   let seen: { mtime: number; value: string | null } | null = null;
   return async () => {
     try {
@@ -142,7 +142,7 @@ export async function ghToken(owner?: string): Promise<string | null> {
 export function defaultImageCacheDir(env: NodeJS.ProcessEnv = process.env): string {
   const given = envVar("IMG_CACHE", env);
   if (given) return given;
-  return join(env.XDG_CACHE_HOME || join(homedir(), ".cache"), "autocraft", "img");
+  return join(env.XDG_CACHE_HOME || join(homedir(), ".cache"), "add-auto", "img");
 }
 
 export class ImageProxy {

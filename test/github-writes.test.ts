@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { pushedByAutoCraft, writesOf } from "../src/dash/api/github-writes.ts";
+import { pushedByAddAuto, writesOf } from "../src/dash/api/github-writes.ts";
 import { connectDb } from "./helpers/raw-db.ts";
 import { SCRATCH } from "./scratch.ts";
 
@@ -31,6 +31,6 @@ test("writes match their comment by url, review id, then by time when the url is
   const w = await writesOf(db, "r", 1);
   assert.deepEqual(w.map((x) => x.comment?.id ?? null), ["C1", "R1", "C3", null, null]);
   assert.equal(w[0]!.jobId, 7);
-  assert.equal(await pushedByAutoCraft(db, "r", 1, "abc"), true);
-  assert.equal(await pushedByAutoCraft(db, "r", 1, "zzz"), false);
+  assert.equal(await pushedByAddAuto(db, "r", 1, "abc"), true);
+  assert.equal(await pushedByAddAuto(db, "r", 1, "zzz"), false);
 });

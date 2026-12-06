@@ -39,7 +39,7 @@ import type { Db } from "../db/index.ts";
 
 const SHA = /^[0-9a-f]{40}$/;
 /** Refs of the local fix commits. They live in the bare cache only and are never a push source before Land. */
-export const fixRef = (repo: string, n: number): string => `refs/autocraft/security/${repo}-${n}`;
+export const fixRef = (repo: string, n: number): string => `refs/add-auto/security/${repo}-${n}`;
 const oneLine = (s: string, max = 300): string => s.replace(/\s+/g, " ").trim().slice(0, max);
 const ASK_STEPS = { fix: "security.fix", review: "security.fixcheck" } as const;
 

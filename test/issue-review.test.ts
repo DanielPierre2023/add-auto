@@ -28,7 +28,7 @@ async function reviewJob(w: World, review: IssueReview | null, o: { unsent?: boo
     const input = String((x as { input?: string } | undefined)?.input ?? "");
     if (o.refused) return { code: 1, stdout: "", stderr: "HTTP 403: issue is locked" };
     if (input) posted.push(input);
-    return { code: 0, stdout: args.includes("comment") ? "https://github.com/storytold/app/issues/7#issuecomment-1\n" : "", stderr: "" };
+    return { code: 0, stdout: args.includes("comment") ? "https://github.com/DanielPierre2023/app/issues/7#issuecomment-1\n" : "", stderr: "" };
   };
   const deps = {
     checkout: async () => null, exec, mint: async () => { if (o.unsent) throw new Error("no token"); return "installation-token"; },
@@ -60,7 +60,7 @@ test("review on an issue runs its review as the starter's work, posts it (again 
   assert.match(comment, /AI-generated review \(Claude Opus 5\.5\)/, comment);
   assert.match(comment, /src\/lib\.rs:12/);
   assert.match(comment.trimEnd().split("\n").at(-1)!, /^Recommendation: close it as not planned\./);
-  assert.ok(!comment.includes("AutoCraft"), comment);
+  assert.ok(!comment.includes("ADD Auto"), comment);
 
   const wf = (await liveWorkflow(w.db, "app", 7))!;
   assert.equal(wf.state, "recommending");

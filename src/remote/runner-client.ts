@@ -1,14 +1,14 @@
 // Dashboard -> runner requests for what lives on the runner's disk (build artifacts),
-// for a dashboard that does not share that disk (AUTOCRAFT_RUNNER_URL). There is no lease to authenticate them, so each
+// for a dashboard that does not share that disk (ADD_AUTO_RUNNER_URL). There is no lease to authenticate them, so each
 // request carries a token the dashboard signs with a key derived from the secrets file's session_key, which both
 // processes read: it names the method, the path, a hash of the body and the signed-in login, and lasts a minute. The
 // dashboard has checked the user's access before it asks; the runner checks only the signature and acts as that login.
 import { createHash, randomBytes, createHmac, hkdfSync, timingSafeEqual } from "node:crypto";
 
-export const INTERNAL_HEADER = "x-autocraft-internal";
+export const INTERNAL_HEADER = "x-add-auto-internal";
 const TOKEN_TTL_MS = 60_000;
 
-const keyOf = (sessionKey: string): Buffer => Buffer.from(hkdfSync("sha256", sessionKey, "autocraft", "runner-internal", 32));
+const keyOf = (sessionKey: string): Buffer => Buffer.from(hkdfSync("sha256", sessionKey, "add-auto", "runner-internal", 32));
 const bodyHash = (body: string): string => createHash("sha256").update(body).digest("base64url");
 
 type Claims = { m: string; p: string; b: string; l: string; e: number; n?: string };
@@ -40,7 +40,7 @@ export function verifyInternal(sessionKey: string, token: string | undefined, me
 export type RunnerClient = { url: string; sessionKey: string };
 let client: RunnerClient | null = null;
 
-/** Set by the dashboard at start when AUTOCRAFT_RUNNER_URL names the runner; null: the runner's files are on this disk. */
+/** Set by the dashboard at start when ADD_AUTO_RUNNER_URL names the runner; null: the runner's files are on this disk. */
 export function useRunnerClient(c: RunnerClient | null): void {
   client = c;
 }

@@ -2,7 +2,7 @@
 //
 //   requested  → starting  volume and pod created when a workspace slot is free
 //   starting   → seeding   the pod runs and its container is ready; the node is recorded
-//   seeding    → ready     `git archive <base_sha>` from AutoCraft's clone streamed into `ws untar`, which commits it
+//   seeding    → ready     `git archive <base_sha>` from ADD Auto's clone streamed into `ws untar`, which commits it
 //   ready      → parked    no call for IDLE_PARK_MS, no bound remote call queued or leased and no background command
 //                          running: checkpoint, pod deleted, volume kept (PARKED_VOLUME_MS, then deleted)
 //   parked     → requested its bound remote call is queued or leased, or a session asks for it (resumeWorkspace). The new
@@ -243,11 +243,11 @@ async function giveUp(c: Ctx, w: WorkspaceRow, reason: string): Promise<void> {
 
 type Images = { appImage: string; toolchainImage: string };
 
-/** The images a workspace pod needs, or why the environment cannot start one. `defaultImage`: the runner's own (AUTOCRAFT_IMAGE). */
+/** The images a workspace pod needs, or why the environment cannot start one. `defaultImage`: the runner's own (ADD_AUTO_IMAGE). */
 export function workspaceImages(s: KubeSettings, defaultImage: string | null): Images | string {
   const appImage = s.image ?? defaultImage;
   const toolchainImage = s.toolchainImages[WORKSPACE_TOOLCHAIN];
-  if (!appImage) return "No AutoCraft image is known for workspace pods: set AUTOCRAFT_IMAGE on the runner or the environment's image";
+  if (!appImage) return "No ADD Auto image is known for workspace pods: set ADD_AUTO_IMAGE on the runner or the environment's image";
   if (!toolchainImage) return `The environment has no ${WORKSPACE_TOOLCHAIN} toolchain image for workspace pods`;
   return { appImage, toolchainImage };
 }
@@ -295,7 +295,7 @@ export function ciLayoutOf(w: WorkspaceRow): WorkspaceCiLayout | null {
 
 /**
  * Reads a requested layout-2 workspace's CI gate at its base commit, as a build's source pod does, and the sha256 of the
- * base commit's Cargo.lock from AutoCraft's clone. A failed read is tried again after PREPARE_RETRY_MS, PREPARE_TRIES times.
+ * base commit's Cargo.lock from ADD Auto's clone. A failed read is tried again after PREPARE_RETRY_MS, PREPARE_TRIES times.
  */
 async function prepare(c: Ctx, id: number): Promise<void> {
   const { db } = c.d;
@@ -601,7 +601,7 @@ async function lost(c: Ctx, w: WorkspaceRow, reason: string): Promise<void> {
 
 // ---- seeding ---------------------------------------------------------------------
 
-/** The tar of `sha` from AutoCraft's clone of `repo`, fetching the commit first when the clone lacks it. Refuses sources over `maxBytes`. */
+/** The tar of `sha` from ADD Auto's clone of `repo`, fetching the commit first when the clone lacks it. Refuses sources over `maxBytes`. */
 export async function sourceArchive(repo: string, sha: string, maxBytes = MAX_SOURCE_BYTES): Promise<{ bytes: number; open: () => AsyncIterable<Buffer> }> {
   const g = await cloneWith(repo, sha);
   // The tar's size from the tree: a 512-byte header per entry and each blob padded to 512 bytes.
@@ -630,7 +630,7 @@ export async function sourceArchive(repo: string, sha: string, maxBytes = MAX_SO
   };
 }
 
-/** AutoCraft's clone of `repo`, with `sha` fetched (as refs/workspace/<ref>) when it lacks it. */
+/** ADD Auto's clone of `repo`, with `sha` fetched (as refs/workspace/<ref>) when it lacks it. */
 async function cloneWith(repo: string, sha: string, ref = "base"): Promise<Git> {
   const g = new Git(exec, fixupDir(), repo);
   await g.init();
@@ -642,7 +642,7 @@ async function cloneWith(repo: string, sha: string, ref = "base"): Promise<Git> 
 
 /**
  * The base commit's files that differ from the warm commit's, with the deleted-file rule of a build pod's list
- * (warm-copy.ts changedFrom), from AutoCraft's clone.
+ * (warm-copy.ts changedFrom), from ADD Auto's clone.
  */
 export async function warmChanges(repo: string, warmCommit: string, base: string): Promise<{ files: string[] | null; dirs?: string[] }> {
   const g = await cloneWith(repo, base);
@@ -730,7 +730,7 @@ async function seedCi(c: Ctx, w: WorkspaceRow, deadline: number): Promise<Partia
 
 const EXT_SH = 'set -e; d=/work/ext/$1; find "$d" -mindepth 1 -delete; tar -x -f "/work/.ws/$1.tar" -C "$d" --no-same-owner --no-same-permissions; rm -f "/work/.ws/$1.tar"';
 
-/** Copies a checkout the CI gate mounts (craft-fonts, craft-i18n) at `ref` from AutoCraft's clone into the volume's `ext/<name>`. */
+/** Copies a checkout the CI gate mounts (craft-fonts, craft-i18n) at `ref` from ADD Auto's clone into the volume's `ext/<name>`. */
 async function putExt(c: Ctx, id: number, name: "craft-fonts" | "craft-i18n", ref: string, deadline: number): Promise<void> {
   const { db } = c.d;
   const src = await sourceArchive(name, ref, EXT_ARCHIVE_MAX_BYTES);

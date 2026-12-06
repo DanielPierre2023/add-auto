@@ -7,7 +7,7 @@ import { connectDb } from "./helpers/raw-db.ts";
 
 test("a warm producer beside the build pods is not an environment for implementations", async () => {
   const db = await connectDb(":memory:");
-  const pods = { image: "autocraft:test", toolchainImages: { "rust-stable": "rust-stable:test" } };
+  const pods = { image: "add-auto:test", toolchainImages: { "rust-stable": "rust-stable:test" } };
   await createEnv(db, { id: "pods", label: "Pods", kind: "kubernetes", slots: 2, settings: pods }, "op");
   await createEnv(db, { id: "warm", label: "Warm", kind: "kubernetes", slots: 2, settings: { ...pods, namespace: "warm", warmWriter: true, sccacheUrl: "http://cache.test", cacheWriteUrl: "https://cache.test", writerSecret: "writer", signingSecret: "signing" } }, "op");
   assert.equal(await implementEnv(db), "pods");

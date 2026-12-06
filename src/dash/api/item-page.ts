@@ -1,4 +1,4 @@
-// The item page: one GET with everything the two-sided page draws (status, header, Opus reviews, result cards, AutoCraft's history and
+// The item page: one GET with everything the two-sided page draws (status, header, Opus reviews, result cards, ADD Auto's history and
 // the GitHub side). Built from the item API (`itemCore`), the item trace and the write records. Redaction follows the helpers it reuses:
 // viewers get no review text, card details or job errors; a quiet pull request is veiled by the trace context; costs stay visible.
 import { isHiddenRepo } from "../../hidden-sql.ts";
@@ -40,17 +40,17 @@ export interface OpusReviewEntry {
 export interface ReviewHistory { latest: OpusReviewEntry | null; earlier: OpusReviewEntry[] }
 export interface GithubEvent {
   id: string; type: "opened" | "comment" | "review" | "label" | "push" | "merged" | "closed"; at: string; actor: string; body: string | null;
-  autocraft: { as: string; historyId: string } | null;
+  add_auto: { as: string; historyId: string } | null;
 }
 export interface GithubSide {
   description: string; events: GithubEvent[]; checks: { name: string; state: CiState }[];
-  commits: { sha: string; message: string; author: string; at: string; byAutoCraft: boolean }[];
+  commits: { sha: string; message: string; author: string; at: string; byAddAuto: boolean }[];
   files: { path: string; additions: number; deletions: number }[]; url: string;
-  /** When AutoCraft last read the item from GitHub (poll or webhook re-read); null before the first read since this was recorded. */
+  /** When ADD Auto last read the item from GitHub (poll or webhook re-read); null before the first read since this was recorded. */
   syncedAt: string | null;
 }
 export interface ItemPageHeader {
-  labels: string[]; assignees: string[]; autocraftAssigned: boolean; pipelineOn: boolean; discord: DiscordInfo | null; queue: QueueSlot | null;
+  labels: string[]; assignees: string[]; addAutoAssigned: boolean; pipelineOn: boolean; discord: DiscordInfo | null; queue: QueueSlot | null;
   held: boolean; preapproval: Preapproval | null; releases: ItemReleases; tier: Tier; size: "S" | "M" | "L" | "XL" | null;
   /** `held`: a Backlog answer holds the item; `canSettle`: the viewer may put it on the Backlog. */
   backlog: { held: boolean; canSettle: boolean };
@@ -123,7 +123,7 @@ function headerOf(c: Ctx, f: ItemPageFacts, it: Item, backlog: ItemPageHeader["b
   const assignees = arr<string>(f.trace.detail.item?.assignees).filter((x) => typeof x === "string");
   return {
     labels: it.labels, assignees,
-    autocraftAssigned: c.box !== "" && assignees.includes(c.box), pipelineOn: it.pipelineOn, discord: it.discord, queue: it.queue,
+    addAutoAssigned: c.box !== "" && assignees.includes(c.box), pipelineOn: it.pipelineOn, discord: it.discord, queue: it.queue,
     held: f.trace.header.hold !== null,
     preapproval: it.kind === "pr" ? it.preapproval : null, releases: it.releases, tier: it.tier,
     size: it.kind !== "pr" ? null : lines < 50 ? "S" : lines < 300 ? "M" : lines < 1000 ? "L" : "XL",
@@ -201,14 +201,14 @@ function githubOf(c: Ctx, f: ItemPageFacts, it: Item, ev: Ev[], url: string, syn
   const byComment = new Map(writes.filter((w) => w.comment).map((w) => [w.comment!.id, w]));
   const used = new Set<number>();
   const own = c.own;
-  if (it.createdAt) events.push({ id: "gh:opened", type: "opened", at: it.createdAt, actor: it.author, body: clean(it.body, 1500), autocraft: null });
+  if (it.createdAt) events.push({ id: "gh:opened", type: "opened", at: it.createdAt, actor: it.author, body: clean(it.body, 1500), add_auto: null });
   for (const m of comments) {
     const w = byComment.get(m.id);
     const mine = !!w || isOwnLogin(own, m.author);
     if (w) used.add(w.rowid);
     events.push({
-      id: `comment:${m.id}`, type: m.kind === "review" ? "review" : "comment", at: m.created_at!, actor: mine ? "autocraft" : m.author ?? "unknown",
-      body: clean(m.body ?? ""), autocraft: mine ? { as: asOf(w), historyId: w ? `audit:${w.rowid}` : `comment:${m.id}` } : null,
+      id: `comment:${m.id}`, type: m.kind === "review" ? "review" : "comment", at: m.created_at!, actor: mine ? "add-auto" : m.author ?? "unknown",
+      body: clean(m.body ?? ""), add_auto: mine ? { as: asOf(w), historyId: w ? `audit:${w.rowid}` : `comment:${m.id}` } : null,
     });
   }
   const labelWrites = writes.filter((w) => w.action === "labels-apply" || w.action === "act-unlabel");
@@ -217,24 +217,24 @@ function githubOf(c: Ctx, f: ItemPageFacts, it: Item, ev: Ev[], url: string, syn
     const w = mine && a.kind !== "force-push" ? labelWrites.find((x) => Math.abs(Date.parse(x.at) - Date.parse(a.at)) <= MATCH_WINDOW_MS) : undefined;
     if (w) used.add(w.rowid);
     events.push({
-      id: `activity:${a.id}`, type: a.kind === "force-push" ? "push" : "label", at: a.at, actor: mine ? "autocraft" : a.actor ?? "unknown",
+      id: `activity:${a.id}`, type: a.kind === "force-push" ? "push" : "label", at: a.at, actor: mine ? "add-auto" : a.actor ?? "unknown",
       body: a.kind === "force-push" ? `Force-pushed ${short(a.before_oid)} → ${short(a.after_oid)}` : `${a.kind === "labeled" ? "Added" : "Removed"} label ${a.label ?? ""}`,
-      autocraft: mine ? { as: asOf(w), historyId: w ? `audit:${w.rowid}` : `activity:${a.id}` } : null,
+      add_auto: mine ? { as: asOf(w), historyId: w ? `audit:${w.rowid}` : `activity:${a.id}` } : null,
     });
   }
   const merged = writes.find((w) => w.action === "merge");
-  if (it.mergedAt && !merged) events.push({ id: "gh:merged", type: "merged", at: it.mergedAt, actor: it.mergedBy ?? "unknown", body: null, autocraft: null });
-  else if (it.closedAt && !it.mergedAt) events.push({ id: "gh:closed", type: "closed", at: it.closedAt, actor: "unknown", body: null, autocraft: null });
+  if (it.mergedAt && !merged) events.push({ id: "gh:merged", type: "merged", at: it.mergedAt, actor: it.mergedBy ?? "unknown", body: null, add_auto: null });
+  else if (it.closedAt && !it.mergedAt) events.push({ id: "gh:closed", type: "closed", at: it.closedAt, actor: "unknown", body: null, add_auto: null });
   // Writes without a mirrored comment or activity row: pushes, merges, assignments, closes, labels the sync has not read yet.
   for (const w of writes) {
     if (used.has(w.rowid) || (w.comment && w.action !== "merge")) continue;
     if (/comment|review-/.test(w.action) && !GITHUB_ACTIONS[w.action]) continue;
-    events.push({ id: `audit:${w.rowid}`, type: writeType(w.action), at: w.at, actor: "autocraft", body: summaryOf.get(`audit:${w.rowid}`) ?? GITHUB_ACTIONS[w.action] ?? w.action, autocraft: { as: asOf(w), historyId: `audit:${w.rowid}` } });
+    events.push({ id: `audit:${w.rowid}`, type: writeType(w.action), at: w.at, actor: "add-auto", body: summaryOf.get(`audit:${w.rowid}`) ?? GITHUB_ACTIONS[w.action] ?? w.action, add_auto: { as: asOf(w), historyId: `audit:${w.rowid}` } });
   }
   events.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.id < b.id ? -1 : 1));
   const commits = d.commits.map((m) => ({ oid: m.oid, message: m.message, author: m.author, at: m.committed_at < (m.first_seen_at ?? m.committed_at) ? m.committed_at : m.first_seen_at ?? m.committed_at }))
     .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.oid < b.oid ? -1 : 1))
-    .map((m) => ({ sha: short(m.oid), message: clean(m.message ?? "", 500), author: m.author ?? "unknown", at: m.at, byAutoCraft: isOwnLogin(own, m.author) || pushed.has(m.oid) }));
+    .map((m) => ({ sha: short(m.oid), message: clean(m.message ?? "", 500), author: m.author ?? "unknown", at: m.at, byAddAuto: isOwnLogin(own, m.author) || pushed.has(m.oid) }));
   return {
     description: clean(it.body, 6000), events, checks: it.ciChecks.filter((x) => x.state !== "none").map((x) => ({ name: x.name, state: x.state })), commits,
     files: it.files.map((x) => ({ path: x.path, additions: x.additions, deletions: x.deletions })), url, syncedAt,

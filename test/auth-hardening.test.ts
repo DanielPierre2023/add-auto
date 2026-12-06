@@ -25,7 +25,7 @@ let close: () => Promise<void>;
 before(async () => {
   await addLogin(db, "cli", "alice", "viewer", null);
   await addLogin(db, "cli", "boss", "operator", null);
-  const config = loadConfig({ AUTOCRAFT_DEV_AUTH: "1", AUTOCRAFT_LISTEN: "127.0.0.1:0", AUTOCRAFT_DB: join(dir, "dash.db") });
+  const config = loadConfig({ ADD_AUTO_DEV_AUTH: "1", ADD_AUTO_LISTEN: "127.0.0.1:0", ADD_AUTO_DB: join(dir, "dash.db") });
   const s = await startServer({ config, db, provider, routes: [] });
   base = s.url;
   port = Number(new URL(s.url).port);

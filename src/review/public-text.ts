@@ -1,4 +1,4 @@
-// Cleaning of model-written text that AutoCraft posts on GitHub in its own voice. Removal runs until the text stops
+// Cleaning of model-written text that ADD Auto posts on GitHub in its own voice. Removal runs until the text stops
 // changing (removing one piece can join its neighbours into a new tag, mention or link), and whatever Markdown link
 // syntax is left outside code is escaped, so no bracket, entity or `<` of the text can form a link GitHub renders.
 // No Node imports: the Prompts page lists the templates that use it.
@@ -95,7 +95,7 @@ const escapeBrackets = (t: string): string => t.replace(/\\*([[\]])/g, "\\$1");
 export type ScrubOptions = { codeMentions?: boolean; entities?: boolean };
 
 /**
- * Model text for a Markdown body that AutoCraft posts. `step` removes the shapes the caller does not want (links,
+ * Model text for a Markdown body that ADD Auto posts. `step` removes the shapes the caller does not want (links,
  * URLs, references) from text outside code; it is applied with tag and mention removal until nothing changes, and gets
  * `keep` for a link the caller wants to stay as it is (its text must hold no Markdown). Then the remaining link syntax
  * outside code is escaped.

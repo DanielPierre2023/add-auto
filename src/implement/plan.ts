@@ -337,7 +337,7 @@ export async function startFailed(db: Db, impl: Implementation, error: string, a
   if (!w) return `${ref}: the workspace did not start (${detail}); the attempt left planning meanwhile`;
   if (before >= IMPLEMENT_START_RETRIES) return await stuck(db, w.impl, "workspace-lost", `${before + 1} starts failed in a row: ${detail}`);
   const due = new Date(Date.parse(at) + implementStartDelayMs(before + 1)).toISOString().slice(11, 16);
-  return `${ref}: the workspace did not start (${detail}); AutoCraft starts it again at ${due} UTC (retry ${before + 1} of ${IMPLEMENT_START_RETRIES})`;
+  return `${ref}: the workspace did not start (${detail}); ADD Auto starts it again at ${due} UTC (retry ${before + 1} of ${IMPLEMENT_START_RETRIES})`;
 }
 
 /**
@@ -364,7 +364,7 @@ async function moveOn(ctx: StepContext, impl: Implementation, p: { round: number
   } catch (e) {
     const error = (e as Error).message.replace(/\s+/g, " ").slice(0, 300);
     await addRounds(db, impl.id, [{ kind: "ask-failed", callId: p.callId, result: { planRound: p.round, error } satisfies AskFailedRound }]);
-    // Counted since AutoCraft's own retry of the stop the tries ended in: the retry gets its own tries.
+    // Counted since ADD Auto's own retry of the stop the tries ended in: the retry gets its own tries.
     const tries = sinceRetry((await attemptNow(db, impl))?.rounds ?? []).filter((r) => r.kind === "ask-failed" && (r.result as Partial<AskFailedRound> | null)?.planRound === p.round).length;
     if (tries >= ASK_TRIES || refused) return await stuck(db, impl, "question-failed", `${tries} tries: ${error}`, { retry: !refused });
     throw new Error(`${ref}: the questions of plan round ${p.round} were not posted (try ${tries} of ${ASK_TRIES}); the next job tries again from the stored plan: ${error}`);

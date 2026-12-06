@@ -183,7 +183,7 @@ try {
 
   // ---- sync ----
   let rev = 0;
-  const node = (i: number) => ({ __typename: "PullRequest", repository: { name: repoOf(i), owner: { login: "storytold" } }, number: 1000 + i, title: `PR ${i}`, body: `Body ${rev} `.repeat(40), url: `https://github.com/storytold/${repoOf(i)}/pull/${1000 + i}`, author: { login: `dev${i % 17}`, __typename: "User", databaseId: 500 + (i % 17) }, authorAssociation: "MEMBER",
+  const node = (i: number) => ({ __typename: "PullRequest", repository: { name: repoOf(i), owner: { login: "DanielPierre2023" } }, number: 1000 + i, title: `PR ${i}`, body: `Body ${rev} `.repeat(40), url: `https://github.com/DanielPierre2023/${repoOf(i)}/pull/${1000 + i}`, author: { login: `dev${i % 17}`, __typename: "User", databaseId: 500 + (i % 17) }, authorAssociation: "MEMBER",
     createdAt: iso(600 + i), updatedAt: iso(5), closedAt: null, state: "OPEN", labels: { nodes: [] }, assignees: { nodes: [] }, commentCount: { totalCount: 4 }, reactionCount: { totalCount: 0 }, isDraft: false, mergedAt: null, additions: 1, deletions: 1, changedFiles: 1, headRefName: "b", headRefOid: `h${i}`, baseRefName: "main", closingIssuesReferences: { nodes: [] }, maintainerCanModify: true, mergeable: "MERGEABLE", reviewDecision: null, commits: { nodes: [] },
     comments: { nodes: Array.from({ length: 4 }, (_, c) => ({ id: `c${i}-${c}`, author: { login: "someone", __typename: "User" }, authorAssociation: "NONE", createdAt: iso(60 - c), body: "A comment", url: "u" })) }, reviews: { nodes: [] } });
   const oneRepo = repos[0]!;
@@ -191,7 +191,7 @@ try {
     if (text.includes("search(")) return { search: { issueCount: nodes.length, pageInfo: { hasNextPage: false, endCursor: null }, nodes } };
     const all = v as { states?: string[] };
     const page = { pageInfo: { hasNextPage: false, endCursor: null }, nodes: text.includes("pullRequests(") && all.states?.[0] === "OPEN" ? nodes : [] };
-    if (text.includes("repositoryOwner")) return { repositoryOwner: { repositories: { ...page, nodes: repos.map((r) => ({ name: r, owner: { login: "storytold" }, visibility: "PUBLIC", isArchived: false, isFork: false, isPrivate: false, defaultBranchRef: { name: "main" }, pullRequests: { totalCount: 4 }, issues: { totalCount: 80 } })) } } };
+    if (text.includes("repositoryOwner")) return { repositoryOwner: { repositories: { ...page, nodes: repos.map((r) => ({ name: r, owner: { login: "DanielPierre2023" }, visibility: "PUBLIC", isArchived: false, isFork: false, isPrivate: false, defaultBranchRef: { name: "main" }, pullRequests: { totalCount: 4 }, issues: { totalCount: 80 } })) } } };
     return { repository: { issues: page, pullRequests: page } };
   } } as unknown as Querier);
   const quiet = async <T>(fn: () => Promise<T>): Promise<T> => { const log = console.log; console.log = () => {}; try { return await fn(); } finally { console.log = log; } };
@@ -203,7 +203,7 @@ try {
   await unit("sync of one repo, 4 changed PRs", () => quiet(() => runSync(db, client(list(PRS).filter((x) => (x as { repository: { name: string } }).repository.name === oneRepo)), { full: false, all: false, only: [oneRepo], perRepo: true } as never)), { before: rewind });
 
   // ---- a job ----
-  process.env.AUTOCRAFT_DB_URL = slow.toString();
+  process.env.ADD_AUTO_DB_URL = slow.toString();
   const { execJob } = await import("../src/runner/exec.ts");
   if (!only || "job start".includes(only)) {
     const q = queryDb(seedDb);

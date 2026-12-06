@@ -91,7 +91,7 @@ export async function trackedOwner(db?: Db): Promise<string> {
     const q = async () => d ? await Promise.all([loadTrackedRepos(d), loadRepos(d, { all: true })]) : undefined;
     const loaded = db || !d ? await q() : await d.read(q);
     const owners = loaded ? [...loaded[0].values()].sort((a, b) => (a.addedAt ?? "").localeCompare(b.addedAt ?? "")).flatMap((t) => { const o = loaded[1].get(t.name)?.owner; return o ? [o] : []; }).filter((o) => OWNER.test(o)) : [];
-    if (owners.some((o) => o.toLowerCase() === DEFAULT_OWNER)) return DEFAULT_OWNER;
+    if (owners.some((o) => o.toLowerCase() === DEFAULT_OWNER.toLowerCase())) return DEFAULT_OWNER;
     if (owners[0]) return owners[0];
   } catch { /* fall through to the default owner */ }
   return DEFAULT_OWNER;

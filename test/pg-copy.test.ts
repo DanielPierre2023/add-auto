@@ -1,5 +1,5 @@
 // `db copy` between SQLite and Postgres: a round trip keeps every row, rowid, counter and packed text, and verify catches
-// a changed row. Runs only against a server (AUTOCRAFT_TEST_PG_URL; `pnpm test:pg` starts one).
+// a changed row. Runs only against a server (ADD_AUTO_TEST_PG_URL; `pnpm test:pg` starts one).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";

@@ -5,12 +5,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 process.env.XDG_CACHE_HOME = mkdtempSync(join(tmpdir(), "usage-reads-"));
-const helper = await import("../worker/autocraft.mjs");
+const helper = await import("../worker/add-auto.mjs");
 
 const body = { five_hour: { utilization: 20, resets_at: new Date(Date.now() + 3600_000).toISOString() }, seven_day: { utilization: 20, resets_at: new Date(Date.now() + 86400_000).toISOString() } };
 const adapter = { id: "claude", token: () => "t" } as any;
 const read = (models = ["opus"]) => helper.readQuota({} as any, adapter, "claude", models);
-const file = join(process.env.XDG_CACHE_HOME!, "autocraft-runner", "usage.json");
+const file = join(process.env.XDG_CACHE_HOME!, "add-auto-runner", "usage.json");
 /** Moves the cached reading and the last ask `ms` into the past. */
 const age = (ms: number) => {
   const cache = JSON.parse(readFileSync(file, "utf8"));

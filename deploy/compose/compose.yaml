@@ -1,13 +1,13 @@
-# AutoCraft on one host with Docker Compose: dashboard, runner and a periodic container (sync and backup)
+# ADD Auto on one host with Docker Compose: dashboard, runner and a periodic container (sync and backup)
 # that share the data and config volumes. docs/operations.md, "Running in a container", explains each choice;
 # docs/migration.md, "VPS with Docker Compose", moves an existing install onto it.
 #
-# Setup: copy container.env.example to container.env (mode 0600) and fill it in, set AUTOCRAFT_IMAGE if the
-# image is not the local `autocraft`, then `docker compose up -d`. Run exactly one copy of this stack per database.
-name: autocraft
+# Setup: copy container.env.example to container.env (mode 0600) and fill it in, set ADD_AUTO_IMAGE if the
+# image is not the local `add-auto`, then `docker compose up -d`. Run exactly one copy of this stack per database.
+name: add-auto
 
 x-common: &common
-  image: ${AUTOCRAFT_IMAGE:-autocraft:latest}
+  image: ${ADD_AUTO_IMAGE:-add-auto:latest}
   env_file: container.env
   restart: unless-stopped
   logging:
@@ -45,7 +45,7 @@ services:
       - "8981"
     #ports:
     #  - "127.0.0.1:8981:8981"
-    # Must exceed AUTOCRAFT_STOP_TIMEOUT (default 25 s), so the runner stops its jobs before Docker kills it.
+    # Must exceed ADD_AUTO_STOP_TIMEOUT (default 25 s), so the runner stops its jobs before Docker kills it.
     stop_grace_period: 30s
     # bubblewrap (the sandbox of tool-using Claude calls) needs the two unconfined settings; see operations.md, "Sandbox (bubblewrap)".
     cap_drop: [ALL]
@@ -61,7 +61,7 @@ services:
       start_period: 30s
 
   # The work of the systemd sync timer (every minute after the previous run ends) and backup timer (daily, keeping 7):
-  # deploy/periodic.sh, as one-shot commands of the same image. Same as the `periodic` container of deploy/k8s/autocraft.yaml.
+  # deploy/periodic.sh, as one-shot commands of the same image. Same as the `periodic` container of deploy/k8s/add-auto.yaml.
   periodic:
     <<: *common
     command: ["periodic"]
@@ -71,6 +71,6 @@ services:
 
 volumes:
   data:
-    name: autocraft-data
+    name: add-auto-data
   config:
-    name: autocraft-config
+    name: add-auto-config

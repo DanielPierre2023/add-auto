@@ -31,7 +31,7 @@ import {
   ciCheckout, PULL_REASONS, pvcSpec, stepMemory, warmEnvHash, quantity, sourcePod, STAGE_SOURCE, STAGE_TASK, stepCap, stepContainer, stepPod, STUCK_MS, taskLimits, taskPod, taskRequest, toolchainImage, uploadPod, uploadStage,
   stepPeak, WARM_GC_CONTAINER, WARM_PUBLISH_CONTAINER, WARM_RESTORE_CONTAINER, type Group, type KubeSettings, type PodCtx, type Prepared, type StepMemory, type WarmPod, warmCopyMemory, warmMemory,
 } from "./pods.ts";
-import { autocraftVersion, recordTrimmedPublish, recordWarmBytes, releaseGc, takeGc, WARM_PRODUCER_REV, warmBytes } from "./warm-queue.ts";
+import { addAutoVersion, recordTrimmedPublish, recordWarmBytes, releaseGc, takeGc, WARM_PRODUCER_REV, warmBytes } from "./warm-queue.ts";
 import { workspacePass, WorkspaceState } from "./workspace-launch.ts";
 import { claimConfigKeys } from "./choose.ts";
 import { readConfig } from "../data/control/index.ts";
@@ -74,7 +74,7 @@ export type LauncherDeps = {
   placement?: Pick<ConfigMapApi, "getConfigMap" | "patchConfigMap"> | null;
   /** Reads the crate mirror's allowlist for the caches report (src/build/caches.ts); null or left out: none is read. */
   caches?: Pick<ConfigMapApi, "getConfigMap"> | null;
-  /** The runner's own image (AUTOCRAFT_IMAGE), for environments that name none. */
+  /** The runner's own image (ADD_AUTO_IMAGE), for environments that name none. */
   defaultImage: string | null;
   log: (line: string) => void;
   now?: () => number;
@@ -227,7 +227,7 @@ async function envPass(d: LauncherDeps, state: LauncherState, env: EnvRow, first
     const unschedulable = cluster ? ctx.pods.find((p) => live.has(p.metadata.name) && feedbackCapacity(null, p).stop) : undefined;
     let active = current.length;
     // Read before claiming, outside its write transaction, and only when a task waits.
-    const writer = s.warmWriter ? { version: autocraftVersion(), rev: WARM_PRODUCER_REV, image: toolchainImage(s, ["rust-stable"]) } : undefined;
+    const writer = s.warmWriter ? { version: addAutoVersion(), rev: WARM_PRODUCER_REV, image: toolchainImage(s, ["rust-stable"]) } : undefined;
     const inputs = !unschedulable && active < env.slots ? await loadClaimInputs(db, env.id, now(), writer) : null;
     const cfg = await readConfig(db, [...(inputs ? claimConfigKeys(inputs) : []), "warm_min_interval_minutes"]);
     ctx.inputs = inputs;
@@ -271,7 +271,7 @@ async function envPass(d: LauncherDeps, state: LauncherState, env: EnvRow, first
       inputs.running++;
       const r = await start(ctx, claimed.run, claimed.task.id, key, view);
       if (r?.quota) {
-        // The quota counts what the model may not (another quota key, pods outside AutoCraft): the next try waits a minute.
+        // The quota counts what the model may not (another quota key, pods outside ADD Auto): the next try waits a minute.
         state.backoff.set(env.id, { until: now() + CREATE_BACKOFF_MS, why: r.err, capacity: true });
         quotaFull = true;
         break;
@@ -305,7 +305,7 @@ async function envPass(d: LauncherDeps, state: LauncherState, env: EnvRow, first
   const backNow = state.backoff.get(env.id);
   const health: Omit<EnvHealth, "since"> | null =
     access.missing.length ? { state: "fail", text: `The runner may not ${access.missing.join(", ")} in namespace ${ns}` }
-    : !image ? { state: "fail", text: "No AutoCraft image is known for build pods: set AUTOCRAFT_IMAGE on the runner or the environment's image" }
+    : !image ? { state: "fail", text: "No ADD Auto image is known for build pods: set ADD_AUTO_IMAGE on the runner or the environment's image" }
     : backNow && backNow.until > now() && backNow.capacity ? { state: "warn", text: "New tasks wait for build pod capacity: the namespace's quota has no room" }
     : backNow && backNow.until > now() ? { state: "fail", text: `A build pod could not be created: ${backNow.why}`.slice(0, 300) }
     : ctx.pending.length ? { state: "warn", text: ctx.pending[0]! }

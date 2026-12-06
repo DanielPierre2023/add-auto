@@ -118,7 +118,7 @@ describe("a close command", () => {
     assert.match(a!.details, /"requestedReason":"DUPLICATE"/);
   });
 
-  test("a duplicate must name another item AutoCraft has read", async () => {
+  test("a duplicate must name another item ADD Auto has read", async () => {
     const w = await fresh();
     await w.issue(5);
     for (const text of ["close as duplicate of #5", "close as duplicate of #77", "close as duplicate of other/thing#1"]) assert.equal((await send(w, text, 5)).outcome, "refused", text);
@@ -134,7 +134,7 @@ describe("a close command", () => {
     await send(w, "close", 5);
     const a = await actionOf(w, 5);
     assert.ok(!("refused" in await grant(5, a.id)));
-    // Nobody told AutoCraft to close #6.
+    // Nobody told ADD Auto to close #6.
     assert.match((await grant(6, a.id) as { refused: string }).refused, /Comments in app are not approved/);
     const found = await jobs();
     assert.deepEqual(found.map((c) => [c.step, c.params.repo]), [["act", "app"]]);

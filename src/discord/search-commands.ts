@@ -1,7 +1,7 @@
 // Searching existing issues: the message command "Find issue", and a small search form (one text box, no app and no
-// follow-up questions) that the panel's "Find an existing issue" button and `/autocraft search` open. Both run the same
+// follow-up questions) that the panel's "Find an existing issue" button and `/add-auto search` open. Both run the same
 // search. Replies are visible to the caller only; the "File a new issue" button of the results opens the full form
-// (issue-new.ts), which `/autocraft report` opens too.
+// (issue-new.ts), which `/add-auto report` opens too.
 import type { Call, Interactions } from "./interactions.ts";
 import type { DiscordKeys } from "./keys.ts";
 import { deliver, renderMatches } from "./reply.ts";
@@ -30,7 +30,7 @@ export function installSearchCommands(ix: Interactions, deps: { db: Db; keys: Di
     const r = await renderMatches(db, found.matches, question, i.channel_id);
     await deliver(r, (b) => call.edit(b));
   };
-  ix.command("autocraft search", { name: "autocraft", type: 1, description: "AutoCraft", dm_permission: false, options: [{ type: 1, name: "search", description: "Find existing issues" }] }, showSearchForm, { immediate: true });
+  ix.command("add-auto search", { name: "add-auto", type: 1, description: "ADD Auto", dm_permission: false, options: [{ type: 1, name: "search", description: "Find existing issues" }] }, showSearchForm, { immediate: true });
   ix.component(FORM, (call) => run(call, call.fields().q));
   ix.command(FIND_ISSUE, { name: FIND_ISSUE, type: 3, dm_permission: false }, (call) => run(call, call.targetText()));
 }

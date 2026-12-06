@@ -396,7 +396,7 @@ test("a merge that skips the failed review ends at a later review of it, and at 
   assert.match(o.line, /pushed commits after the question/);
 });
 
-test("where a commit of AutoCraft's came after the failed review's question, the word merge approves it as it is: that commit is reviewed", async () => {
+test("where a commit of ADD Auto's came after the failed review's question, the word merge approves it as it is: that commit is reviewed", async () => {
   const w = await reviewFailed("review and merge");
   const asked = await wf(w);
   await w.db.run(w.db.k.insertInto("main.push_outcomes").values({ at: new Date().toISOString(), stage: "cifix", action: "cifix-push", repo: "app", number: 1, from_oid: "sha1", to_oid: "sha1b", before_res: "unknown" }));

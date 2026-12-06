@@ -1,5 +1,5 @@
 // The database new SQLite test databases, files and `:memory:`, start from (src/db/role.ts). A suite (scripts/test.ts) builds
-// one and names it in AUTOCRAFT_TEST_DB_TEMPLATE; without it, test/db-template.ts builds one per process.
+// one and names it in ADD_AUTO_TEST_DB_TEMPLATE; without it, test/db-template.ts builds one per process.
 import { readFileSync } from "node:fs";
 import { setNewDbSeed, type NewDbSeed } from "../src/db/role.ts";
 
@@ -20,6 +20,6 @@ export function seedFrom(file: () => string | undefined): NewDbSeed {
 }
 
 /** The suite's prebuilt database, if this process runs in a suite. */
-export const prebuilt = process.env.AUTOCRAFT_TEST_DB_TEMPLATE || undefined;
+export const prebuilt = process.env.ADD_AUTO_TEST_DB_TEMPLATE || undefined;
 
 if (prebuilt) setNewDbSeed(seedFrom(() => prebuilt));

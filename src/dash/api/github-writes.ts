@@ -1,4 +1,4 @@
-// AutoCraft's GitHub writes on one item, read from the audit table and joined to the comments and commits they made.
+// ADD Auto's GitHub writes on one item, read from the audit table and joined to the comments and commits they made.
 // Plain rows only: the item page API maps them to its own shapes.
 import { GITHUB_ACTIONS } from "../../github/actions.ts";
 import { loadGithubWrites } from "../../data/views/github-writes.ts";
@@ -32,7 +32,7 @@ type CommentRow = { id: string; kind: string | null; url: string | null; created
 /** A comment without a creation time never falls inside a window. */
 const timeOf = (t: string | null): number => (t === null ? NaN : Date.parse(t));
 
-/** The writes AutoCraft made on `repo#number`, oldest first. */
+/** The writes ADD Auto made on `repo#number`, oldest first. */
 export async function writesOf(db: Db, repo: string, number: number): Promise<WriteRow[]> {
   const [facts, ours] = await Promise.all([loadGithubWrites(db, [{ repo, number }]), ownLogins(db, repo)]);
   const { writes, comments } = facts.get(`${repo}#${number}`)!;
@@ -71,12 +71,12 @@ export function matchWrites(audit: WriteLogRow[], comments: CommentRow[], ours: 
   return out;
 }
 
-/** Whether AutoCraft pushed this commit to the item: a done push row of the write log recorded the oid as its `commit`. */
-export async function pushedByAutoCraft(db: Db, repo: string, number: number, oid: string): Promise<boolean> {
+/** Whether ADD Auto pushed this commit to the item: a done push row of the write log recorded the oid as its `commit`. */
+export async function pushedByAddAuto(db: Db, repo: string, number: number, oid: string): Promise<boolean> {
   return (await pushedCommits(db, repo, number)).has(oid);
 }
 
-/** The commits AutoCraft pushed to the item: the `commit` its done push rows recorded. */
+/** The commits ADD Auto pushed to the item: the `commit` its done push rows recorded. */
 export async function pushedCommits(db: Db, repo: string, number: number): Promise<Set<string>> {
   const { writes } = (await loadGithubWrites(db, [{ repo, number }])).get(`${repo}#${number}`)!;
   return pushedIn(writes);

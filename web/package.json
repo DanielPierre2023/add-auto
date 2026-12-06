@@ -1,5 +1,5 @@
 {
-  "name": "autocraft-web",
+  "name": "add-auto-web",
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@11.28.10",

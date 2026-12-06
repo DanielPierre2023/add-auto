@@ -16,9 +16,9 @@ const dir = mkdtempSync(join(SCRATCH, "itemtools-safety-"));
 const mirrorFile = join(dir, "mirror.db");
 const snap = join(dir, "snap", "items.db");
 const cfg = { db: snap, diffs: null };
-// The snapshot is refreshed as the app does it: from the SQLite file AUTOCRAFT_DB names, or from the Postgres handle
+// The snapshot is refreshed as the app does it: from the SQLite file ADD_AUTO_DB names, or from the Postgres handle
 // that connectDb gives under the Postgres suite.
-process.env.AUTOCRAFT_DB = mirrorFile;
+process.env.ADD_AUTO_DB = mirrorFile;
 
 const src = await connectDb(mirrorFile);
 for (const r of ["open", "later"]) await src.prepare("INSERT INTO repos (name, visibility) VALUES (?, 'public')").run(r);

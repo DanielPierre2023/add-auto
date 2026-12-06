@@ -1,4 +1,4 @@
-// Mirror of every issue and PR of the tracked owners (storytold and any other owner of a tracked repo) into SQLite, via `gh api graphql`.
+// Mirror of every issue and PR of the tracked owners (DanielPierre2023 and any other owner of a tracked repo) into SQLite, via `gh api graphql`.
 import { isCounted } from "./review/discussion.ts";
 import { spawn, spawnSync } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -750,7 +750,7 @@ export function acquireLock(path: string): (() => void) | null {
 }
 
 function lockDir(): string {
-  return envVar("LOCK_DIR") ?? join(homedir(), ".cache/autocraft-logs");
+  return envVar("LOCK_DIR") ?? join(homedir(), ".cache/add-auto-logs");
 }
 
 // The incremental sync's lock.
@@ -1177,7 +1177,7 @@ async function sync(args: string[]): Promise<void> {
       if (pollsMainCi) await chore("main-ci", () => mainCi.run(), stuck);
       // Release download and star counts for the Downloads report; one failing repo is logged and skipped.
       if (chores) await chore("releases", async () => void await (await import("./downloads/poll.ts")).pollReleasesIfDue(db, undefined, Date.now(), (l) => console.log(l)), stuck);
-      // Implement breakers that failures of AutoCraft's own tripped lift themselves after their backoff.
+      // Implement breakers that failures of ADD Auto's own tripped lift themselves after their backoff.
       if (chores) {
         await chore("implement: breaker lift", async () => {
           const lifted = await (await import("./implement/stuck.ts")).liftOwnTrips(db);

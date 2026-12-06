@@ -1,12 +1,12 @@
 // Kubernetes build environments: settings, the stages of a task and the pod and volume specs.
 //
 // A task runs as a sequence of pods that share one volume (PVC) on a build node:
-//   stage 0  task     AutoCraft image, network `api`: fetches the task with the pod key, writes /work/task.json
-//   stage 1  source   AutoCraft image, network `fetch`: source tarball, patch, CI gate inputs; reports them in its termination message
+//   stage 0  task     ADD Auto image, network `api`: fetches the task with the pod key, writes /work/task.json
+//   stage 1  source   ADD Auto image, network `fetch`: source tarball, patch, CI gate inputs; reports them in its termination message
 //   stage 2+ steps    toolchain image, one pod per run of consecutive plan steps with the same network mode (`fetch`, `mirror` or `none`);
 //                     each step is a container (ordered init containers, the last one the pod's container), so the runner
 //                     reads exit codes, OOM kills and times from pod status and output from the pod log
-//   last     upload   AutoCraft image, network `api`: uploads the artifacts of the steps that ran (only when a step names any)
+//   last     upload   ADD Auto image, network `api`: uploads the artifacts of the steps that ran (only when a step names any)
 // The pod key reaches only the `api` pods, which run no repository code; it can fetch the task and upload artifacts,
 // never report a result. `none` pods have no egress; `fetch` pods reach DNS and public 80/443; `mirror` pods reach only the
 // crate mirror, which stands in for crates.io and GitHub (the cluster's NetworkPolicies).
@@ -23,7 +23,7 @@ import { TOOLCHAIN_ID_CONTAINER } from "../warm/toolchain.ts";
 
 
 export const DEFAULT_SETTINGS: KubeSettings = {
-  namespace: "craft-builds", image: null, toolchainImages: {}, workerUrl: "http://autocraft-worker-api.craft.svc:8981",
+  namespace: "craft-builds", image: null, toolchainImages: {}, workerUrl: "http://add-auto-worker-api.craft.svc:8981",
   cpuRequest: "4", cpuLimit: "16", memoryRequest: "4Gi", memoryLimit: "8Gi", ephemeralRequest: "4Gi", ephemeralLimit: "16Gi",
   maxPodMemory: "64Gi", capacity: "cluster", nodeReserveCpu: "0", nodeReserveMemory: "0", priorityClassName: "craft-build-task",
   storage: "40Gi", storageClass: "local-path", deadlineSec: 3 * 3600, maxStepSec: 7200, runtimeClassName: null, arch: "x86_64",
@@ -32,10 +32,10 @@ export const DEFAULT_SETTINGS: KubeSettings = {
   warmWriter: false, display: false, cacheWriteUrl: null, writerSecret: null, signingSecret: null, crateMirror: null,
 };
 
-export const APP_LABEL = { "app.kubernetes.io/name": "autocraft-build" } as const;
-/** The uid of the AutoCraft image; the toolchain images run as the same uid. */
+export const APP_LABEL = { "app.kubernetes.io/name": "add-auto-build" } as const;
+/** The uid of the ADD Auto image; the toolchain images run as the same uid. */
 export const POD_UID = 10001;
-export const envSelector = (envId: string): string => `app.kubernetes.io/name=autocraft-build,craft.build/env=${envId}`;
+export const envSelector = (envId: string): string => `app.kubernetes.io/name=add-auto-build,craft.build/env=${envId}`;
 
 const DNS_LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
 const IMAGE_RE = /^[A-Za-z0-9][A-Za-z0-9._\-/:@]{0,299}$/;
@@ -293,14 +293,14 @@ const COPY_SOURCE = 'find /pristine -mindepth 1 -maxdepth 1 -exec cp -a -t /src/
 /**
  * The step's peak anonymous memory (cgroup v2 `memory.stat` anon of the container, sampled once a second): page cache and
  * memory-backed volumes are left out, so it measures what the step's processes need (src/build/sizing.ts). The sampler
- * keeps the peak in its own shell and writes it to the termination message as `autocraft-peak-anon <bytes>` (stepPeak)
+ * keeps the peak in its own shell and writes it to the termination message as `add-auto-peak-anon <bytes>` (stepPeak)
  * only when the wrapper stops it, after the step ended. The step runs as the same user and could still write that file;
  * the launcher caps a reading at the container's memory limit. The container's own cgroup has a `memory.max`; the root
  * one does not, so a pod without its own cgroup namespace reports nothing.
  */
 const PEAK_START = [
   "pk=; if [ -r /sys/fs/cgroup/memory.stat ] && [ -e /sys/fs/cgroup/memory.max ]; then",
-  "  ( m=0; trap 'echo \"autocraft-peak-anon $m\" 2>/dev/null > /dev/termination-log; exit 0' TERM",
+  "  ( m=0; trap 'echo \"add-auto-peak-anon $m\" 2>/dev/null > /dev/termination-log; exit 0' TERM",
   '    while :; do a=0; while read -r k v; do if [ "$k" = anon ]; then a=$v; break; fi; done < /sys/fs/cgroup/memory.stat',
   '    if [ "$a" -gt "$m" ] 2>/dev/null; then m=$a; fi; sleep 1; done ) & pk=$!',
   "fi",
@@ -315,7 +315,7 @@ const RUN_STEP = [
   "trap 'kill -TERM \"$c\" 2>/dev/null' TERM",
   'wait "$c"; s=$?; while kill -0 "$c" 2>/dev/null; do wait "$c"; s=$?; done; trap - TERM',
 ].join("\n");
-export const PEAK_LINE = /^autocraft-peak-anon ([0-9]{1,15})$/m;
+export const PEAK_LINE = /^add-auto-peak-anon ([0-9]{1,15})$/m;
 /** A step's peak from its termination message (PEAK_LINE), at most `max` (the container's memory limit); 0 without one. */
 export function stepPeak(message: string | undefined, max: number): number {
   const n = Number(PEAK_LINE.exec(message ?? "")?.[1]);
@@ -331,7 +331,7 @@ export const CACHE_STEP_WRAPPER = [
   COPY_SOURCE,
   "if command -v sccache >/dev/null 2>&1; then",
   '  if b=$(command -v bash); then',
-  `    printf '%s\\n' "#!$b" 'exec env "CARGO_TERM_COLOR=$AUTOCRAFT_CI_TERM_COLOR" sccache "$@"' > /tmp/.rustc-wrapper && chmod 755 /tmp/.rustc-wrapper && export RUSTC_WRAPPER=/tmp/.rustc-wrapper`,
+  `    printf '%s\\n' "#!$b" 'exec env "CARGO_TERM_COLOR=$ADD_AUTO_CI_TERM_COLOR" sccache "$@"' > /tmp/.rustc-wrapper && chmod 755 /tmp/.rustc-wrapper && export RUSTC_WRAPPER=/tmp/.rustc-wrapper`,
   '  else echo "the toolchain image has no bash: the compile cache wrapper cannot run, so this step builds without the compile cache" >&2; fi',
   'else echo "the toolchain image has no sccache: this step builds without the compile cache" >&2; fi',
   PEAK_START,
@@ -350,7 +350,7 @@ export const WARM_STEP_WRAPPER = [
   'if [ -z "${SCCACHE_WEBDAV_ENDPOINT:-}" ]; then echo "the CI gate names no cache version: this step builds without the compile cache" >&2',
   "elif command -v sccache >/dev/null 2>&1; then",
   '  if b=$(command -v bash); then',
-  `    printf '%s\n' "#!$b" 'exec env -u CARGO_NET_OFFLINE "CARGO_TERM_COLOR=$AUTOCRAFT_CI_TERM_COLOR" sccache "$@"' > /tmp/.rustc-wrapper && chmod 755 /tmp/.rustc-wrapper && export RUSTC_WRAPPER=/tmp/.rustc-wrapper`,
+  `    printf '%s\n' "#!$b" 'exec env -u CARGO_NET_OFFLINE "CARGO_TERM_COLOR=$ADD_AUTO_CI_TERM_COLOR" sccache "$@"' > /tmp/.rustc-wrapper && chmod 755 /tmp/.rustc-wrapper && export RUSTC_WRAPPER=/tmp/.rustc-wrapper`,
   '  else echo "the toolchain image has no bash: the compile cache wrapper cannot run, so this step builds without the compile cache" >&2; fi',
   'else echo "the toolchain image has no sccache: this step builds without the compile cache" >&2; fi',
   PEAK_START,
@@ -363,7 +363,7 @@ export const WARM_STEP_WRAPPER = [
 export const PACKAGES_CHECK = "missing=''; for p in \"$@\"; do dpkg-query -W -f='${Status}' \"$p\" 2>/dev/null | grep -q 'install ok installed' || missing=\"$missing $p\"; done; " +
   "if [ -n \"$missing\" ]; then echo \"the toolchain image lacks packages the CI gate installs:$missing (build pods cannot install packages)\" | tee /dev/termination-log >&2; exit 3; fi";
 export const PACKAGES_CONTAINER = "packages";
-/** First in every step pod: the AutoCraft image measures the task's volume, which local-path does not cap (`worker pod disk`). */
+/** First in every step pod: the ADD Auto image measures the task's volume, which local-path does not cap (`worker pod disk`). */
 export const DISK_CONTAINER = "disk";
 /** After `disk` in a mirror pod: waits until the crate mirror accepts connections (`worker pod mirror-wait`). */
 export const MIRROR_WAIT_CONTAINER = "mirror-wait";
@@ -389,7 +389,7 @@ export function mirrorParts(s: KubeSettings, appImage: string, tmpVolume: string
     mount: { name: "mirror-ca", mountPath: "/etc/craft-mirror", readOnly: true },
     env: MIRROR_ENV,
     wait: s.crateMirror
-      ? [container(MIRROR_WAIT_CONTAINER, appImage, appResources(s), { args: ["worker", "pod", "mirror-wait"], env: envList({ HOME: "/tmp", AUTOCRAFT_MIRROR_ADDR: s.crateMirror }), volumeMounts: [{ name: tmpVolume, mountPath: "/tmp" }] })]
+      ? [container(MIRROR_WAIT_CONTAINER, appImage, appResources(s), { args: ["worker", "pod", "mirror-wait"], env: envList({ HOME: "/tmp", ADD_AUTO_MIRROR_ADDR: s.crateMirror }), volumeMounts: [{ name: tmpVolume, mountPath: "/tmp" }] })]
       : [],
     spec: s.crateMirror ? { hostAliases: [{ ip: s.crateMirror, hostnames: MIRROR_HOSTS }] } : {},
   };
@@ -523,24 +523,24 @@ export function pvcSpec(s: KubeSettings, envId: string, taskId: number, name: st
   };
 }
 
-/** A pod of the AutoCraft image running `worker pod <phase>`. */
+/** A pod of the ADD Auto image running `worker pod <phase>`. */
 function appPod(c: PodCtx, image: string, phase: "task" | "source" | "upload", network: "api" | "fetch", env: Record<string, string>, workReadOnly: boolean) {
   return pod(c, network, [{ name: "tmp", emptyDir: { sizeLimit: "2Gi" } }], [], [
     container(phase, image, appResources(c.s), {
       args: ["worker", "pod", phase],
-      env: envList({ HOME: "/tmp", XDG_CACHE_HOME: "/tmp", AUTOCRAFT_POD_TASK: String(c.taskId), ...env }),
+      env: envList({ HOME: "/tmp", XDG_CACHE_HOME: "/tmp", ADD_AUTO_POD_TASK: String(c.taskId), ...env }),
       volumeMounts: [{ name: "work", mountPath: "/work", readOnly: workReadOnly }, { name: "tmp", mountPath: "/tmp" }],
     }),
   ]);
 }
 
 export const taskPod = (c: PodCtx, image: string, key: string) =>
-  appPod(c, image, "task", "api", { AUTOCRAFT_POD_KEY: key, AUTOCRAFT_WORKER_URL: c.s.workerUrl }, false);
+  appPod(c, image, "task", "api", { ADD_AUTO_POD_KEY: key, ADD_AUTO_WORKER_URL: c.s.workerUrl }, false);
 /** `warmCommit`: the warm version the task's node holds, which the source pod lists the checkout's changes against. */
 export const sourcePod = (c: PodCtx, image: string, warmCommit?: string | null) =>
-  appPod(c, image, "source", "fetch", warmCommit ? { AUTOCRAFT_POD_WARM_COMMIT: warmCommit } : {}, false);
+  appPod(c, image, "source", "fetch", warmCommit ? { ADD_AUTO_POD_WARM_COMMIT: warmCommit } : {}, false);
 export const uploadPod = (c: PodCtx, image: string, key: string, ran: number) =>
-  appPod(c, image, "upload", "api", { AUTOCRAFT_POD_KEY: key, AUTOCRAFT_WORKER_URL: c.s.workerUrl, AUTOCRAFT_POD_RAN: String(ran) }, true);
+  appPod(c, image, "upload", "api", { ADD_AUTO_POD_KEY: key, ADD_AUTO_WORKER_URL: c.s.workerUrl, ADD_AUTO_POD_RAN: String(ran) }, true);
 
 /** Where the CI runners check `repo` out (GITHUB_WORKSPACE), or null when its name cannot be a path segment. */
 export function ciCheckout(repo: string): string | null {
@@ -556,7 +556,7 @@ export function ciCheckout(repo: string): string | null {
  * producer's steps write it (their credentials come from the writer Secret, `writerEnv`).
  */
 function ciEnv(gate: Record<string, string>): Record<string, string> {
-  return { CARGO_INCREMENTAL: "0", CARGO_NET_RETRY: "10", RUST_BACKTRACE: "1", ...gate, AUTOCRAFT_CI_TERM_COLOR: gate.CARGO_TERM_COLOR ?? "always" };
+  return { CARGO_INCREMENTAL: "0", CARGO_NET_RETRY: "10", RUST_BACKTRACE: "1", ...gate, ADD_AUTO_CI_TERM_COLOR: gate.CARGO_TERM_COLOR ?? "always" };
 }
 function sccacheEnv(url: string, cacheVersion: string, write: boolean): Record<string, string> {
   return {
@@ -619,7 +619,7 @@ export const MAX_RECHECK = 200;
  * at the checkout from the node's warm version, in memory (`tmpfs`) or on the task's volume (`pvc`), and the steps build at
  * the CI paths, as the version was built. A `fetch` or `mirror` group with `use` (one before such an offline group) runs
  * `warm-copy` for CARGO_HOME only before its steps, so their fetch finds the version's crates in place. The copy is the
- * AutoCraft image and runs no repository code; only it mounts the node's warm dir.
+ * ADD Auto image and runs no repository code; only it mounts the node's warm dir.
  */
 export function stepPod(c: PodCtx, image: string, appImage: string, plan: TaskStep[], group: Group, prepared: Prepared, checkPackages: boolean, repo: string, warm?: WarmPod, use?: WarmUse) {
   const offline = group.network === "none";
@@ -679,7 +679,7 @@ export function stepPod(c: PodCtx, image: string, appImage: string, plan: TaskSt
     const env = ci
       ? {
         ...gateEnv, ...(cached(step) ? sccacheEnv(cacheUrl!, cacheVersion!, writing) : {}),
-        ...(writing ? { CARGO_NET_OFFLINE: "true", ...(prepared.warmCommand ? { AUTOCRAFT_WARM_COMMAND: prepared.warmCommand } : {}) } : {}),
+        ...(writing ? { CARGO_NET_OFFLINE: "true", ...(prepared.warmCommand ? { ADD_AUTO_WARM_COMMAND: prepared.warmCommand } : {}) } : {}),
       }
       : { ...(offline ? prepared.env : {}), ...(mp ? mp.env : {}), HOME: "/tmp", CARGO_HOME: "/cache/cargo", CARGO_TARGET_DIR: "/target", CI: "1" };
     if (c.s.display && !writing) Object.assign(env, renderEnv(c.s.arch));
@@ -692,7 +692,7 @@ export function stepPod(c: PodCtx, image: string, appImage: string, plan: TaskSt
   });
   const disk = container(DISK_CONTAINER, appImage, appResources(c.s), {
     args: ["worker", "pod", "disk"],
-    env: envList({ HOME: "/tmp", AUTOCRAFT_POD_DISK_LIMIT: String(Math.floor(quantity(c.s.storage))) }),
+    env: envList({ HOME: "/tmp", ADD_AUTO_POD_DISK_LIMIT: String(Math.floor(quantity(c.s.storage))) }),
     volumeMounts: [{ name: "work", mountPath: "/work", readOnly: true }, { name: "check-tmp", mountPath: "/tmp" }],
   });
   const wait = mp?.wait ?? [];
@@ -716,13 +716,13 @@ export function stepPod(c: PodCtx, image: string, appImage: string, plan: TaskSt
   return pod(c, group.network, volumes, [disk, ...wait, ...check, id, w.restore, ...init], last, { "craft.build/cache": "write" }, spec);
 }
 
-/** The AutoCraft-image containers of a warm producer's pod (`slug` is the tracked `owner/name`, which the manifest header records) (`worker pod warm-restore|warm-publish|warm-gc`, src/worker/pod.ts). */
+/** The ADD Auto-image containers of a warm producer's pod (`slug` is the tracked `owner/name`, which the manifest header records) (`worker pod warm-restore|warm-publish|warm-gc`, src/worker/pod.ts). */
 function warmPhases(c: PodCtx, appImage: string, warm: WarmPod, slug: string, target: string, checkout: string, image: string, envHash: string, targetVolume: { name: string; subPath?: string }, extraMemory: number | null) {
-  const v = (o: Record<string, string>) => envList({ HOME: "/tmp", ...Object.fromEntries(Object.entries(o).map(([k, x]) => [`AUTOCRAFT_WARM_${k}`, x])) });
+  const v = (o: Record<string, string>) => envList({ HOME: "/tmp", ...Object.fromEntries(Object.entries(o).map(([k, x]) => [`ADD_AUTO_WARM_${k}`, x])) });
   const signing = { name: "warm-signing", mountPath: "/keys/signing", readOnly: true };
   const verify = { name: "warm-verify", mountPath: "/keys/verify", readOnly: true };
   const tmp = { name: "warm-tmp", mountPath: "/tmp" };
-  const writer = writerEnv(c.s.writerSecret!, "AUTOCRAFT_WARM_STORE_USER", "AUTOCRAFT_WARM_STORE_PASSWORD");
+  const writer = writerEnv(c.s.writerSecret!, "ADD_AUTO_WARM_STORE_USER", "ADD_AUTO_WARM_STORE_PASSWORD");
   const phase = (name: string, env: object[], mounts: object[], extraMemory: number | null = null) =>
     container(name, appImage, stepResources(c.s, c.memory, extraMemory ?? 0), { args: ["worker", "pod", name], env, volumeMounts: [...mounts, tmp] });
   return {

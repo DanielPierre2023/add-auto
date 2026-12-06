@@ -9,7 +9,7 @@ import { T0 } from "./world-db.ts";
 import { acts, baseMerged, conflicting, conflictRow, MAINT, mergesAsPerson, pushRecorded, reviewed, run, send, settle, unstarted } from "./workflow-start-world.ts";
 
 test("an approved start of a conflicting PR says who settles the conflict, before any review of it", async () => {
-  for (const [canModify, text] of [[false, /until (the contributor|someone) resolves the conflict/], [true, /AutoCraft merges that branch into it first/]] as const) {
+  for (const [canModify, text] of [[false, /until (the contributor|someone) resolves the conflict/], [true, /ADD Auto merges that branch into it first/]] as const) {
     for (const start of ["merge", "review and merge", "fix-up and merge"]) {
       const w = await unstarted(false);
       await w.db.run(w.db.k.updateTable("main.items").set({ base_ref: "main", mergeable: "CONFLICTING", maintainer_can_modify: canModify ? 1 : 0 }).where("number", "=", 1));
@@ -159,7 +159,7 @@ test("on a conflicting PR whose base merges of today are used up, a yes approves
   assert.ok((await acts(w, 1)).includes("conflict:merge"));
 });
 
-test("the fix-up of the pre-merge review's findings AutoCraft asked for on a PR that comes to conflict is kept: the base is merged in, then the fix-up is made at the new head", async () => {
+test("the fix-up of the pre-merge review's findings ADD Auto asked for on a PR that comes to conflict is kept: the base is merged in, then the fix-up is made at the new head", async () => {
   const w = await conflicting({ verdict: "take" });
   await w.db.run(w.db.k.updateTable("main.pr_checks").set({ mergeable: "MERGEABLE" }));
   await w.db.run(w.db.k.deleteFrom("main.premerge_reviews"));

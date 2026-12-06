@@ -1,11 +1,11 @@
 #!/bin/bash
 # Container entrypoint: the first argument picks the process. The commands match the systemd units.
-#   dashboard   autocraft-server dash serve
-#   runner      autocraft-server runner serve (also serves the worker API)
-#   sync        autocraft-server sync [args]             one-shot
+#   dashboard   add-auto-server dash serve
+#   runner      add-auto-server runner serve (also serves the worker API)
+#   sync        add-auto-server sync [args]             one-shot
 #   backup      deploy/backup.sh [PREFIX [KEEP]]  one-shot, default "daily"
-#   periodic    autocraft-server periodic          sync every minute and the daily backup, while this copy leads them
-#   anything else is passed to the autocraft-server CLI.
+#   periodic    add-auto-server periodic          sync every minute and the daily backup, while this copy leads them
+#   anything else is passed to the add-auto-server CLI.
 set -euo pipefail
 cd /app
 mkdir -p "${HOME:?}"

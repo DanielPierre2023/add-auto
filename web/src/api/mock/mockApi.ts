@@ -33,7 +33,7 @@ import { MOCK_USERS, MOCK_REPO_OWNERS, NOW, REPOS, SEARCH_POOL, itemFor, progres
 
 const wait = <T>(v: T, ms = 60) => new Promise<T>((r) => setTimeout(() => r(structuredClone(v)), ms));
 const nowIso = () => new Date(NOW).toISOString();
-const ROLE_KEY = "autocraft:mock-as";
+const ROLE_KEY = "add-auto:mock-as";
 
 /** Mock role: `?as=operator|maintainer|viewer`, else the last one picked, else operator. */
 export function mockRole(): MockRole {
@@ -260,7 +260,7 @@ export function createMockApi(): Api {
     ...createChatMock(me, changed),
     prompts: () => wait(promptsReport(null), 60),
     next: () => wait(nextPageFixture(), 60),
-    mention: () => wait({ mention: "autocraftbot" }, 20),
+    mention: () => wait({ mention: "add-autobot" }, 20),
     batch: (id) => wait(batchDetailMock(id), 60),
     signOut: () => wait(undefined),
     subscribe(fn) {

@@ -13,7 +13,7 @@ import { connectDb } from "./helpers/raw-db.ts";
 
 mkdirSync(SCRATCH, { recursive: true });
 const dir = mkdtempSync(join(SCRATCH, "lint-fix-"));
-process.env.AUTOCRAFT_CHECKOUT_DIR = join(dir, "checkouts");
+process.env.ADD_AUTO_CHECKOUT_DIR = join(dir, "checkouts");
 const checkout = join(dir, "checkouts", "photocraft", "a".repeat(40));
 
 describe("reply lint fix turn", async () => {

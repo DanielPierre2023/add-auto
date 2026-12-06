@@ -57,10 +57,10 @@ const rec: Recommendation = { text: "Fix 1 and 2, then merge.", parts: { fix: [1
 before(async () => {
   await db.run(db.k.insertInto("tracked_repos").values([{ name: "photocraft" }, { name: "vault" }]).onConflict((oc) => oc.doNothing()));
   await db.run(db.k.insertInto("repos").values([
-    { name: "photocraft", owner: "storytold", visibility: "public" }, { name: "vault", owner: "storytold", visibility: "private" },
+    { name: "photocraft", owner: "DanielPierre2023", visibility: "public" }, { name: "vault", owner: "DanielPierre2023", visibility: "private" },
   ]).onConflict((oc) => oc.doNothing()));
   for (const repo of ["photocraft", "vault"]) {
-    await db.run(db.k.insertInto("items").values({ repo, number: 7, kind: "pr", state: "OPEN", title: "Fix 7", body: "", url: `https://github.com/storytold/${repo}/pull/7` }));
+    await db.run(db.k.insertInto("items").values({ repo, number: 7, kind: "pr", state: "OPEN", title: "Fix 7", body: "", url: `https://github.com/DanielPierre2023/${repo}/pull/7` }));
   }
   ids = await startWorkflows(db, ["photocraft", "vault"].map((repo) => ({ repo, number: 7, kind: "pr" as const, entry: "review" as const, weight: 5, startedBy: "nora", startedVia: "discord" as const })));
   const at = new Date().toISOString();
@@ -90,7 +90,7 @@ test("a long result is summarized with its recommendation word for word; a priva
   assert.equal(priv.length, 1);
   assert.ok(!priv[0]!.body.content!.includes(SECRET));
   assert.ok(!priv[0]!.body.content!.includes("Recommendation"));
-  assert.match(JSON.stringify(priv[0]!.body.components), /github\.com\/storytold\/vault\/pull\/7/);
+  assert.match(JSON.stringify(priv[0]!.body.components), /github\.com\/DanielPierre2023\/vault\/pull\/7/);
 
   // Nothing changed: nothing is posted again and no model call is made.
   await results.sync();

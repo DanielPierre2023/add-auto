@@ -1,4 +1,4 @@
-// AutoCraft's GitHub App: the manifest for registering it, the one-time
+// ADD Auto's GitHub App: the manifest for registering it, the one-time
 // conversion of the registration code into the app's keys, an app JWT, and the
 // read-only calls the admin page needs (which installations and repos the app
 // covers). Minting installation tokens for writes is a later step.
@@ -11,8 +11,8 @@ import type { AppOwner, AppSecrets } from "../dash/server/config.ts";
 import { effect } from "../db/effects.ts";
 
 export const GITHUB_API = "https://api.github.com";
-export const REPO_URL = "https://github.com/storytold/autocraft";
-const UA = "autocraft-dashboard";
+export const REPO_URL = "https://github.com/DanielPierre2023/add-auto";
+const UA = "add-auto-dashboard";
 
 /** `status` is the HTTP status of a failed GitHub call, 0 for other failures. */
 export class AppError extends Error {

@@ -32,7 +32,7 @@ export const KINDS: TraceKind[] = ["github", "plan", "job", "model-call", "check
 export const humanize = (id: string): string => { const t = id.replace(/[-_]+/g, " ").trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
 /** A step's name as the dashboard shows it. */
 export const stepTitle = (id: string): string => knownStep(id)?.title ?? humanize(id);
-export const step = (name: string): TraceActor => ({ type: "step", name: name === "AutoCraft" ? name : stepTitle(name) });
+export const step = (name: string): TraceActor => ({ type: "step", name: name === "ADD Auto" ? name : stepTitle(name) });
 export const person = (name: string | null | undefined): TraceActor => ({ type: "person", name: name || "unknown" });
 export const model = (name: string | null | undefined, fallback: string): TraceActor => ({ type: "model", name: name || fallback });
 export const clip = (s: string | null | undefined, n = 140): string => {
@@ -58,15 +58,15 @@ export const commentEvent = (c: { id: string; kind: string | null; author: strin
   const ours = isOwnLogin(own, c.author);
   const what = c.kind === "review" ? `review (${(c.review_state ?? "commented").toLowerCase().replace("_", " ")})` : "comment";
   return {
-    id: `comment:${c.id}`, kind: "github", at: c.created_at, head: c.commit_oid, actor: ours ? step("AutoCraft") : person(c.author),
-    summary: `${ours ? "AutoCraft posted a" : "Posted a"} ${what}, ${c.len} characters`, ref: { commentId: c.id },
+    id: `comment:${c.id}`, kind: "github", at: c.created_at, head: c.commit_oid, actor: ours ? step("ADD Auto") : person(c.author),
+    summary: `${ours ? "ADD Auto posted a" : "Posted a"} ${what}, ${c.len} characters`, ref: { commentId: c.id },
     ...(c.body && { body: c.body, ...(c.cut && { bodyCut: true }) }),
   };
 };
 export const activityEvent = (a: { id: string; kind: string; at: string; actor: string | null; label: string | null; after_oid: string | null; before_oid: string | null }, own: Set<string>): Ev => {
   const ours = isOwnLogin(own, a.actor);
   const summary = a.kind === "force-push" ? `Force-pushed ${(a.before_oid ?? "").slice(0, 7)} → ${(a.after_oid ?? "").slice(0, 7)}` : `${a.kind === "labeled" ? "Added" : "Removed"} label ${a.label ?? ""}`;
-  return { id: `activity:${a.id}`, kind: "github", at: a.at, head: a.kind === "force-push" ? a.after_oid : null, actor: ours ? step("AutoCraft") : person(a.actor), summary, ref: a.after_oid ? { head: a.after_oid } : {} };
+  return { id: `activity:${a.id}`, kind: "github", at: a.at, head: a.kind === "force-push" ? a.after_oid : null, actor: ours ? step("ADD Auto") : person(a.actor), summary, ref: a.after_oid ? { head: a.after_oid } : {} };
 };
 
 
@@ -119,7 +119,7 @@ export const taskEvent = (t: { id: number; job_id: number | null; step: string; 
 });
 export const pushEvent = (p: { id: number; at: string; stage: string; action: string; to_oid: string; before_res: string; after_res: string | null; outcome: string | null }): Ev => ({
   id: `push:${p.id}`, kind: "check", at: p.at, head: p.to_oid, actor: step(p.stage),
-  summary: `${GITHUB_ACTIONS[p.action] ?? humanize(p.action)} by AutoCraft: required checks ${p.before_res === "stale" ? "green, then the base branch moved," : p.before_res} → ${p.after_res ?? "pending"}${
+  summary: `${GITHUB_ACTIONS[p.action] ?? humanize(p.action)} by ADD Auto: required checks ${p.before_res === "stale" ? "green, then the base branch moved," : p.before_res} → ${p.after_res ?? "pending"}${
     p.outcome === "stale" ? ", not counted by the circuit breaker" : p.outcome ? `, ${p.outcome}` : ""}`, ref: { head: p.to_oid },
 });
 export const patchCheckEvent = (p: { id: number; kind: string; subject: string; round: number; verdict: string; model: string; reasons: string; created_at: string }): Ev => ({
@@ -192,7 +192,7 @@ export function writeEvent(a: { rowid: number; at: string; login: string; action
   const bad = typeof d.error === "string" ? ` (failed: ${clip(d.error, 80)})` : "";
   const more = gh ? detailOf(a.action, { ...d, text }) : "";
   return {
-    id: `audit:${a.rowid}`, kind: "write" as const, at: a.at, head, actor: !staff || (gh && typeof d.state === "string") ? step("AutoCraft") : person(a.login),
+    id: `audit:${a.rowid}`, kind: "write" as const, at: a.at, head, actor: !staff || (gh && typeof d.state === "string") ? step("ADD Auto") : person(a.login),
     summary: gh ? `${GITHUB_ACTIONS[a.action]}${more ? `: ${more}` : ""}${bad}` : humanize(a.action),
     ref: { auditRowid: a.rowid, ...(head ? { head } : {}) },
     detail: staff ? { action: a.action, by: a.login, ...d, ...(typeof text === "string" ? { textLength: text.length } : {}) } : { action: GITHUB_ACTIONS[a.action] ?? a.action, detail: more },
@@ -344,7 +344,7 @@ export function eventsFrom(c: Ctx, r: TraceRows): Ev[] {
   const out: Ev[] = [];
   const it = r.detail.item;
   if (it?.created_at) out.push(openedEvent(it));
-  // AutoCraft's own merge step records its entry (mergeEvent); a second GitHub entry would count the same merge twice.
+  // ADD Auto's own merge step records its entry (mergeEvent); a second GitHub entry would count the same merge twice.
   if (it?.merged_at && !r.merges.some((m) => m.outcome === "merged")) out.push(mergedEvent(it));
   else if (it?.closed_at) out.push(closedEvent(it));
   for (const m of r.detail.comments) {
@@ -437,7 +437,7 @@ export function headerOf(c: Ctx, r: ItemTraceRows): ItemTraceHeader {
       text: plan ? (next ?? wait ?? note ?? plan.state) : "Not planned yet", waitsOn: wait, reasons: reasonsFor(c, plan?.reasons ?? []), note,
     },
     next: acts.map((a) => ({ kind: a.kind, head: typeof a.head === "string" ? a.head : null })),
-    who: { assignees, autocraftAssigned: box !== "" && assignees.includes(box), holds: hold ? [hold] : [] },
+    who: { assignees, addAutoAssigned: box !== "" && assignees.includes(box), holds: hold ? [hold] : [] },
   };
 }
 
@@ -483,7 +483,7 @@ export async function trace(db: Db, req: Req): Promise<ItemTrace | { unchanged: 
     if (list.some((k) => !KINDS.includes(k as TraceKind))) throw new HttpError(400, `kinds are ${KINDS.join(", ")}`);
     kinds = new Set(list as TraceKind[]);
   }
-  const only = q("autocraftOnly") === "1" || q("autocraftOnly") === "true";
+  const only = q("addAutoOnly") === "1" || q("addAutoOnly") === "true";
   const cursor = q("cursor");
   let after: { at: string; id: string } | null = null;
   if (cursor) {

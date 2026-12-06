@@ -40,7 +40,7 @@ export function commentDatabaseId(node: string): string | null {
 }
 
 /**
- * Text that AutoCraft posted itself starts with the note line of src/github/note.ts (`_AI-generated ...` or `_Automated ...`), also when an
+ * Text that ADD Auto posted itself starts with the note line of src/github/note.ts (`_AI-generated ...` or `_Automated ...`), also when an
  * operator chose to post it. Bots are never operators; the login check covers an operator account used by automation.
  */
 const ownPost = (db: Db, eb: kx.Eb) => eb.or([
@@ -77,7 +77,7 @@ export const statementSources = (db: Db) => {
 };
 
 /**
- * Adds the sources that have no statement yet and returns how many. The comments AutoCraft wrote itself (from the audit rows of its writes,
+ * Adds the sources that have no statement yet and returns how many. The comments ADD Auto wrote itself (from the audit rows of its writes,
  * `control.loadPostedCommentIds`, read only back to a day before the oldest uncollected comment) are stored as `ignored` rows so they are not candidates
  * again. 3 statements: candidates, posted ids (only when a comment is a candidate), the insert. Only the insert holds the writer lock: a source that
  * another collector stored in between is skipped by the unique key on (source_kind, source_id).
@@ -130,7 +130,7 @@ export async function setStatementVectors(db: Db, rows: { id: number; vec: Uint8
   });
 }
 
-/** Statements with a vector of one of `models` per repo, leaving out quiet security PRs and AutoCraft's own posts. Marked `alone` (blobs). */
+/** Statements with a vector of one of `models` per repo, leaving out quiet security PRs and ADD Auto's own posts. Marked `alone` (blobs). */
 export async function loadStatementPools(db: Db, repos: string[], models: string[]): Promise<Map<string, StatementVec[]>> {
   const out = new Map<string, StatementVec[]>();
   if (!repos.length || !models.length) return out;

@@ -62,7 +62,7 @@ export function stepBoundMin(step: string, items?: number): number | null {
 }
 
 /** Environment variable through which the runner tells a job process its deadline in minutes. */
-export const JOB_DEADLINE_ENV = "AUTOCRAFT_JOB_DEADLINE_MIN";
+export const JOB_DEADLINE_ENV = "ADD_AUTO_JOB_DEADLINE_MIN";
 
 /**
  * Share of its deadline after which a job that works in slices (StepContext.timeUp) starts no new unit. The rest covers the unit in

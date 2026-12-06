@@ -16,7 +16,7 @@ const STALL_MS = 60_000;
 // How long an info/refs request waits for a fetch when a mirror already exists; after that it serves the mirror as it is.
 const FETCH_WAIT_MS = 15_000;
 
-/** "owner/repo" in lower case, from a list entry ("storytold/craft-libs", "https://github.com/storytold/craft-libs.git"), or undefined. */
+/** "owner/repo" in lower case, from a list entry ("DanielPierre2023/craft-libs", "https://github.com/DanielPierre2023/craft-libs.git"), or undefined. */
 export function normalizeRepo(entry: string): string | undefined {
   const s = entry.trim().replace(/^https:\/\/github\.com\//i, "").replace(/\/$/, "").replace(/\.git$/i, "");
   const [owner, repo, ...rest] = s.split("/");
@@ -225,10 +225,10 @@ export class GitMirrors {
 
   async #gcIfDue(repo: string): Promise<void> {
     const dir = this.#path(repo);
-    const last = Number((await this.#run(["-C", dir, "config", "autocraft.lastgc"])).stdout.toString().trim() || 0);
+    const last = Number((await this.#run(["-C", dir, "config", "add-auto.lastgc"])).stdout.toString().trim() || 0);
     if (Date.now() - last * 1000 < this.#gcEvery) return;
     await this.#git(["-C", dir, "gc", "--quiet"]);
-    await this.#git(["-C", dir, "config", "autocraft.lastgc", String(Math.floor(Date.now() / 1000))]);
+    await this.#git(["-C", dir, "config", "add-auto.lastgc", String(Math.floor(Date.now() / 1000))]);
     this.#log("git-gc", { repo });
   }
 

@@ -1,6 +1,6 @@
 // Leader election on Postgres (src/db/leader.ts): a leader rides out a dropped lease connection, a frozen leader is
 // replaced once its lease expires and its writes are fenced, and a transaction left idle by a client that stopped
-// talking no longer holds the writer lock. Runs only against a server (AUTOCRAFT_TEST_PG_URL; scripts/pg-test.sh).
+// talking no longer holds the writer lock. Runs only against a server (ADD_AUTO_TEST_PG_URL; scripts/pg-test.sh).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -15,7 +15,7 @@ const SETTINGS = "CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT); CREA
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const timeout = (ms: number) => new Promise<never>((_, rej) => setTimeout(() => rej(new Error(`not within ${ms} ms`)), ms));
 const leaseBackend = async (admin: Db): Promise<number | undefined> =>
-  (await admin.prepare("SELECT pid FROM pg_stat_activity WHERE application_name = 'autocraft-leader-runner' AND datname = current_database()").get() as { pid: number } | undefined)?.pid;
+  (await admin.prepare("SELECT pid FROM pg_stat_activity WHERE application_name = 'add-auto-leader-runner' AND datname = current_database()").get() as { pid: number } | undefined)?.pid;
 
 test("a leader whose lease connection drops renews on a new one and keeps leading", { skip: needsPg }, async () => {
   const t = await testDatabase(SETTINGS);

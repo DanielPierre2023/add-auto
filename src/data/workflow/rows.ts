@@ -45,14 +45,14 @@ export const RETIRED_BLOCKERS: readonly string[] = ["large-fix", "outside-purpos
 
 /**
  * Waits an earlier release asked the approver about as `other` that no longer ask as they did: a failed verification and screenshots that
- * show a regression, which AutoCraft now fixes itself, and review fixes nobody makes (`answer`, `ask-failed`), whose minor fixes are filed as
+ * show a regression, which ADD Auto now fixes itself, and review fixes nobody makes (`answer`, `ask-failed`), whose minor fixes are filed as
  * follow-ups; a blocking one nobody can make asks again as a fix that could not be made.
  */
 const RETIRED_WAITS: readonly unknown[] = ["verification-failed", "screenshots", "answer", "ask-failed"];
 
 /**
  * A stop of an approved item that no longer stops it, as an earlier release stored it (the blocker column and its params): a retired blocker,
- * the limit of our pushes per approval, or a finding AutoCraft now fixes before the merge.
+ * the limit of our pushes per approval, or a finding ADD Auto now fixes before the merge.
  */
 export const retiredStop = (blocker: unknown, params: Record<string, unknown> | null | undefined): boolean =>
   typeof blocker === "string" && (RETIRED_BLOCKERS.includes(blocker) || (blocker === "other" && (params?.limit === "pushes" || RETIRED_WAITS.includes(params?.code))));
@@ -450,7 +450,7 @@ const BIGINT: readonly string[] = ["id", "weight", "legacy_preapproval_id"];
 
 /**
  * Batched update, one statement per distinct patch column set; each row's `version` goes up by one. A row that comes back with a new
- * recommendation, or ends done or closed, gets AutoCraft's message in its item's chat in the same write (src/data/chat/workflow.ts).
+ * recommendation, or ends done or closed, gets ADD Auto's message in its item's chat in the same write (src/data/chat/workflow.ts).
  * Returns the rows changed.
  */
 export async function saveWorkflows(db: Db, rows: { id: number; patch: WorkflowPatch; at?: string }[]): Promise<number> {

@@ -10,8 +10,8 @@ export class DiscordKeys {
   #enc: Buffer;
   #mac: Buffer;
   constructor(secret: string) {
-    this.#enc = Buffer.from(hkdfSync("sha256", secret, "autocraft-discord", "mention-seal", 32));
-    this.#mac = Buffer.from(hkdfSync("sha256", secret, "autocraft-discord", "mention-hash", 32));
+    this.#enc = Buffer.from(hkdfSync("sha256", secret, "add-auto-discord", "mention-seal", 32));
+    this.#mac = Buffer.from(hkdfSync("sha256", secret, "add-auto-discord", "mention-hash", 32));
   }
   /** Keyed hash for finding a row again without storing the id. `kind` keeps message and author hashes apart. */
   hash(kind: "message" | "author" | "channel", id: string): string {
@@ -57,7 +57,7 @@ export class DiscordKeys {
 
 export class DiscordConfigError extends Error {}
 
-/** The bot token from the file named by AUTOCRAFT_DISCORD_TOKEN_FILE. Never logged, never stored. */
+/** The bot token from the file named by ADD_AUTO_DISCORD_TOKEN_FILE. Never logged, never stored. */
 export function readTokenFile(path: string): string {
   const text = readSecretFile(path, "token file");
   if (!text) throw new DiscordConfigError("Discord token file is empty");

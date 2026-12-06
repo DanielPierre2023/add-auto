@@ -28,7 +28,7 @@ type Def = {
   /** The rows of the table the source reads, for the feed and its stamp. */
   rows?: Cond;
   repoCol?: string | null; tie?: () => kx.Ex; one?: (r: any) => string;
-  /** With Only AutoCraft: null skips the source (its events are people's), a condition narrows it to AutoCraft's rows, EVERY means every row is AutoCraft's. */
+  /** With Only ADD Auto: null skips the source (its events are people's), a condition narrows it to ADD Auto's rows, EVERY means every row is ADD Auto's. */
   only?: (c: Ctx) => Cond | null;
   /** Rows without a repo column (audit targets) name their item here; null drops the row. */
   of?: (r: any, c: Ctx) => { repo: string; number: number } | null;
@@ -98,7 +98,7 @@ export const SOURCES: Def[] = [
       .where((eb) => eb(eb.fn<number>("instr", ["target", eb.val("#")]), ">", eb.lit(0)))
       .$if(!!c.writeActions, (q) => q.where(kx.inList(db, "action", c.writeActions!)))
       .$if(!!c.repo, (q) => q.where((eb) => eb(eb.fn<string>("substr", ["target", eb.lit(1), eb.lit(c.repo!.length + 1)]), "=", `${c.repo}#`))),
-    // A write is AutoCraft's when the viewer is not staff (the actor is hidden) or the pipeline recorded a state with it (writeEvent).
+    // A write is ADD Auto's when the viewer is not staff (the actor is hidden) or the pipeline recorded a state with it (writeEvent).
     only: (c) => (c.staff
       ? (eb) => eb.and([eb(eb.case().when(kx.jsonValid(c.db, "details")).then(kx.jsonType(c.db, "details", "$.state")).end(), "in", ["text", "object", "array"]), kx.inList(c.db, "action", Object.keys(GITHUB_ACTIONS))])
       : EVERY),

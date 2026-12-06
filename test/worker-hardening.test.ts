@@ -21,7 +21,7 @@ test("warm keys: distinct repo names never share a key, and every key is valid",
 test("an artifact upload that finishes after its task ended is refused and leaves no file", async () => {
   mkdirSync(SCRATCH, { recursive: true });
   const dir = mkdtempSync(join(SCRATCH, "worker-hardening-"));
-  process.env.AUTOCRAFT_ARTIFACT_DIR = join(dir, "artifacts");
+  process.env.ADD_AUTO_ARTIFACT_DIR = join(dir, "artifacts");
   const db = await connectDb(join(dir, "build.db"));
   const w = await startWorkerServer({ db, listen: "127.0.0.1:0" });
   try {

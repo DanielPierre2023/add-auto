@@ -7,7 +7,7 @@ import { trace, traceDetail } from "../src/dash/api/trace.ts";
 import { itemPage } from "../src/dash/api/item-page.ts";
 import type { Req } from "../src/dash/types.ts";
 import type { ItemTrace } from "../web/src/api/types.ts";
-import { connectDb, type Db } from "./helpers/raw-db.ts";
+import { connectDb, trackUpstreamRepos, type Db } from "./helpers/raw-db.ts";
 import { rowid } from "../src/db/kx.ts";
 
 const req = (n: number, query: Record<string, string> = {}, extra: Record<string, string> = {}): Req => ({
@@ -18,6 +18,7 @@ const full = async (db: Db, q: Record<string, string> = {}) => (await trace(db, 
 
 test("the trace lists every source of an item oldest first, with heads, a cursor and a since check", async () => {
   const db = await connectDb(":memory:");
+  await trackUpstreamRepos(db);
   const H1 = "a".repeat(40), H2 = "b".repeat(40);
   await db.run(db.k.insertInto("items").values({ repo: "photocraft", number: 7, kind: "pr", state: "OPEN", author: "dev", created_at: "2026-01-01T00:00:00Z", head_oid: H2, assignees: '["bot"]' }));
   await db.run(db.k.insertInto("settings").values({ key: "pipeline_login", value: "bot" }));
@@ -46,7 +47,7 @@ test("the trace lists every source of an item oldest first, with heads, a cursor
   };
   assert.equal(await syncActivity(db, client), 1);
   assert.equal(await syncActivity(db, client), 0, "an item whose head and update time are unchanged is not read again");
-  assert.deepEqual(asked, [{ owner: "storytold", name: "photocraft", number: 7 }]);
+  assert.deepEqual(asked, [{ owner: "DanielPierre2023", name: "photocraft", number: 7 }]);
 
   const t = await full(db);
   assert.deepEqual(t.events.map((e) => e.id.replace(/:\d+$/, "")), ["gh:opened", `commit:${H1}`, "activity:L1", "comment:c1", "plan", "run", "review:opus", "review:opus", "audit"]);
@@ -60,7 +61,7 @@ test("the trace lists every source of an item oldest first, with heads, a cursor
   assert.ok(!JSON.stringify(t).includes("long posted text") && !JSON.stringify(t).includes("secret prompt"), "no bodies in the list");
   assert.equal(t.header.now.state, null);
   assert.deepEqual(t.header.who.assignees, ["bot"]);
-  assert.equal(t.header.who.autocraftAssigned, true);
+  assert.equal(t.header.who.addAutoAssigned, true);
 
   const p1 = await full(db, { limit: "3" });
   assert.equal(p1.events.length, 3);
@@ -69,7 +70,7 @@ test("the trace lists every source of an item oldest first, with heads, a cursor
   assert.equal((await full(db, { limit: "3", cursor: (await full(db, { limit: "6" })).nextCursor! })).nextCursor, null);
 
   assert.deepEqual((await full(db, { kinds: "write,decision" })).events.map((e) => e.kind), ["write"]);
-  assert.ok((await full(db, { autocraftOnly: "1" })).events.every((e) => e.actor.type !== "person"));
+  assert.ok((await full(db, { addAutoOnly: "1" })).events.every((e) => e.actor.type !== "person"));
   assert.deepEqual(await trace(db, req(7, { since: t.stamp })), { unchanged: true, stamp: t.stamp });
   await db.run(db.k.insertInto("comments").values({ repo: "photocraft", number: 7, id: "c2", kind: "comment", author: "dev", created_at: "2026-01-02T00:00:00Z", body: "x" }));
   assert.notEqual((await trace(db, req(7, { since: t.stamp }))).stamp, t.stamp);
@@ -82,6 +83,7 @@ test("the trace lists every source of an item oldest first, with heads, a cursor
 
 test("a viewer gets no staff-only post-merge fields and only the GitHub writes of the audit", async () => {
   const db = await connectDb(":memory:");
+  await trackUpstreamRepos(db);
   await db.run(db.k.insertInto("items").values({ repo: "photocraft", number: 7, kind: "pr", state: "MERGED", created_at: "2026-01-01T00:00:00Z" }));
   await db.run(db.k.insertInto("postmerge_reviews").values({ repo: "photocraft", number: 7, merge_sha: "c".repeat(40), at: "2026-01-02T00:00:00Z", model: "opus",
     findings: JSON.stringify([{ severity: "major", title: "t", body: "b", missed_by: "review", missed_why: "secret reason" }]) }));
@@ -95,7 +97,7 @@ test("a viewer gets no staff-only post-merge fields and only the GitHub writes o
   assert.equal(((await traceDetail(db, as("viewer"))).fields.findings as Record<string, unknown>[])[0]!.missed_why, undefined);
   assert.equal(((await traceDetail(db, as("maintainer"))).fields.findings as Record<string, unknown>[])[0]!.missed_why, "secret reason");
   const v = await writesOf("viewer");
-  assert.deepEqual(v.map((e) => [e.summary, e.actor.name]), [["Posted review", "AutoCraft"]]);
+  assert.deepEqual(v.map((e) => [e.summary, e.actor.name]), [["Posted review", "ADD Auto"]]);
   assert.equal((await writesOf("maintainer")).length, 2, "a maintainer also sees the dashboard answer, not the operator-only access change");
   assert.equal((await writesOf("operator")).length, 3);
   await db.run(db.k.insertInto("workflow_events").values([
@@ -114,6 +116,7 @@ test("a viewer gets no staff-only post-merge fields and only the GitHub writes o
 
 test("the activity pass skips a missing item, retries a failed one later and goes on to the others", async () => {
   const db = await connectDb(":memory:");
+  await trackUpstreamRepos(db);
   await db.run(db.k.insertInto("items").values([1, 2, 3].map((n) => ({
     repo: "photocraft", number: n, kind: "issue", state: "OPEN", author: "dev", created_at: "2026-01-01T00:00:00Z", updated_at: `2026-01-0${n}T00:00:00Z`, head_oid: null,
   }))));
@@ -139,6 +142,7 @@ test("the activity pass skips a missing item, retries a failed one later and goe
 
 test("an item whose activity cannot be stored is a failed attempt and the others of the pass are stored", async () => {
   const db = await connectDb(":memory:");
+  await trackUpstreamRepos(db);
   await db.run(db.k.insertInto("items").values([1, 2, 3].map((n) => ({
     repo: "photocraft", number: n, kind: "issue", state: "OPEN", author: "dev", created_at: "2026-01-01T00:00:00Z", updated_at: `2026-01-0${n}T00:00:00Z`, head_oid: null,
   }))));
@@ -156,6 +160,7 @@ test("an item whose activity cannot be stored is a failed attempt and the others
 
 test("decision_items follows a decision that changes or goes away", async () => {
   const db = await connectDb(":memory:");
+  await trackUpstreamRepos(db);
   await db.run(db.k.insertInto("decisions").values({ id: "d", kind: "merge", repo: "photocraft", number: null, items: null, question: "q", options: "[]", asked_at: "2026-01-01T00:00:00Z" }));
   const n = async () => (await db.get(db.k.selectFrom("decision_items").select((eb) => eb.fn.countAll<number>().as("c"))))!.c;
   const setDecision = async (set: { number?: number | null; items?: string | null }) => { await db.run(db.k.updateTable("decisions").set(set).where("id", "=", "d")); };
@@ -175,6 +180,7 @@ test("decision_items follows a decision that changes or goes away", async () => 
 test("item history discloses only the reader's own-item calls and preserves unknown costs", async () => {
   // The real trace-to-history join must not reintroduce a mixed hidden-repo run.
   const db = await connectDb(":memory:");
+  await trackUpstreamRepos(db);
   try {
     await db.prepare("INSERT INTO items (repo, number, kind, state, title, created_at, head_oid) VALUES ('photocraft', 7, 'pr', 'OPEN', 'Own item', '2026-01-01T00:00:00Z', ?)").run("a".repeat(40));
     await db.prepare("INSERT INTO repos (name, visibility) VALUES ('photocraft', 'public'), ('pdfcraft', 'private') ON CONFLICT (name) DO UPDATE SET visibility = excluded.visibility").run();

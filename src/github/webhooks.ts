@@ -26,7 +26,7 @@ const num = (v: unknown): number | null => (typeof v === "number" && Number.isIn
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
 
-/** The tracked repo name for a payload's `owner/name`, or null when AutoCraft does not track it. */
+/** The tracked repo name for a payload's `owner/name`, or null when ADD Auto does not track it. */
 async function trackedName(db: Db, payload: Obj): Promise<string | null> {
   const full = obj(payload.repository).full_name;
   if (typeof full !== "string") return null;

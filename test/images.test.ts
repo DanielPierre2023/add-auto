@@ -46,8 +46,8 @@ let cookie = "";
 before(async () => {
   await addLogin(db, "cli", "viewer1", "viewer", null);
   const config = loadConfig({
-    AUTOCRAFT_DEV_AUTH: "1", AUTOCRAFT_LISTEN: "127.0.0.1:0", AUTOCRAFT_DB: join(dir, "dash.db"), AUTOCRAFT_DEV_PERMS: permsFile,
-    AUTOCRAFT_IMG_CACHE: "",
+    ADD_AUTO_DEV_AUTH: "1", ADD_AUTO_LISTEN: "127.0.0.1:0", ADD_AUTO_DB: join(dir, "dash.db"), ADD_AUTO_DEV_PERMS: permsFile,
+    ADD_AUTO_IMG_CACHE: "",
   });
   const images = new ImageProxy({ fetch: fakeFetch, token: async () => TOKEN, cacheDir: join(dir, "img"), repos });
   const s = await startServer({ config, db, provider: new FakeProvider(permsFile), routes: [], images });
@@ -113,7 +113,7 @@ describe("GET /img", () => {
     const refused = [
       "https://example.com/a.png",
       "http://avatars.githubusercontent.com/u/1",
-      "https://github.com/storytold/photocraft/raw/main/a.png",
+      "https://github.com/DanielPierre2023/photocraft/raw/main/a.png",
       "https://github.com/user-attachments/assets/not-a-uuid",
       "https://raw.githubusercontent.com/someone/repo/main/a.png",
       "https://avatars.githubusercontent.com:8443/u/1",
@@ -135,13 +135,13 @@ describe("GET /img", () => {
 
 
   test("a non-image content type or body is refused", async () => {
-    const html = "https://raw.githubusercontent.com/storytold/photocraft/main/page.png";
+    const html = "https://raw.githubusercontent.com/DanielPierre2023/photocraft/main/page.png";
     upstream.set(html, { headers: { "content-type": "text/html" }, body: "<script>alert(1)</script>" });
     assert.equal((await img(html)).status, 415);
-    const svg = "https://raw.githubusercontent.com/storytold/photocraft/main/logo.svg";
+    const svg = "https://raw.githubusercontent.com/DanielPierre2023/photocraft/main/logo.svg";
     upstream.set(svg, { headers: { "content-type": "image/svg+xml" }, body: "<svg xmlns='http://www.w3.org/2000/svg'/>" });
     assert.equal((await img(svg)).status, 415);
-    const fake = "https://raw.githubusercontent.com/storytold/photocraft/main/fake.png";
+    const fake = "https://raw.githubusercontent.com/DanielPierre2023/photocraft/main/fake.png";
     upstream.set(fake, { body: "<html>not a png</html>" });
     assert.equal((await img(fake)).status, 415);
   });
@@ -186,14 +186,14 @@ describe("the token source", () => {
     const file = join(dir, "token");
     writeFileSync(file, "ghp_first\n");
     const lines: string[] = [];
-    const src = imageTokenSource({ AUTOCRAFT_IMAGE_TOKEN_FILE: file }, (l) => lines.push(l));
+    const src = imageTokenSource({ ADD_AUTO_IMAGE_TOKEN_FILE: file }, (l) => lines.push(l));
     assert.equal(await src(), "ghp_first");
     writeFileSync(file, "ghp_second\n");
     utimesSync(file, new Date(Date.now() + 5000), new Date(Date.now() + 5000));
     assert.equal(await src(), "ghp_second");
     assert.equal(lines.length, 1);
     assert.ok(!lines[0]!.includes("ghp_"));
-    assert.equal(await imageTokenSource({ AUTOCRAFT_IMAGE_TOKEN_FILE: join(dir, "missing") }, () => {})(), null);
+    assert.equal(await imageTokenSource({ ADD_AUTO_IMAGE_TOKEN_FILE: join(dir, "missing") }, () => {})(), null);
   });
 
 });

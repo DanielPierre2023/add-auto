@@ -1,4 +1,4 @@
-// What AutoCraft is doing about a red default branch, in words for the Main CI page. Read-only.
+// What ADD Auto is doing about a red default branch, in words for the Main CI page. Read-only.
 import { mainFixApprovals } from "./approval.ts";
 import type { Db } from "../db/index.ts";
 import { loadMainFixStates } from "../data/changes/index.ts";
@@ -22,12 +22,12 @@ const TEXT: Record<(typeof ORDER)[number], string> = {
 };
 
 /** Null when the repo has no approval and nothing was done at this head. */
-export async function autocraftText(db: Db, repo: string, headSha: string, state: string): Promise<string | null> {
-  return (await autocraftTexts(db, [{ repo, headSha, state }])).get(`${repo}\0${headSha}`) ?? null;
+export async function addAutoText(db: Db, repo: string, headSha: string, state: string): Promise<string | null> {
+  return (await addAutoTexts(db, [{ repo, headSha, state }])).get(`${repo}\0${headSha}`) ?? null;
 }
 
-/** `autocraftText` of many heads in two reads, by repo and head joined by a NUL. */
-export async function autocraftTexts(db: Db, heads: { repo: string; headSha: string; state: string }[]): Promise<Map<string, string | null>> {
+/** `addAutoText` of many heads in two reads, by repo and head joined by a NUL. */
+export async function addAutoTexts(db: Db, heads: { repo: string; headSha: string; state: string }[]): Promise<Map<string, string | null>> {
   const out = new Map<string, string | null>();
   if (!heads.length) return out;
   const fixes = await loadMainFixStates(db, heads.map((h) => ({ repo: h.repo, headSha: h.headSha })));

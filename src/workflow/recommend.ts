@@ -75,13 +75,13 @@ const namedFixes = (plan: readonly PlanPart[], parts: readonly number[]): string
   listText(parts.map((n) => { const title = plan.find((p) => p.n === n)?.title; return title ? t("fix {n} ({title})", { n, title: clipText(title, TITLE_CHARS) }) : t("fix {n}", { n }); }));
 
 /**
- * Why AutoCraft's fix-up made none of the review's fixes at the head, as a clause ("the pull request's diff is over AutoCraft's size limit for
- * a fix-up"). `author`: only the author can make them (they change files AutoCraft may not edit, or AutoCraft cannot push to the branch).
+ * Why ADD Auto's fix-up made none of the review's fixes at the head, as a clause ("the pull request's diff is over ADD Auto's size limit for
+ * a fix-up"). `author`: only the author can make them (they change files ADD Auto may not edit, or ADD Auto cannot push to the branch).
  */
-export type Unmade = { why: string; author: boolean; /** Nobody can be asked on the PR (AutoCraft's own, or quiet): a person makes the fix on its branch. */ byHand?: boolean };
+export type Unmade = { why: string; author: boolean; /** Nobody can be asked on the PR (ADD Auto's own, or quiet): a person makes the fix on its branch. */ byHand?: boolean };
 
 /**
- * The recommendation where AutoCraft's fix-up could not make planned fixes of the review. A fix that stops the merge (`blocking`: major, or a
+ * The recommendation where ADD Auto's fix-up could not make planned fixes of the review. A fix that stops the merge (`blocking`: major, or a
  * regression, a break of the build or tests, security, data loss, the PR not doing what it says) is never dropped to merge: on a PR approved for
  * merge a yes makes it again, unless only the author can make it; otherwise the author is asked, or, where nobody can be asked on the PR, a
  * person makes it on its branch. Fixes that stop nothing (`minor`) go to a follow-up issue once the merge is approved, and the merge goes on.
@@ -89,14 +89,14 @@ export type Unmade = { why: string; author: boolean; /** Nobody can be asked on 
  */
 export function unmade(plan: readonly PlanPart[], fixes: { blocking: readonly number[]; minor: readonly number[] }, u: Unmade, approved: boolean, cause?: Recommendation["cause"]): Recommendation {
   const { blocking, minor } = fixes, drop = droppedOf(plan), on = cause ? { cause } : {};
-  const said = t("AutoCraft could not make {fixes}: {why}.", { fixes: namedFixes(plan, blocking.length ? blocking : minor), why: u.why });
+  const said = t("ADD Auto could not make {fixes}: {why}.", { fixes: namedFixes(plan, blocking.length ? blocking : minor), why: u.why });
   if (!blocking.length) {
     const then = minor.length > 1 ? t("They do not block the merge, so they go to a follow-up issue. Merge it.") : t("It does not block the merge, so it goes to a follow-up issue. Merge it.");
     return { text: `${said} ${then}`, parts: { fix: [], drop }, merges: true, ...on };
   }
   if (u.byHand && (u.author || !approved)) {
     const made = blocking.length > 1 ? t("Make them on the pull request's branch and reply once they are there.") : t("Make it on the pull request's branch and reply once it is there.");
-    const then = approved ? `${made} ${t("The merge stays approved, and AutoCraft reviews the new commits before it merges.")}` : made;
+    const then = approved ? `${made} ${t("The merge stays approved, and ADD Auto reviews the new commits before it merges.")}` : made;
     return { text: `${said} ${then}`, parts: { fix: [], drop }, merges: approved, goes: "look", ...on };
   }
   if (u.author || !approved) return { text: `${said} ${textFor({ author: true })}`, parts: { fix: [], drop }, merges: approved, author: "ask", ...on };
@@ -125,10 +125,10 @@ export function conflictOf(f: PrFacts): Conflict | null {
 
 const ON_CONFLICT: Record<Exclude<ConflictPath, "merge">, (text: string) => string> = {
   contributor: (text) => t("It conflicts with its base branch, which the contributor has to resolve first. {text}", { text }),
-  person: (text) => t("It conflicts with its base branch, which AutoCraft cannot resolve: someone has to do that on its branch first. {text}", { text }),
+  person: (text) => t("It conflicts with its base branch, which ADD Auto cannot resolve: someone has to do that on its branch first. {text}", { text }),
 };
 
-/** A held PR whose fixes a yes makes, with the base branch AutoCraft merges in first: its sentence says so (onConflict). */
+/** A held PR whose fixes a yes makes, with the base branch ADD Auto merges in first: its sentence says so (onConflict). */
 const mergedFirst = (rec: Recommendation, c: Conflict | null): boolean =>
   !!c && c.path === null && c.held === "merge" && !(rec.close || rec.backlog || rec.author || rec.answer) && (rec.parts.fix.length > 0 || rec.again === "fixup");
 
@@ -143,8 +143,8 @@ export function onConflict(rec: Recommendation, conflict: Conflict | null): Reco
   if (!conflict || rec.close || rec.backlog || rec.author || rec.answer) return rec;
   const { path } = conflict, fixes = rec.parts.fix.length > 0 || rec.again === "fixup";
   if (path === null && fixes && conflict.held) {
-    // A person's fix of a held PR also lets AutoCraft merge the base branch in first (decide.ts); one that only its contributor or a person can settle goes to the author.
-    if (conflict.held === "merge") return { ...rec, text: t("It conflicts with its base branch, which AutoCraft merges in first. {text}", { text: rec.text }) };
+    // A person's fix of a held PR also lets ADD Auto merge the base branch in first (decide.ts); one that only its contributor or a person can settle goes to the author.
+    if (conflict.held === "merge") return { ...rec, text: t("It conflicts with its base branch, which ADD Auto merges in first. {text}", { text: rec.text }) };
     return { text: ON_CONFLICT[conflict.held](t("Ask the author to resolve it and address the review's findings.")), parts: { fix: [], drop: rec.parts.drop }, merges: false, author: "scope" };
   }
   if (path === null) return fixes ? { text: textFor({ again: "review", merges: rec.merges }), parts: { fix: [], drop: rec.parts.drop }, merges: rec.merges, again: "review" } : rec;
@@ -217,12 +217,12 @@ function withFinding(rec: Recommendation, finding: string | null): Recommendatio
 }
 
 /**
- * A recommendation to ask the author, where AutoCraft does not ask them (`why`, effects.ts authorUnaskable): a yes puts the item in the
+ * A recommendation to ask the author, where ADD Auto does not ask them (`why`, effects.ts authorUnaskable): a yes puts the item in the
  * backlog, and the sentence keeps what the review found.
  */
 export function withoutAuthor(rec: Recommendation, why: string, finding: string | null): Recommendation {
   const said = finding?.trim() ? asSentence(clipText(finding.trim(), FINDING_CHARS)) : null;
-  const then = t("AutoCraft does not ask the author, since {why}. Put it in the backlog.", { why });
+  const then = t("ADD Auto does not ask the author, since {why}. Put it in the backlog.", { why });
   return { text: said ? t("The review found: {finding} {then}", { finding: said, then }) : then, parts: { fix: [], drop: rec.parts.drop }, merges: false, backlog: true };
 }
 
@@ -243,7 +243,7 @@ export function atBlocker(found: Found, _review: ReviewView | null, plan: readon
     case "author-commits": {
       // The day's review rounds of the author's commits are used up (advance.ts): a yes reviews the new ones too.
       if (p.round === "daily-cap") {
-        const said = t("The author pushed new commits again, and AutoCraft already reviewed {n} rounds of the author's commits on this pull request today.", { n: Number(p.rounds ?? 0) });
+        const said = t("The author pushed new commits again, and ADD Auto already reviewed {n} rounds of the author's commits on this pull request today.", { n: Number(p.rounds ?? 0) });
         return go(`${said} ${t("Review the new commits, then merge.")}`, { newCommits: true, ...(mergeEntry ? { again: "review" } : {}) });
       }
       // The review round found the author's new commits beyond what was approved (advance.ts): its public finding, and a yes keeps them.

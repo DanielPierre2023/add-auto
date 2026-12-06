@@ -1,4 +1,4 @@
-// GET /api/maintain/items/:repo/:n: the item page's AutoCraft side. It reads the item's
+// GET /api/maintain/items/:repo/:n: the item page's ADD Auto side. It reads the item's
 // workflow (src/workflow/store.ts) and builds every line with src/workflow/status.ts, so the page says what GitHub, Discord and
 // the agent say. Around it: the signals (duplicates), security findings of a fix PR, an outside-author
 // hold and the breakers that pause the repo. Viewers get no findings; on a quiet pull request (a
@@ -100,7 +100,7 @@ export async function item(db: Db, req: Req): Promise<MaintainItem> {
     staff ? new Set<string>() : loadQuiet(db, [key]), hiddenRepos(db, req), req.user.role === "viewer" ? false : mayRunRepo(req.user, repo),
   ]);
   const facts = await loadMaintainItem(db, { staff, quiet }, { repo, number: n });
-  if (!facts) throw new HttpError(404, `${repo}#${n} is not an item AutoCraft has read`);
+  if (!facts) throw new HttpError(404, `${repo}#${n} is not an item ADD Auto has read`);
   const { history, events, hold } = facts;
   const wf = shownWorkflow(history);
   // The breakers that stop a step of this repo: its own, and the instance-wide one of each stage.

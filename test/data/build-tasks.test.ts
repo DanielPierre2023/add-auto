@@ -1,4 +1,4 @@
-// build module, part a: task queue writers and loaders, logs, artifacts, pod runs (SQLite; Postgres when AUTOCRAFT_TEST_PG_URL is set).
+// build module, part a: task queue writers and loaders, logs, artifacts, pod runs (SQLite; Postgres when ADD_AUTO_TEST_PG_URL is set).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Db, Dialect } from "../../src/db/index.ts";

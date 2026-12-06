@@ -1,4 +1,4 @@
-// "Our build": AutoCraft's own workspace build of the PR head, shown beside CI. A second opinion, never a gate.
+// "Our build": ADD Auto's own workspace build of the PR head, shown beside CI. A second opinion, never a gate.
 import type { ItemPrBuild } from "../../api/types";
 import { Badge, type Tone } from "../atoms/Badge";
 import { cn } from "../cn";

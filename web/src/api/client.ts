@@ -133,7 +133,7 @@ export interface Api {
     };
   };
   repos(): Promise<RepoName[]>;
-  /** Owners of the visible repos that are not storytold's, by repo name. */
+  /** Owners of the visible repos that are not DanielPierre2023's, by repo name. */
   repoOwners(): Promise<Record<string, string>>;
   /** A repo's area list. Reading is for everyone who sees the repo; every write is for whoever runs the repo (operator, or maintainer with write). */
   areas: {
@@ -196,12 +196,12 @@ export interface Api {
     /** A registered control on the item: release an outside hold, or resume a breaker by its key. */
     control(body: { control: "release-outside"; repo: RepoName; number: number } | { control: "resume-breaker"; key: string }): Promise<MaintainReply>;
   };
-  /** The item page's AutoCraft and GitHub sides: status, reviews with earlier ones, result cards, history, GitHub's own sections. `since` as for `itemTrace`. */
+  /** The item page's ADD Auto and GitHub sides: status, reviews with earlier ones, result cards, history, GitHub's own sections. `since` as for `itemTrace`. */
   itemPage(repo: RepoName, number: number, since?: string): Promise<ItemPageData | ItemPageUnchanged>;
-  /** The item's conversations with AutoCraft: what people said, AutoCraft's replies and work, GitHub and Discord activity folded into lines. `since` as for `itemTrace`. */
+  /** The item's conversations with ADD Auto: what people said, ADD Auto's replies and work, GitHub and Discord activity folded into lines. `since` as for `itemTrace`. */
   itemChat: {
     get(repo: RepoName, number: number, since?: string): Promise<ItemChat | ItemChatUnchanged>;
-    /** Posts the reader's message to one conversation; `lines` is what AutoCraft understood or why nothing ran. */
+    /** Posts the reader's message to one conversation; `lines` is what ADD Auto understood or why nothing ran. */
     send(repo: RepoName, number: number, conversation: string, text: string): Promise<{ chat: ItemChat; lines: string[] }>;
     /** Withdraws the message that waits for Opus (a said entry's canWithdraw). */
     withdraw(repo: RepoName, number: number): Promise<ItemChat>;

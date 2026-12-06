@@ -18,7 +18,7 @@ export const READ_COMMAND_CHARS = 300;
 export type ReadItem = {
   ref: string;
   kind: "issue" | "pull request";
-  /** The state of AutoCraft's work on it: "not started", "running", "waiting", "stopped" and so on. */
+  /** The state of ADD Auto's work on it: "not started", "running", "waiting", "stopped" and so on. */
   work: string;
   /** The open question's recommendation, when one is open. */
   question?: string;
@@ -34,20 +34,20 @@ export type ScoreAsk = { message: string; command: string };
 /** The command vocabulary as the prompt lists it, from the parser's own list. */
 export const READ_VOCABULARY = [
   ...COMMANDS.map((c) => `- ${c.usage}: ${c.short}${c.word === "fix" ? " It names parts of the plan by number or by words from their title; other words after fix are instructions for the fix-up, which must be the message's own words." : c.answer ? " Only in an answer to an open question; it names parts of the plan by number or by words from their title." : ""} Example: ${c.example}`),
-  "- ask: the message only asks a question about the item, and asks for nothing to be done; AutoCraft answers it in words. Write ask alone: the question is the message itself.",
+  "- ask: the message only asks a question about the item, and asks for nothing to be done; ADD Auto answers it in words. Write ask alone: the question is the message itself.",
   `- yes: runs the open recommendation as it stands (also: ${YES_WORDS.filter((w) => w !== "yes").slice(0, 6).join(", ")}). Only when a question is open.`,
   `- Weight words, alone or after a command: ${WEIGHT_HELP.filter((w) => w.word !== "(none)").map((w) => w.word).join(", ")}.`,
   "- Several commands in one: separate them with commas, as in \"fix 1, drop 2, then merge\".",
   "- Items: repo#number. A list goes after a colon: \"merge: photocraft#123 photocraft#456\".",
 ].join("\n");
 
-export const READ_QUESTION = "Does the message ask AutoCraft for exactly the command given, nothing more and nothing less, and without a condition or a question?";
+export const READ_QUESTION = "Does the message ask ADD Auto for exactly the command given, nothing more and nothing less, and without a condition or a question?";
 /** Jev's second question: whether the message is only a question, which `ask` answers in words. */
-export const READ_ASKS = "Is the message only a question about the item, asking for an answer in words and asking AutoCraft to do nothing?";
+export const READ_ASKS = "Is the message only a question about the item, asking for an answer in words and asking ADD Auto to do nothing?";
 
 export const SAMPLE_READ: ReadAsk[] = [{
   ref: "photocraft#812",
-  message: "@autocraft looks good to me, but leave out the second finding and then get it merged",
+  message: "@add-auto looks good to me, but leave out the second finding and then get it merged",
   items: [{ ref: "photocraft#812", kind: "pull request", work: "waiting", question: "Fix 1 and 2, then merge.", parts: [{ n: 1, title: "Export ignores the quality setting" }, { n: 2, title: "Rename the dialog's OK button" }] }],
 }];
 

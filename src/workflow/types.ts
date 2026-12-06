@@ -65,7 +65,7 @@ export type Recommendation = {
   /** A yes sends the item to the backlog: it stays open with no work planned (a hold that waits for other items). */
   backlog?: true;
   /**
-   * The next step is the author's: AutoCraft posts the review's findings to the PR's author and waits for their push. `ask`: it does so
+   * The next step is the author's: ADD Auto posts the review's findings to the PR's author and waits for their push. `ask`: it does so
    * without a question, right after the review; `scope`: the review raises a scope question, so a person answers first and a yes asks the author.
    */
   author?: "ask" | "scope";
@@ -79,7 +79,7 @@ export type Recommendation = {
   newCommits?: true;
   /** The PR conflicts with its base branch, and this one has to resolve it: a yes approves the merge, and nothing is fixed or merged before. */
   waits?: "contributor" | "person";
-  /** A yes runs no step of its own: the work goes on in the name of the person who says it, or AutoCraft looks again at what they settled on GitHub. */
+  /** A yes runs no step of its own: the work goes on in the name of the person who says it, or ADD Auto looks again at what they settled on GitHub. */
   goes?: "on" | "look";
   /** What the question is about, which may clear without an answer: the question closes then and the item goes on. `lane`: the merge itself was refused for its approver's access. */
   cause?: { code: "actor-gone"; lane?: true } | { code: "base-off-default" | "no-ci" | "mergeable-stuck" | "ci-approval-failed" | "red-ci" }
@@ -148,12 +148,12 @@ export const openRecommendation = (wf: Pick<ItemWorkflow, "state" | "rec"> | nul
   (wf && (ASKING_STATES as readonly WorkflowState[]).includes(wf.state) ? wf.rec : null);
 
 /**
- * A PR's workflow that waits for its author (state `waiting`, kept in `blockerParams.author`): the comment AutoCraft posts to them, at the
- * head it was asked at. Their push ends the wait; nothing else of AutoCraft's runs on the item meanwhile. `by`: who asked; `auto`: the
+ * A PR's workflow that waits for its author (state `waiting`, kept in `blockerParams.author`): the comment ADD Auto posts to them, at the
+ * head it was asked at. Their push ends the wait; nothing else of ADD Auto's runs on the item meanwhile. `by`: who asked; `auto`: the
  * review's recommendation asked, with nobody's question first.
  */
 /**
- * `posted`: the comment is on GitHub. `unsent`: why AutoCraft has not posted it yet, while that clears by itself (the pipeline is off,
+ * `posted`: the comment is on GitHub. `unsent`: why ADD Auto has not posted it yet, while that clears by itself (the pipeline is off,
  * GitHub has not answered on access); it posts once it does.
  */
 export type AuthorAsk = { login: string | null; head: string; text: string; line: string; by: string; at: string; auto?: true; posted?: true; unsent?: string };

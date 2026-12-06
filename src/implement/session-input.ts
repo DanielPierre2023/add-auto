@@ -6,14 +6,14 @@ export const SESSION_SERVER = "work";
 
 /** The session call's limits. Tool calls, shell time and screenshots are counted by the workspace tools (SESSION_LIMITS, SESSION_IMAGES). */
 export const SESSION_CALL = { timeoutSeconds: 3 * 3600, maxTurns: 1000 } as const;
-/** A follow-up turn's time limit: the findings of AutoCraft's checks, or a reply that was not the report. */
+/** A follow-up turn's time limit: the findings of ADD Auto's checks, or a reply that was not the report. */
 export const FOLLOW_UP_CALL = { timeoutSeconds: 90 * 60, maxTurns: 400 } as const;
-/** Screenshots of one report AutoCraft copies out. */
+/** Screenshots of one report ADD Auto copies out. */
 export const REPORT_SHOTS_MAX = 20;
 export const REPORT_TEXT_MAX = 4000;
 export const REPORT_LIST_MAX = 100;
 
-/** A finding of AutoCraft's own checks as the session reads it. */
+/** A finding of ADD Auto's own checks as the session reads it. */
 export type SessionFinding = { check: "fmt" | "clippy" | "test"; file: string; line: number; message: string; rendered: string };
 
 export type SessionInput = {

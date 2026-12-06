@@ -9,7 +9,7 @@ import { VEILED } from "./ChatBubble";
 
 type Reply = Extract<ChatEntry, { t: "reply" }>;
 
-/** The question AutoCraft is waiting on, set apart from the text and named by the question itself. */
+/** The question ADD Auto is waiting on, set apart from the text and named by the question itself. */
 export function QuestionBlock({ ask }: { ask: NonNullable<Reply["ask"]> }) {
   return (
     <div role="region" aria-label={ask.question || t("Question for {who}", { who: ask.to.join(", ") })} className="mt-1 flex flex-col gap-1 rounded-xl border border-accent/50 bg-accent/[0.08] px-4 py-3">
@@ -19,8 +19,8 @@ export function QuestionBlock({ ask }: { ask: NonNullable<Reply["ask"]> }) {
   );
 }
 
-/** One AutoCraft message: text, numbered findings, and its question (boxed while it is the open one). */
-export function AutoCraftMessage({ e, open }: { e: Reply; open: boolean }) {
+/** One ADD Auto message: text, numbered findings, and its question (boxed while it is the open one). */
+export function AddAutoMessage({ e, open }: { e: Reply; open: boolean }) {
   return (
     <li className="flex flex-col gap-2 text-md leading-6">
       {e.body ? <Markdown source={e.body} className="!text-md !leading-6" /> : !e.ask && <p className="text-sm italic text-ink/70">{VEILED()}</p>}
@@ -43,13 +43,13 @@ export function AutoCraftMessage({ e, open }: { e: Reply; open: boolean }) {
   );
 }
 
-/** AutoCraft's consecutive messages and work rows: one turn, with the mark at its start. */
-export function AutoCraftTurn({ at, text, children }: { at: string; /** The turn's first words, for its accessible name. */ text: string; children: ReactNode }) {
+/** ADD Auto's consecutive messages and work rows: one turn, with the mark at its start. */
+export function AddAutoTurn({ at, text, children }: { at: string; /** The turn's first words, for its accessible name. */ text: string; children: ReactNode }) {
   return (
-    <li aria-label={t("AutoCraft, {time}: {text}", { time: messageTime(at), text })} className="flex flex-col gap-2">
+    <li aria-label={t("ADD Auto, {time}: {text}", { time: messageTime(at), text })} className="flex flex-col gap-2">
       <div className="flex items-center gap-2 text-xs text-ink/70">
         <Logo size={18} />
-        <span className="text-sm font-semibold text-ink">AutoCraft</span>
+        <span className="text-sm font-semibold text-ink">ADD Auto</span>
         <MessageTime iso={at} />
       </div>
       <ul className="flex flex-col gap-2 md:pl-[26px]">{children}</ul>

@@ -9,7 +9,7 @@ import { SCRATCH } from "./scratch.ts";
 import { testDatabase } from "./test-db.ts";
 
 test("the snapshot keeper builds after an embed job ends, not while it runs", async () => {
-  process.env.AUTOCRAFT_SNAPSHOT_DIR = mkdtempSync(join(SCRATCH, "keeper-"));
+  process.env.ADD_AUTO_SNAPSHOT_DIR = mkdtempSync(join(SCRATCH, "keeper-"));
   const t = await testDatabase();
   const db = await t.open({ app: true });
   const ac = new AbortController();

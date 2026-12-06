@@ -1,5 +1,5 @@
 /**
- * AutoCraft's whole-workspace build: build pods' `--workspace` plans run it, the warm producer builds it by default and
+ * ADD Auto's whole-workspace build: build pods' `--workspace` plans run it, the warm producer builds it by default and
  * workspace sessions are told to run it, so all of them use the warm version's units. Examples, benches and doctests are left out (cargo test builds examples by default):
  * the repository's own CI covers them.
  */

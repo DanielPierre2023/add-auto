@@ -1,5 +1,5 @@
 // reads: (none; composes loaders)
-// AutoCraft's GitHub writes of items with the mirrored comments they may have made.
+// ADD Auto's GitHub writes of items with the mirrored comments they may have made.
 import type { Db } from "../../db/index.ts";
 import { loadWriteLog } from "../control/index.ts";
 import { loadComments } from "../mirror/index.ts";

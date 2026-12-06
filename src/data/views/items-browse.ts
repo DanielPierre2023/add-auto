@@ -32,7 +32,7 @@ export type BrowseItem = {
   repo: string; number: number; kind: string; state: string; is_draft: number | null; title: string | null; author: string | null; outside: number; team: number;
   labels: string | null; priority: string | null; size: string | null; classified: string | null; area: string | null;
   comments: number; reactions: number; discord: number; linked: number | null; ci_state: string | null;
-  autocraft: string; step: string | null; step_state: string | null; asks_me: number; approved: number; duplicate: number; created_at: string | null; updated_at: string | null;
+  add_auto: string; step: string | null; step_state: string | null; asks_me: number; approved: number; duplicate: number; created_at: string | null; updated_at: string | null;
 };
 
 export type BrowsePage = { rows: BrowseItem[]; total: number };
@@ -103,7 +103,7 @@ function facts(db: Db, scope: BrowseScope, inner: (eb: kx.AnyEb) => Expression<S
         .when("lw.state", "=", "stopped").then("held")
         .when("lw.state", "=", "backlog").then("backlog")
         .when("lw.state", "in", ["done", "closed"]).then("done")
-        .else("none").end().as("autocraft"),
+        .else("none").end().as("add_auto"),
       // The step the live workflow's advance pass recorded, while it is one of the workflow's steps (stepNamesOf): none before the
       // first pass, nor once an approval given or withdrawn since changed the last step.
       eb.case().when(validStep(eb)).then(eb.ref("w.step")).else(null).end().as("step"),
@@ -188,7 +188,7 @@ function termExpr(db: Db, eb: kx.AnyEb, scope: BrowseScope, t: QueryTerm): Expre
     case "ci": return eb("x.ci_state", "in", vs.flatMap((v) => CI[v]!));
     case "review": return eb.exists((eb as any).selectFrom("main.opus_reviews as o").select(one(eb)).whereRef("o.repo", "=", "x.repo").whereRef("o.number", "=", "x.number")
       .whereRef("o.head_oid", "=", "x.head_oid").where("o.verdict", "=", "take").where("o.sure", "=", 1));
-    case "autocraft": return eb("x.autocraft", "in", vs);
+    case "add-auto": return eb("x.add_auto", "in", vs);
     // Null-safe, so `-step:merge` keeps the items with no live workflow.
     case "step": return eb(eb.fn.coalesce("x.step", eb.val("")), "in", vs.map((v) => STEPS[v as StepValue]));
     case "items": {
@@ -250,7 +250,7 @@ function ordered(b: any, q: ItemQuery, normalWeight: number) {
 }
 
 const ROW_COLS = ["repo", "number", "kind", "state", "is_draft", "title", "author", "outside", "team", "labels", "priority", "size", "classified", "area",
-  "comments", "reactions", "discord", "linked", "ci_state", "autocraft", "step", "step_state", "asks_me", "approved", "duplicate", "created_at", "updated_at"].map((c) => `x.${c}`);
+  "comments", "reactions", "discord", "linked", "ci_state", "add_auto", "step", "step_state", "asks_me", "approved", "duplicate", "created_at", "updated_at"].map((c) => `x.${c}`);
 
 /** The statements of one page of the items matching `q` and of their count (exported for measuring them). */
 export function browseStatements(db: Db, scope: BrowseScope, q: ItemQuery, o: BrowseOpts) {

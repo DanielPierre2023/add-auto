@@ -78,7 +78,7 @@ export async function batchOf(db: Db, repo: string, number: number) {
 /** Ends the batch a person stopped, whose PRs are held: closes its integration PR. */
 export async function endStoppedBatch(db: Db, by: string, b: { id: number; repo: string; branch: string }, prs: readonly number[], run: Exec = defaultExec): Promise<{ closed: number | null }> {
   await addAudit(db, [{ login: by, action: "batch-stop", target: `${b.repo}:${b.branch}`, details: { prs } }]);
-  return await endBatch(db, by, b.id, `stopped in AutoCraft by ${by}`, `the batch was stopped in AutoCraft by ${by}. Its pull requests are on hold`, run);
+  return await endBatch(db, by, b.id, `stopped in ADD Auto by ${by}`, `the batch was stopped in ADD Auto by ${by}. Its pull requests are on hold`, run);
 }
 
 /** Ends the PR's batch: the others go back to the queue, and the next merge run builds a batch of those it works. A hold has ended the PR's workflow before, so that batch leaves it out. */
@@ -86,6 +86,6 @@ export async function removeFromBatch(db: Db, by: string, repo: string, number: 
   const b = await batchOf(db, repo, number);
   await addAudit(db, [{ login: by, action: "batch-remove", target: refOf(repo, number), details: { batch: b.branch } }]);
   const after = await afterBatch(db, repo, b.members.map((m) => m.number).filter((n) => n !== number), true);
-  const { closed } = await endBatch(db, by, b.id, `${refOf(repo, number)} was removed in AutoCraft by ${by}`, `${refOf(repo, number)} was removed from the batch in AutoCraft by ${by}`, run, after);
+  const { closed } = await endBatch(db, by, b.id, `${refOf(repo, number)} was removed in ADD Auto by ${by}`, `${refOf(repo, number)} was removed from the batch in ADD Auto by ${by}`, run, after);
   return { batch: b.branch, closed };
 }

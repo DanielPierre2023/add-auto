@@ -165,14 +165,14 @@ test("placeholders outside literals and comments bind by node:sqlite's rules", (
 });
 
 test("a module closing the process's shared handle doesn't end it for the rest of the process", async () => {
-  const before = process.env.AUTOCRAFT_DB;
-  process.env.AUTOCRAFT_DB = join(SCRATCH, `shared-${process.pid}.db`);
+  const before = process.env.ADD_AUTO_DB;
+  process.env.ADD_AUTO_DB = join(SCRATCH, `shared-${process.pid}.db`);
   try {
     const job = await openDb();
     await (await openDb()).close();
     assert.deepEqual(await job.prepare("SELECT 1 AS one").get(), { one: 1 });
   } finally {
     await closeDb();
-    if (before === undefined) delete process.env.AUTOCRAFT_DB; else process.env.AUTOCRAFT_DB = before;
+    if (before === undefined) delete process.env.ADD_AUTO_DB; else process.env.ADD_AUTO_DB = before;
   }
 });

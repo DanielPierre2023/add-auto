@@ -1,4 +1,4 @@
-// What parsed text does to one item, given its workflow: a run, an ambiguity (nothing runs; AutoCraft replies with what it
+// What parsed text does to one item, given its workflow: a run, an ambiguity (nothing runs; ADD Auto replies with what it
 // understood) or a refusal (clear, but not possible on this item). Pure: the command core carries out a run.
 //
 // The rules the spec fixes: a yes needs an open recommendation; `merge` puts a pull request nobody started into the merge queue

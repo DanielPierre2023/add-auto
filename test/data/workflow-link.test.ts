@@ -1,5 +1,5 @@
 // The stored link between an implement workflow and its PR (item_workflows.pr_number): its writer at every event, its readers with and without
-// it, and both against the rules it stands for (test/legacy-link.ts) (SQLite; Postgres when AUTOCRAFT_TEST_PG_URL is set).
+// it, and both against the rules it stands for (test/legacy-link.ts) (SQLite; Postgres when ADD_AUTO_TEST_PG_URL is set).
 import assert from "node:assert/strict";
 import { sql } from "kysely";
 import type { Db } from "../../src/db/index.ts";

@@ -11,5 +11,5 @@ src/runner/runner.ts :: Runner.workerUpdateTick :: checkPendingUpdate(this.db, u
 src/worker/logsink.ts :: LogSink.write :: this.flush();
 src/worker/serve.ts :: runTask.<anonymous> :: api.heartbeat(task.id).then( (r) => { for (const id of r.cancel ?? []) running.get(id)?.abort(); },
 src/worker/tarball.ts :: downloadAndExtract :: piping.catch(() => {});
-worker/autocraft-task.mjs :: <top-level> :: main(process.argv.slice(2)).then((code) => { process.exitCode = code; });
-worker/autocraft.mjs :: <top-level> :: main(process.argv.slice(2)).then((code) => { process.exitCode = code; });
+worker/add-auto-task.mjs :: <top-level> :: main(process.argv.slice(2)).then((code) => { process.exitCode = code; });
+worker/add-auto.mjs :: <top-level> :: main(process.argv.slice(2)).then((code) => { process.exitCode = code; });

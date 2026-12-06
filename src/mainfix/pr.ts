@@ -3,7 +3,7 @@
 // patch path writes a patch against the head commit (Sonnet, Opus check, validators). A patch that changes Rust files is
 // stored on the rows (state `linting`) with its lint task and the step ends; a later run collects the result: formatting is
 // folded in, findings go back to the model (at most LINT_MAX_ROUNDS lint rounds). The clean commit is pushed to the
-// pipeline account's fork on `autocraft/main-ci-<check>-<sha7>` and a PR is opened against the default branch.
+// pipeline account's fork on `add-auto/main-ci-<check>-<sha7>` and a PR is opened against the default branch.
 // The log, the files and other PRs are untrusted data; nothing from them is run here.
 import { ownPrSelect } from "../github/adopt.ts";
 import { leaseItem } from "../runner/leases.ts";

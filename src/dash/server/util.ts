@@ -21,8 +21,8 @@ export function esc(s: unknown): string {
 export function plainPage(nonce: string, title: string, body: string, head = "", icons = true): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title>
-${icons ? `<link rel="icon" type="image/svg+xml" href="/artcraft-mark.svg"><link rel="apple-touch-icon" href="/artcraft-mark.png">` : `<link rel="icon" href="data:,">`}${head}
-<script nonce="${nonce}">try{var t=localStorage.getItem("autocraft:theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+${icons ? `<link rel="icon" type="image/svg+xml" href="/add-auto-mark.svg"><link rel="apple-touch-icon" href="/add-auto-mark.png">` : `<link rel="icon" href="data:,">`}${head}
+<script nonce="${nonce}">try{var t=localStorage.getItem("add-auto:theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style nonce="${nonce}">
 :root{color-scheme:dark;--bg:#101014;--card:#141518;--fg:#f2f1ee;--muted:#9a9aa0;--line:rgba(255,255,255,.1);--link:#74aaff;--accent:#2d81ff}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--bg:#f2f1ee;--card:#fbfaf8;--fg:#101014;--muted:#5f5f66;--line:rgba(16,16,20,.12);--link:#1454dc;--accent:#1b63f5}}
@@ -35,17 +35,17 @@ p{margin:8px 0}a{color:var(--link)}p.muted{color:var(--muted)}code{font-size:13p
 input,button,a.button{font:inherit;min-height:40px;padding:0 14px;border-radius:6px;box-sizing:border-box}
 input{border:1px solid var(--line);background:var(--bg);color:var(--fg)}
 button,a.button{display:inline-flex;align-items:center;border:0;background:var(--accent);color:#fff;text-decoration:none;font-weight:500;cursor:pointer}
-</style></head><body><main><p class="brand">AutoCraft</p><h1>${esc(title)}</h1>${body}</main></body></html>`;
+</style></head><body><main><p class="brand">ADD Auto</p><h1>${esc(title)}</h1>${body}</main></body></html>`;
 }
 
 /** Link-preview tags. Preview crawlers fetch a link without a session, so these go on the pages anonymous visitors get. */
-export function previewTags(baseUrl: string | null | undefined, path: string, title = "AutoCraft"): string {
+export function previewTags(baseUrl: string | null | undefined, path: string, title = "ADD Auto"): string {
   const origin = baseUrl ?? "";
   return `<meta name="description" content="${esc(PREVIEW_DESCRIPTION)}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="AutoCraft"><meta property="og:title" content="${esc(title)}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ADD Auto"><meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(PREVIEW_DESCRIPTION)}"><meta property="og:url" content="${esc(origin + path)}">
-<meta property="og:image" content="${esc(origin)}/artcraft-mark.png"><meta property="og:image:width" content="1024"><meta property="og:image:height" content="1024">
-<meta property="og:image:alt" content="ArtCraft"><meta name="twitter:card" content="summary">`;
+<meta property="og:image" content="${esc(origin)}/add-auto-mark.png"><meta property="og:image:width" content="1024"><meta property="og:image:height" content="1024">
+<meta property="og:image:alt" content="ADD Auto"><meta name="twitter:card" content="summary">`;
 }
 const PREVIEW_DESCRIPTION = "Automation for GitHub issues and pull requests: reviews, fix-ups and a merge queue, with people deciding.";
 
@@ -68,14 +68,14 @@ export function trimKeys<V>(map: Map<string, V>, now: number, last: number, ever
 // Fixed-window counters, in memory: limits reset with the process, which is
 // enough to slow down a loop or a stuck client.
 /**
- * Dashboard replicas (AUTOCRAFT_DASH_REPLICAS, default 1). Every replica keeps its rate limits in memory, so each takes
+ * Dashboard replicas (ADD_AUTO_DASH_REPLICAS, default 1). Every replica keeps its rate limits in memory, so each takes
  * `share` of a limit and the replicas together allow about what one dashboard allows (rounded down, at least 1).
  */
 export function dashReplicas(env: NodeJS.ProcessEnv = process.env): number {
   const raw = envVar("DASH_REPLICAS", env) ?? "";
   if (raw === "") return 1;
   const n = Number(raw);
-  if (!Number.isInteger(n) || n < 1 || n > 100) throw new Error("AUTOCRAFT_DASH_REPLICAS must be a whole number from 1 to 100");
+  if (!Number.isInteger(n) || n < 1 || n > 100) throw new Error("ADD_AUTO_DASH_REPLICAS must be a whole number from 1 to 100");
   return n;
 }
 

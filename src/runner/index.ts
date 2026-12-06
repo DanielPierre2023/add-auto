@@ -1,4 +1,4 @@
-// autocraft-server runner serve | exec | enqueue | jobs | cancel | steps; autocraft-server pipeline on | off | status | limit
+// add-auto-server runner serve | exec | enqueue | jobs | cancel | steps; add-auto-server pipeline on | off | status | limit
 import { readSecrets } from "../dash/server/config.ts";
 import { resumeStage, saveSettings, TripError } from "../data/control/index.ts";
 import { loadPassReport } from "../data/planner/index.ts";
@@ -36,11 +36,11 @@ import { keepSnapshot } from "../itemtools/keeper.ts";
 import { writeSync } from "node:fs";
 import { watchStalls } from "./stalls.ts";
 
-const USAGE = `usage: autocraft-server runner serve
-       autocraft-server runner steps
-       autocraft-server runner enqueue <step> [--<param> <value> ...]
-       autocraft-server runner jobs [--state queued|running|done|failed|cancelled] [--limit N]
-       autocraft-server runner cancel <job id>`;
+const USAGE = `usage: add-auto-server runner serve
+       add-auto-server runner steps
+       add-auto-server runner enqueue <step> [--<param> <value> ...]
+       add-auto-server runner jobs [--state queued|running|done|failed|cancelled] [--limit N]
+       add-auto-server runner cancel <job id>`;
 
 function die(msg: string): never {
   console.error(msg);
@@ -144,7 +144,7 @@ async function serve(): Promise<void> {
   try {
     ep = workerEndpointFromEnv(workerListen);
     api = ep ? inClusterApi() : null;
-    if (ep && !api) console.error("runner: AUTOCRAFT_WORKER_ENDPOINTSLICE is set outside a cluster; the worker API's EndpointSlice is not written");
+    if (ep && !api) console.error("runner: ADD_AUTO_WORKER_ENDPOINTSLICE is set outside a cluster; the worker API's EndpointSlice is not written");
   } catch (e) {
     console.error(`runner: the worker API's EndpointSlice is not written: ${(e as Error).message}`);
   }
@@ -287,16 +287,16 @@ async function planLog(args: string[]): Promise<void> {
     console.log(`dropped ${await dropPlanChanges(db)} triggers and the change log; the next connect migrates the schema`);
     return;
   }
-  die("usage: autocraft-server plan-log status | shadow on|off | drop");
+  die("usage: add-auto-server plan-log status | shadow on|off | drop");
 }
 
-const PIPELINE_USAGE = `usage: autocraft-server pipeline on [--if-draining] | off | drain | status
-       autocraft-server pipeline limit <step> --per-day <N|none>
-       autocraft-server pipeline limit reset <step>|--all
-       autocraft-server pipeline parallel [<N|none>]
-       autocraft-server pipeline review-interval [<minutes>]
-       autocraft-server pipeline pick-minutes [<minutes>]
-       autocraft-server pipeline resume <fixup|cifix|implement|merge>[:<repo>] | outside-surge`;
+const PIPELINE_USAGE = `usage: add-auto-server pipeline on [--if-draining] | off | drain | status
+       add-auto-server pipeline limit <step> --per-day <N|none>
+       add-auto-server pipeline limit reset <step>|--all
+       add-auto-server pipeline parallel [<N|none>]
+       add-auto-server pipeline review-interval [<minutes>]
+       add-auto-server pipeline pick-minutes [<minutes>]
+       add-auto-server pipeline resume <fixup|cifix|implement|merge>[:<repo>] | outside-surge`;
 
 // Recorded as `cli`: only someone with a shell on the host can run this.
 async function pipeline(args: string[]): Promise<void> {

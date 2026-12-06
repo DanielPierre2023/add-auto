@@ -8,7 +8,7 @@ import { defaultImageCacheDir } from "./images.ts";
 import { envVar } from "../../env.ts";
 import { dashReplicas } from "./util.ts";
 
-// The GitHub App that AutoCraft registered through the manifest flow. The
+// The GitHub App that ADD Auto registered through the manifest flow. The
 // private key and client secret leave this object only to sign a JWT or to
 // sign a user in; the webhook secret is stored but unused (webhooks are off).
 export type AppSecrets = {
@@ -54,9 +54,9 @@ export const DEV_LISTEN = "127.0.0.1:8994";
 
 export function parseListen(value: string): { host: string; port: number } {
   const m = /^(?:\[([0-9a-fA-F:.]+)\]|([^:\[\]]+)):(\d{1,5})$/.exec(value);
-  if (!m) throw new ConfigError(`AUTOCRAFT_LISTEN must be host:port, got ${JSON.stringify(value)}`);
+  if (!m) throw new ConfigError(`ADD_AUTO_LISTEN must be host:port, got ${JSON.stringify(value)}`);
   const port = Number(m[3]);
-  if (port > 65535) throw new ConfigError("AUTOCRAFT_LISTEN: port out of range");
+  if (port > 65535) throw new ConfigError("ADD_AUTO_LISTEN: port out of range");
   return { host: m[1] ?? m[2]!, port };
 }
 
@@ -86,7 +86,7 @@ export function checkSecretsFileMode(path: string): void {
 }
 
 export function readSecrets(path: string | undefined): Secrets {
-  if (!path) throw new ConfigError("AUTOCRAFT_SECRETS_FILE is not set");
+  if (!path) throw new ConfigError("ADD_AUTO_SECRETS_FILE is not set");
   checkSecretsFileMode(path);
   let raw: Record<string, unknown>;
   try {
@@ -137,7 +137,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   let secrets: Secrets;
   let baseUrl: string | null = null;
   if (devAuth) {
-    if (!isLoopback(host)) throw new ConfigError("AUTOCRAFT_DEV_AUTH=1 is allowed only on a loopback listen address");
+    if (!isLoopback(host)) throw new ConfigError("ADD_AUTO_DEV_AUTH=1 is allowed only on a loopback listen address");
     // Dev sessions don't survive a restart: the key lives only in this process.
     // A dev secrets file's session_key keeps what is sealed with it (the GitHub App's keys) readable after a restart.
     secrets = { githubClientId: "dev", githubClientSecret: "dev", sessionKey: devFileKey(envVar("SECRETS_FILE", env)) ?? (devSessionKey ??= randomToken()), app: null };
@@ -157,21 +157,21 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     try {
       u = new URL(rawBaseUrl);
     } catch {
-      throw new ConfigError("AUTOCRAFT_BASE_URL is not a URL");
+      throw new ConfigError("ADD_AUTO_BASE_URL is not a URL");
     }
-    if (u.protocol !== "https:" && u.protocol !== "http:") throw new ConfigError("AUTOCRAFT_BASE_URL must be http(s)");
+    if (u.protocol !== "https:" && u.protocol !== "http:") throw new ConfigError("ADD_AUTO_BASE_URL must be http(s)");
     if (devAuth && (u.protocol !== "http:" || (u.hostname !== "localhost" && u.hostname !== "127.0.0.1"))) {
-      throw new ConfigError("AUTOCRAFT_DEV_AUTH=1 allows AUTOCRAFT_BASE_URL only as an http://localhost or http://127.0.0.1 URL");
+      throw new ConfigError("ADD_AUTO_DEV_AUTH=1 allows ADD_AUTO_BASE_URL only as an http://localhost or http://127.0.0.1 URL");
     }
     baseUrl = u.origin + u.pathname.replace(/\/+$/, "");
-    if (baseUrl !== u.origin) throw new ConfigError("AUTOCRAFT_BASE_URL must not have a path");
+    if (baseUrl !== u.origin) throw new ConfigError("ADD_AUTO_BASE_URL must not have a path");
   } else if (!devAuth) {
-    throw new ConfigError("AUTOCRAFT_BASE_URL is not set");
+    throw new ConfigError("ADD_AUTO_BASE_URL is not set");
   }
   try { dashReplicas(env); } catch (e) { throw new ConfigError((e as Error).message); }
   const webDistEnv = envVar("WEB_DIST", env);
   const trustRaw = envVar("TRUST_PROXY", env) || "0";
-  if (!/^[0-9]$/.test(trustRaw)) throw new ConfigError("AUTOCRAFT_TRUST_PROXY must be the number of trusted proxies in front of the server, 0 to 9");
+  if (!/^[0-9]$/.test(trustRaw)) throw new ConfigError("ADD_AUTO_TRUST_PROXY must be the number of trusted proxies in front of the server, 0 to 9");
   return {
     host, port, baseUrl, devAuth, secrets, secretsFile,
     dbTarget: configuredDb(env),

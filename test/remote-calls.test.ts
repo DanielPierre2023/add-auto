@@ -293,7 +293,7 @@ describe("user-local remote calls", async () => {
     assert.match((await call(env("bob"), "next_task", { models: { top: "claude-opus-4-5" } })).text, /^1 call is queued/);
     const queued = await call(env("bob"), "next_task");
     assert.match(queued.text, /^1 call is queued/);
-    assert.match(queued.text, /autocraft run --detach/);
+    assert.match(queued.text, /add-auto run --detach/);
     assert.ok(await db.get(db.k.selectFrom("remote_calls").select((eb) => eb.lit(1).as("one")).where("state", "=", "queued")), "next_task leases nothing");
     const lease = (await leaseFor("bob"))!;
     assert.match((await call(env("bob"), "task_status", { lease: String(lease.id) })).text, /: leased$/);
@@ -405,11 +405,11 @@ describe("user-local remote calls", async () => {
     }
   });
 
-  test("a review on a server with no local sandbox (AUTOCRAFT_NO_SANDBOX=1, no claude) still gets its checkout as a mount and tool mode", async () => {
+  test("a review on a server with no local sandbox (ADD_AUTO_NO_SANDBOX=1, no claude) still gets its checkout as a mount and tool mode", async () => {
     const restore = setWorkspace(async () => []);
-    const saved = { no: process.env.AUTOCRAFT_NO_SANDBOX, bin: process.env.AUTOCRAFT_CLAUDE_BIN };
-    process.env.AUTOCRAFT_NO_SANDBOX = "1";
-    process.env.AUTOCRAFT_CLAUDE_BIN = join(dir, "no-claude");
+    const saved = { no: process.env.ADD_AUTO_NO_SANDBOX, bin: process.env.ADD_AUTO_CLAUDE_BIN };
+    process.env.ADD_AUTO_NO_SANDBOX = "1";
+    process.env.ADD_AUTO_CLAUDE_BIN = join(dir, "no-claude");
     const sha = "d".repeat(40);
     mkdirSync(join(SCRATCH, "checkouts", "photocraft", sha), { recursive: true });
     try {
@@ -426,10 +426,10 @@ describe("user-local remote calls", async () => {
       await done(lease.secret, JSON.stringify({ verdict: "take", summary: "s", why: "w", public: { summary: "ok", points: [] } }));
       await ask;
     } finally {
-      process.env.AUTOCRAFT_NO_SANDBOX = saved.no;
-      process.env.AUTOCRAFT_CLAUDE_BIN = saved.bin;
-      if (saved.no === undefined) delete process.env.AUTOCRAFT_NO_SANDBOX;
-      if (saved.bin === undefined) delete process.env.AUTOCRAFT_CLAUDE_BIN;
+      process.env.ADD_AUTO_NO_SANDBOX = saved.no;
+      process.env.ADD_AUTO_CLAUDE_BIN = saved.bin;
+      if (saved.no === undefined) delete process.env.ADD_AUTO_NO_SANDBOX;
+      if (saved.bin === undefined) delete process.env.ADD_AUTO_CLAUDE_BIN;
       restore();
     }
   });

@@ -1,4 +1,4 @@
-// Item conversations on fake data: three items told as one stream each (what people said, what AutoCraft answered and did, and
+// Item conversations on fake data: three items told as one stream each (what people said, what ADD Auto answered and did, and
 // GitHub activity around it). The chat read folds the GitHub activity into one line per run; the trace read (Events) lists all of it.
 import type { ChatEntry, ChatFinding, ChatShot, ChatVia, ItemChat, ItemChatState, ItemConversation } from "../types";
 import type { Api } from "../client";
@@ -41,7 +41,7 @@ const PR_812: Story = {
     { b: "plan", min: 299, summary: "Plan started as reviewing", fields: { from: null, to: "reviewing", wait: null, reasons: ["started by ochre-fox"] } },
     { b: "work", min: 298, kind: "model-call", run: 7101, title: "Reviewed the diff and the crop module", model: "Opus", seconds: 130, costUsd: 0.21, outcome: "take with two fixes", tokens: [41_800, 2_600], tools: 9,
       detail: [["Commit", "4e1a2b7"], ["Read", "crates/crop/src/handles.rs, crates/crop/src/viewport.rs"]] },
-    { b: "work", min: 295, kind: "write", title: "Posted the review on GitHub", outcome: "review comment", detail: [["As", "AutoCraft Bot"]] },
+    { b: "work", min: 295, kind: "write", title: "Posted the review on GitHub", outcome: "review comment", detail: [["As", "ADD Auto Bot"]] },
     { b: "reply", min: 295, body: "The fix is right for the canvas edge at 100 %, but I found two problems:",
       findings: [
         { n: 1, title: "Handles still snap past the edge when the canvas is zoomed below 100 %: the clamp uses screen pixels, not canvas units.", file: "crates/crop/src/handles.rs:142", major: false },
@@ -52,7 +52,7 @@ const PR_812: Story = {
     { b: "discord", min: 274, channel: "photocraft-dev" },
     { b: "gh", min: 270, actor: "kiri-n", summary: "Commented", body: "Nice catch on the zoom case, I hit that last week." },
     { b: "gh", min: 262, actor: "larkspur-dev", summary: "Commented", body: "Thanks! Happy for the fixes to go in on my branch." },
-    { b: "said", min: 241, login: "ochre-fox", via: "github", body: "@autocraft yes" },
+    { b: "said", min: 241, login: "ochre-fox", via: "github", body: "@add-auto yes" },
     { b: "reply", min: 241, body: "Fixing both problems, then merging when CI is green (answered by ochre-fox). Reply **hold** to stop." },
     { b: "work", min: 239, kind: "model-call", run: 7102, title: "Fixed both problems", model: "Sonnet", seconds: 270, costUsd: 0.38, outcome: "pushed 1 commit (9c0d3e1)", tokens: [36_200, 4_100], tools: 14,
       detail: [["Changed", "crates/crop/src/handles.rs, crates/crop/tests/handles.rs"], ["Checks", "cargo test -p crop: 31 passed"]] },
@@ -61,13 +61,13 @@ const PR_812: Story = {
       detail: [["Warning", "clippy::manual_clamp in handles.rs:148"]] },
     { b: "gh", min: 222, actor: "github-actions", summary: "CI passed on a7f2c10 (5 checks)" },
     { b: "work", min: 221, kind: "review", run: 7104, title: "Checked the final diff before merging", model: "Opus", seconds: 80, costUsd: 0.14, outcome: "clean", tokens: [22_000, 900], tools: 3 },
-    { b: "work", min: 224, kind: "write", title: "Edited comment", outcome: "status comment", detail: [["As", "AutoCraft Bot"]] },
-    { b: "work", min: 223, kind: "write", title: "Edited comment", outcome: "status comment", detail: [["As", "AutoCraft Bot"]] },
-    { b: "work", min: 222, kind: "write", title: "Edited comment", outcome: "status comment", detail: [["As", "AutoCraft Bot"]] },
-    { b: "work", min: 221, kind: "write", title: "Edited comment", outcome: "status comment", detail: [["As", "AutoCraft Bot"]] },
-    { b: "work", min: 220, kind: "write", title: "Edited comment", outcome: "status comment", detail: [["As", "AutoCraft Bot"]] },
+    { b: "work", min: 224, kind: "write", title: "Edited comment", outcome: "status comment", detail: [["As", "ADD Auto Bot"]] },
+    { b: "work", min: 223, kind: "write", title: "Edited comment", outcome: "status comment", detail: [["As", "ADD Auto Bot"]] },
+    { b: "work", min: 222, kind: "write", title: "Edited comment", outcome: "status comment", detail: [["As", "ADD Auto Bot"]] },
+    { b: "work", min: 221, kind: "write", title: "Edited comment", outcome: "status comment", detail: [["As", "ADD Auto Bot"]] },
+    { b: "work", min: 220, kind: "write", title: "Edited comment", outcome: "status comment", detail: [["As", "ADD Auto Bot"]] },
     { b: "work", min: 219, kind: "write", title: "Merged into main", outcome: "squash merge, a7f2c10", detail: [["As", "ochre-fox (approved the merge)"]] },
-    { b: "work", min: 212, kind: "model-call", run: 7105, title: "Post-merge review of AutoCraft's changes", model: "Opus", seconds: 95, costUsd: 0.12, outcome: "no issues", tokens: [19_500, 700], tools: 2 },
+    { b: "work", min: 212, kind: "model-call", run: 7105, title: "Post-merge review of ADD Auto's changes", model: "Opus", seconds: 95, costUsd: 0.12, outcome: "no issues", tokens: [19_500, 700], tools: 2 },
     { b: "reply", min: 211, body: "Merged into main with both fixes. The post-merge review of my changes found nothing." },
   ],
 };
@@ -84,7 +84,7 @@ const PR_455: Story = {
   beats: [
     { b: "gh", min: 2 * 1440, actor: "sable-ui", summary: "Opened the pull request" },
     { b: "gh", min: 2 * 1440 - 11, actor: "github-actions", summary: "CI passed on 2c9e4f1 (6 checks)" },
-    { b: "said", min: 185, login: "kiri-n", via: "github", body: "@autocraft review this, and check that locked layers still snap." },
+    { b: "said", min: 185, login: "kiri-n", via: "github", body: "@add-auto review this, and check that locked layers still snap." },
     { b: "reply", min: 185, body: "Reviewing designcraft#455, and checking that locked layers still snap. I'll come back with the result." },
     { b: "plan", min: 184, summary: "Plan started as reviewing", fields: { from: null, to: "reviewing", wait: null, reasons: ["started by kiri-n"] } },
     { b: "work", min: 182, kind: "model-call", run: 7201, title: "Reviewed the diff", model: "Opus", seconds: 182, costUsd: 0.27, outcome: "take with one fix", tokens: [52_300, 3_100], tools: 12,
@@ -101,7 +101,7 @@ const PR_455: Story = {
     { b: "work", min: 43, kind: "model-call", run: 7202, title: "Answered from the review", model: "Opus", seconds: 18, costUsd: 0.03, tokens: [14_100, 420], tools: 0 },
     { b: "reply", min: 43, body: "The fix doesn't need it: only `targets.rs` and its test change behaviour. The rename touches 14 files and was asked for in designcraft#430, so I'd keep it in this PR.", ask: { to: ["kiri-n", "ochre-fox"], question: "Fix the hidden-group case, then merge, rename included?" } },
     { b: "gh", min: 31, actor: "github-actions", summary: "CI passed on 2c9e4f1 (re-run)" },
-    { b: "said", min: 26, login: "kiri-n", via: "github", body: "@autocraft merge after the 2.4 release" },
+    { b: "said", min: 26, login: "kiri-n", via: "github", body: "@add-auto merge after the 2.4 release" },
     { b: "reply", min: 26, body: "I understood **merge**, but not “after the 2.4 release”: I can't wait for a release. Nothing runs until the instruction is clear.", ask: { to: ["kiri-n", "ochre-fox"], question: "Fix the hidden-group case, then merge, rename included?" } },
   ],
 };
@@ -122,7 +122,7 @@ const ISSUE_77: Story = {
   beats: [
     { b: "gh", min: 3 * 1440, actor: "brushstroke42", summary: "Opened the issue" },
     { b: "gh", min: 2 * 1440, actor: "quietgrid", summary: "Commented", body: "Would love this for conference talks." },
-    { b: "said", min: 96, login: "ochre-fox", via: "discord", body: "/autocraft implement, high" },
+    { b: "said", min: 96, login: "ochre-fox", via: "discord", body: "/add-auto implement, high" },
     { b: "reply", min: 96, body: "Implementing deckcraft#77 at high weight: I'll plan it, build it in a workspace, open a PR and review it, then come back to you before merging. Reply **hold** to stop." },
     { b: "plan", min: 95, summary: "Plan started as implementing", fields: { from: null, to: "implementing", wait: "a workspace", reasons: ["started by ochre-fox", "weight high"] } },
     { b: "work", min: 94, kind: "model-call", run: 7301, title: "Planned the change", model: "Opus", seconds: 160, costUsd: 0.31, outcome: "3 files", tokens: [38_900, 2_200], tools: 10,
@@ -154,12 +154,12 @@ const PR_8455: Story = {
   working: null,
   beats: [
     { b: "gh", min: 30 * 60, actor: "kiri-n", summary: "Opened the pull request" },
-    { b: "said", min: 26 * 60, login: "ochre-fox", via: "github", body: "@autocraft merge" },
+    { b: "said", min: 26 * 60, login: "ochre-fox", via: "github", body: "@add-auto merge" },
     { b: "reply", min: 26 * 60, body: "Queued photocraft#8455 to merge when CI is green (approved by ochre-fox). Reply **hold** to stop." },
-    { b: "work", min: 25 * 60, kind: "write", title: "Updated the branch from main", outcome: "merge commit 5b2e7f0", detail: [["As", "AutoCraft Bot"]] },
+    { b: "work", min: 25 * 60, kind: "write", title: "Updated the branch from main", outcome: "merge commit 5b2e7f0", detail: [["As", "ADD Auto Bot"]] },
     { b: "gh", min: 25 * 60 - 12, actor: "github-actions", summary: "CI passed on 5b2e7f0 (5 checks)" },
     { b: "work", min: 25 * 60 - 14, kind: "write", title: "Merged into main", outcome: "squash merge, 5b2e7f0", detail: [["As", "ochre-fox (approved the merge)"]] },
-    { b: "work", min: 25 * 60 - 30, kind: "model-call", run: 7120, title: "Post-merge review of AutoCraft's changes", model: "Opus", seconds: 110, costUsd: 0.15, outcome: "1 defect", tokens: [24_300, 1_100], tools: 4 },
+    { b: "work", min: 25 * 60 - 30, kind: "model-call", run: 7120, title: "Post-merge review of ADD Auto's changes", model: "Opus", seconds: 110, costUsd: 0.15, outcome: "1 defect", tokens: [24_300, 1_100], tools: 4 },
     { b: "reply", min: 25 * 60 - 31, body: "The post-merge review found a defect in the branch update:",
       findings: [{ n: 1, title: "The merge from main dropped the histogram cache reset in the document-close path, so a reopened document shows the old histogram.", file: "crates/histogram/src/cache.rs:88", major: true }] },
   ],
@@ -176,7 +176,7 @@ const traceId = (ref: string, i: number, w?: Work) => (w?.run ? `run:${w.run}` :
 function veil(e: ChatEntry): ChatEntry {
   if (e.t === "said") return { ...e, body: "", ...(e.refusal ? { refusal: "" } : {}) };
   if (e.t === "reply") return { ...e, body: "", findings: [], ask: e.ask ? { ...e.ask, question: "" } : null };
-  if (e.t === "work") return { t: "work", id: e.id, at: e.at, state: e.state, title: "AutoCraft work", model: null, seconds: e.seconds, costUsd: null, outcome: null, detail: [], eventId: e.eventId };
+  if (e.t === "work") return { t: "work", id: e.id, at: e.at, state: e.state, title: "ADD Auto work", model: null, seconds: e.seconds, costUsd: null, outcome: null, detail: [], eventId: e.eventId };
   return e;
 }
 
@@ -200,7 +200,7 @@ function chatOf(ref: string, s: Story, me: User): ItemConversation {
       else entries.push({ t: "github", id, at: at(x.min), lines: [line] });
       return;
     }
-    if (x.b === "said") entries.push({ t: "said", id, at: at(x.min), login: x.login, via: x.via, body: x.body, url: x.via === "github" ? `https://github.com/storytold/${ref.replace("#", "/pull/")}` : null,
+    if (x.b === "said") entries.push({ t: "said", id, at: at(x.min), login: x.login, via: x.via, body: x.body, url: x.via === "github" ? `https://github.com/DanielPierre2023/${ref.replace("#", "/pull/")}` : null,
       ...(x.pending ? { pending: true, ...(me.role === "operator" || x.login === me.login ? { canWithdraw: true } : {}) } : {}), ...(x.refusal ? { refusal: x.refusal } : {}), ...(x.withdrawnBy ? { withdrawnBy: x.withdrawnBy } : {}) });
     else if (x.b === "reply") entries.push({ t: "reply", id, at: at(x.min), body: x.body, findings: x.findings ?? [], ask: x.ask ?? null });
     else entries.push({ t: "work", id, at: at(x.min), state: x.state ?? "done", title: x.title, model: x.model ?? null, seconds: x.seconds ?? null, costUsd: x.costUsd ?? null, outcome: x.outcome ?? null, detail: x.detail ?? [], eventId: traceId(ref, i, x), ...(x.shots ? { shots: x.shots } : {}) });
@@ -228,10 +228,10 @@ function traceOf(ref: string, s: Story): TraceEvent[] {
     if (x.b === "discord") return { ...base, id: traceId(ref, i), kind: "discord", actor: { type: "step", name: "Discord" }, summary: `Mentioned on Discord${x.channel ? ` in #${x.channel}` : ""}`, ref: { url: discordUrl(i) } };
     if (x.b === "gh") return { ...base, id: traceId(ref, i), kind: "github", actor: { type: x.actor === "github-actions" ? "step" : "person", name: x.actor }, summary: x.body ? `${x.summary}: ${x.body}` : x.summary, ref: {} };
     if (x.b === "said") return { ...base, id: traceId(ref, i), kind: "conversation", actor: { type: "person", name: x.login }, summary: `${x.body} (on ${SAID_ON[x.via]})`, ref: {} };
-    if (x.b === "reply") return { ...base, id: traceId(ref, i), kind: x.ask ? "decision" : "conversation", actor: { type: "step", name: "AutoCraft" }, summary: x.body.split("\n")[0]!.replace(/\*\*/g, ""), ref: {} };
+    if (x.b === "reply") return { ...base, id: traceId(ref, i), kind: x.ask ? "decision" : "conversation", actor: { type: "step", name: "ADD Auto" }, summary: x.body.split("\n")[0]!.replace(/\*\*/g, ""), ref: {} };
     if (x.b === "plan") return { ...base, id: traceId(ref, i), kind: "plan", actor: { type: "step", name: "Planner" }, summary: x.summary, ref: {} };
     const summary = x.outcome ? `${x.title}: ${x.outcome}` : x.title;
-    const actor = { type: x.model ? "model" : "step", name: x.model?.toLowerCase() ?? "AutoCraft" } as const;
+    const actor = { type: x.model ? "model" : "step", name: x.model?.toLowerCase() ?? "ADD Auto" } as const;
     if (x.kind === "model-call" && x.run)
       return { ...base, id: traceId(ref, i, x), kind: "model-call", actor, summary, ref: { runId: x.run, jobId: x.run - 6000 },
         call: { step: x.title, model: x.model!.toLowerCase(), provider: "claude", state: x.state === "running" ? "running" : "done", inputTokens: x.tokens?.[0] ?? null, outputTokens: x.tokens?.[1] ?? null, costUsd: x.costUsd ?? null, toolCalls: x.tools ?? 0, endedAt: x.seconds ? new Date(NOW - x.min * 60_000 + x.seconds * 1000).toISOString() : null } };

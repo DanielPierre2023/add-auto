@@ -41,9 +41,9 @@ function fixture(t: TestContext, trimmed: boolean) {
   gen(B);
   symlinkSync(`gen-${A.slice(0, 12)}`, join(source, "current"));
   const env = {
-    AUTOCRAFT_WARM_KEY: "app-0123", AUTOCRAFT_WARM_COMMIT: A, AUTOCRAFT_WARM_SOURCE: source, AUTOCRAFT_WARM_VERIFY_KEYS: join(root, "public.pem"),
-    AUTOCRAFT_WARM_TARGET: target, AUTOCRAFT_WARM_CARGO_HOME: cargoHome, AUTOCRAFT_WARM_CHECKOUT: checkout, AUTOCRAFT_WARM_IMAGE: "img",
-    AUTOCRAFT_WARM_ENV_HASH: "h", AUTOCRAFT_WARM_MODE: "tmpfs",
+    ADD_AUTO_WARM_KEY: "app-0123", ADD_AUTO_WARM_COMMIT: A, ADD_AUTO_WARM_SOURCE: source, ADD_AUTO_WARM_VERIFY_KEYS: join(root, "public.pem"),
+    ADD_AUTO_WARM_TARGET: target, ADD_AUTO_WARM_CARGO_HOME: cargoHome, ADD_AUTO_WARM_CHECKOUT: checkout, ADD_AUTO_WARM_IMAGE: "img",
+    ADD_AUTO_WARM_ENV_HASH: "h", ADD_AUTO_WARM_MODE: "tmpfs",
   };
   return { source, work, target, cargoHome, env, gen };
 }
@@ -70,7 +70,7 @@ test("the copy before the fetch fills only CARGO_HOME, the offline copy of that 
   const logs: string[] = [];
   const srcMtime = () => statSync(join(work, "src", "lib.rs")).mtimeMs;
   const before = srcMtime();
-  const seed = { ...env, AUTOCRAFT_WARM_PART: "cargo" };
+  const seed = { ...env, ADD_AUTO_WARM_PART: "cargo" };
   assert.equal(await warmCopyPhase(work, seed, (s) => logs.push(s)), 0);
   assert.equal(readFileSync(join(cargoHome, "which"), "utf8"), A, logs.join("\n"));
   assert.ok(!existsSync(target), "the target is left to the offline pod");

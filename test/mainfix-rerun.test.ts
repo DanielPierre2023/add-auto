@@ -22,7 +22,7 @@ test("a refused rerun is asked again after 5 and 15 minutes, and one GitHub take
     now: () => new Date(w.now),
     classify: async (_db, input) => input.checks.map((c) => ({ check: c.check, verdict: "flaky" as const, reason: "a timeout" })),
     gh: async (args) => {
-      if (args[1]?.includes("check-runs")) return JSON.stringify({ check_runs: [{ name: "gate / test", status: "completed", conclusion: "failure", details_url: "https://github.com/storytold/app/actions/runs/11/job/1" }] });
+      if (args[1]?.includes("check-runs")) return JSON.stringify({ check_runs: [{ name: "gate / test", status: "completed", conclusion: "failure", details_url: "https://github.com/DanielPierre2023/app/actions/runs/11/job/1" }] });
       if (args[0] === "run") return "test\tcargo test\ttimed out\n";
       throw new Error(`unexpected call: ${args.join(" ")}`);
     },

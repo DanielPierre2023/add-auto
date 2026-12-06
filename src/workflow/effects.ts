@@ -58,12 +58,12 @@ const LEGACY_TEXT: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^(\S+#\d+) is not open$/, (m) => t("{ref} is not open.", { ref: m[1]! })],
   [/^(\S+#\d+) is outside the pipeline's scope/, (m) => t("{ref} is outside the pipeline's scope.", { ref: m[1]! })],
   [/^(\S+#\d+) cannot be reviewed yet: it is a draft$/, (m) => t("{ref} is a draft, so it cannot be reviewed yet.", { ref: m[1]! })],
-  [/^(\S+#\d+) has no head commit in the mirror yet$/, (m) => t("AutoCraft has not read the head commit of {ref} yet.", { ref: m[1]! })],
+  [/^(\S+#\d+) has no head commit in the mirror yet$/, (m) => t("ADD Auto has not read the head commit of {ref} yet.", { ref: m[1]! })],
   [/^the PR changed after your comment; comment again$/, () => t("The pull request changed after the command was written. Send it again.")],
   [/^pushing is not approved for (\S+)$/, (m) => t("Pushing is not approved for {repo}. An operator or a maintainer of the repo can turn it on, on the Repos page.", { repo: m[1]! })],
   [/^(\S+#\d+) already has a pre-approved merge in progress$/, (m) => t("{ref} is already on its way to a merge.", { ref: m[1]! })],
   [/^(\S+#\d+) conflicts with its base branch/, (m) => t("{ref} conflicts with its base branch: the conflict merge comes first.", { ref: m[1]! })],
-  [/^can't push to the contributor's branch$/, () => t("AutoCraft can't push to the contributor's branch.")],
+  [/^can't push to the contributor's branch$/, () => t("ADD Auto can't push to the contributor's branch.")],
   [/^the fix-up tries for this PR are used up$/, () => t("The fix-up tries for this pull request are used up.")],
   [/^a fix-up of (\S+#\d+) is already queued$/, (m) => t("A fix-up of {ref} is already queued.", { ref: m[1]! })],
   [/^the instructions are over (\d+) characters$/, (m) => t("The fix-up instructions are over {n} characters.", { n: m[1]! })],
@@ -133,8 +133,8 @@ export async function checkMerges({ db, item }: Ctx): Promise<void> {
     pr.length ? loadItems(db, pr, "pr") : new Map(), pr.length ? loadChecks(db, pr) : new Map(), loadRepos(db, { names: [repo] }), loadRepoCiSignals(db, [repo]),
   ]));
   const base = items.get(ref(item))?.base_ref, main = repos.get(repo)?.default_branch, overall = checks.get(ref(item))?.overall;
-  if (base && main && base !== main) throw new EffectError(t("{ref} is aimed at {base}, and AutoCraft merges only into {main}. Change its base branch first.", { ref: ref(item), base, main }));
-  if (ci.get(repo)?.noCi && (!overall || overall === "none")) throw new EffectError(t("{repo} has no CI, and AutoCraft merges only on green CI.", { repo }));
+  if (base && main && base !== main) throw new EffectError(t("{ref} is aimed at {base}, and ADD Auto merges only into {main}. Change its base branch first.", { ref: ref(item), base, main }));
+  if (ci.get(repo)?.noCi && (!overall || overall === "none")) throw new EffectError(t("{repo} has no CI, and ADD Auto merges only on green CI.", { repo }));
 }
 
 /** What a confirmation says of a PR's conflict with its base branch once the merge is approved. */
@@ -142,7 +142,7 @@ type ConflictSaid = { note?: string; waits?: "contributor" | "person" };
 
 function conflictSaid(item: Target, path: ConflictPath | null): ConflictSaid {
   if (byHand(path)) return { waits: path, note: t("New commits come back to you.") };
-  if (path === "merge") return { note: t("{ref} conflicts with its base branch: AutoCraft merges that branch into it first.", { ref: ref(item) }) };
+  if (path === "merge") return { note: t("{ref} conflicts with its base branch: ADD Auto merges that branch into it first.", { ref: ref(item) }) };
   return {};
 }
 
@@ -164,7 +164,7 @@ export async function start(c: Ctx, entry: ItemWorkflow["entry"], approved: bool
     const f = await loadPrFact(db, item.repo, item.number);
     // The person's fix-up makes the PR wanted: where the pipeline can merge the base branch in, that merge comes first.
     const path = fixupConflictPath(f);
-    if (byHand(path)) throw new EffectError(t("{ref} conflicts with its base branch, which someone has to resolve before AutoCraft can fix it.", { ref: ref(item) }));
+    if (byHand(path)) throw new EffectError(t("{ref} conflicts with its base branch, which someone has to resolve before ADD Auto can fix it.", { ref: ref(item) }));
     const fix = writeOf(await step(() => checkFixup(db, { repo: item.repo, number: item.number, by, instructions: fixInstructions([], [], instruction), merge: merges && had === null, afterBase: path !== null })));
     const leg = merges && had !== null ? await mergeLeg(c, had) : nothing;
     return { ...(merges ? conflictSaid(item, await conflictAhead(db, item, f)) : {}), write: async (id) => { await leg(id); await fix(id); } };
@@ -345,7 +345,7 @@ export async function queueClose(c: Ctx, workflowId: number, item: Target, close
 /** Characters of the one line the item's status shows for an author ask. */
 const ASK_LINE_CHARS = 160;
 
-/** Why AutoCraft does not ask the author of the PR (authorUnaskable), read from the mirror; null when it may. */
+/** Why ADD Auto does not ask the author of the PR (authorUnaskable), read from the mirror; null when it may. */
 export async function authorUnaskableOf(db: Db, pr: { repo: string; number: number }): Promise<string | null> {
   const [items, quiet, own] = await db.together(() => Promise.all([loadItems(db, [pr], "pr"), loadQuiet(db, [`${pr.repo}#${pr.number}`]), loadOwnLogins(db)]));
   const i = items.get(`${pr.repo}#${pr.number}`);
@@ -353,7 +353,7 @@ export async function authorUnaskableOf(db: Db, pr: { repo: string; number: numb
 }
 
 /**
- * What AutoCraft asks a PR's author (`login`) for, at `head`: the comment, built from the review of that head (its public summary, and its
+ * What ADD Auto asks a PR's author (`login`) for, at `head`: the comment, built from the review of that head (its public summary, and its
  * fixes nobody dropped from `plan`, by title and file) and the person's own `words`, and the line the status shows. Text that points at
  * the private reference is left out; the rest of the review's text is what passed its reply checks when it was parsed
  * (review/opus-parse.ts publicTexts), so no model call is needed here. `conflict`: the base branch the PR conflicts with, which the
@@ -374,14 +374,14 @@ export function authorAskFor(o: { login: string | null; head: string; review: Re
 export async function authorAskOf(c: Ctx, words: string | null, plan: readonly PlanPart[]): Promise<AuthorAsk> {
   const { db, item } = c;
   if (item.kind !== "pr") throw new EffectError(t("ask author is for pull requests."));
-  if (!item.head) throw new EffectError(t("AutoCraft has not read the head commit of {ref} yet.", { ref: `${item.repo}#${item.number}` }));
+  if (!item.head) throw new EffectError(t("ADD Auto has not read the head commit of {ref} yet.", { ref: `${item.repo}#${item.number}` }));
   const ref = `${item.repo}#${item.number}`;
   const [items, reviews, quiet, own] = await db.together(() => Promise.all([
     loadItems(db, [{ repo: item.repo, number: item.number }], "pr"), loadReviewsAt(db, [{ repo: item.repo, number: item.number, head: item.head! }]), loadQuiet(db, [ref]), loadOwnLogins(db),
   ]));
   const i = items.get(ref);
   const no = authorUnaskable({ login: i?.author, type: i?.author_type, quiet: quiet.size > 0, own });
-  if (no) throw new EffectError(t("AutoCraft does not ask the author of {ref}: {why}.", { ref, why: no }));
+  if (no) throw new EffectError(t("ADD Auto does not ask the author of {ref}: {why}.", { ref, why: no }));
   const conflict = i?.mergeable === "CONFLICTING" ? i.base_ref : null;
   return authorAskFor({ login: i?.author ?? null, head: item.head, review: reviews.get(headRef(item.repo, item.number, item.head)) ?? null, plan, words, by: c.by, at: c.at, conflict, unsent: await actBlocked(db, item.repo) });
 }
@@ -403,7 +403,7 @@ export async function autorepin(c: Ctx, args: string, githubId: number | null): 
   const off = m[1]!.toLowerCase() === "off";
   const prRef = off ? null : parsePrRef(m[1]!);
   if (!off && !prRef) throw new EffectError(t("{ref} is not a pull request.", { ref: m[1]! }));
-  if (githubId === null) throw new EffectError(t("AutoCraft has no GitHub id for {login} yet. Sign in to the dashboard once.", { login: c.by }));
+  if (githubId === null) throw new EffectError(t("ADD Auto has no GitHub id for {login} yet. Sign in to the dashboard once.", { login: c.by }));
   return await step(() => requestRepin(c.db, {
     login: c.by, githubId, role: "", canWrite: true, authorized: true, repo: c.item.repo, number: c.item.number, pr: c.item.kind === "pr",
     ref: prRef, branch: m[2] ? parseBranch(m[2]) : null, at: new Date(c.at),
@@ -414,5 +414,5 @@ export async function autorepin(c: Ctx, args: string, githubId: number | null): 
 
 export const releaseHeldItem = async (c: Ctx): Promise<void> => { await step(() => releaseHeld(c.db, c.by, [{ repo: c.item.repo, number: c.item.number }])); };
 export const resumeBreaker = (db: Db, by: string, key: string): Promise<void> => step(() => resumeStage(db, key, by));
-/** The repo's Automatic switch: whether AutoCraft works its items without a person picking them (the per-repo Pipeline switch). */
+/** The repo's Automatic switch: whether ADD Auto works its items without a person picking them (the per-repo Pipeline switch). */
 export const setAutomatic = async (db: Db, by: string, repo: string, on: boolean): Promise<boolean> => (await step(() => setPipelineFlags(db, [{ repo, on }], by))).changed.length > 0;

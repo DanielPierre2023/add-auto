@@ -197,31 +197,31 @@ export function githubOf(r: RealItem): GithubSide {
   const writes = ev.filter((e) => e.kind === "write");
   for (const e of ev) {
     if (e.kind === "write" && /^(Posted review|Edited review|Commented|Pushed|Merged|Labelled|Assigned|Closed)/.test(e.summary)) {
-      events.push({ id: e.id, type: writeType(e.summary), at: e.at, actor: "autocraft", body: e.summary, autocraft: { as: AC_AS, historyId: e.id } });
+      events.push({ id: e.id, type: writeType(e.summary), at: e.at, actor: "add-auto", body: e.summary, add_auto: { as: AC_AS, historyId: e.id } });
       continue;
     }
     if (e.kind !== "github") continue;
-    if (e.id === "gh:opened") events.push({ id: e.id, type: "opened", at: e.at, actor: e.actor.name, body: clean(it.body ?? ""), autocraft: null });
-    else if (e.id === "gh:merged") events.push({ id: e.id, type: "merged", at: e.at, actor: e.actor.name, body: null, autocraft: null });
-    else if (e.id === "gh:closed") events.push({ id: e.id, type: "closed", at: e.at, actor: e.actor.name, body: null, autocraft: null });
+    if (e.id === "gh:opened") events.push({ id: e.id, type: "opened", at: e.at, actor: e.actor.name, body: clean(it.body ?? ""), add_auto: null });
+    else if (e.id === "gh:merged") events.push({ id: e.id, type: "merged", at: e.at, actor: e.actor.name, body: null, add_auto: null });
+    else if (e.id === "gh:closed") events.push({ id: e.id, type: "closed", at: e.at, actor: e.actor.name, body: null, add_auto: null });
     else if (/^comment:/.test(e.id)) {
-      const own = e.actor.name === "AutoCraft";
+      const own = e.actor.name === "ADD Auto";
       // The write record is the same comment; show it once.
       if (own && writes.some((w) => Math.abs(Date.parse(w.at) - Date.parse(e.at)) < 120_000 && /^Commented|review/.test(w.summary))) continue;
-      events.push({ id: e.id, type: /review/.test(e.summary) ? "review" : "comment", at: e.at, actor: own ? "autocraft" : e.actor.name, body: e.body ? clean(e.body) : e.summary, autocraft: own ? { as: AC_AS, historyId: e.id } : null });
+      events.push({ id: e.id, type: /review/.test(e.summary) ? "review" : "comment", at: e.at, actor: own ? "add-auto" : e.actor.name, body: e.body ? clean(e.body) : e.summary, add_auto: own ? { as: AC_AS, historyId: e.id } : null });
     }
   }
   events.sort((a, b) => a.at.localeCompare(b.at));
   const commits = ev.filter((e) => e.kind === "github" && /^commit:/.test(e.id)).map((e) => ({
     sha: short(e.head), message: e.summary, author: e.actor.name, at: e.at,
-    byAutoCraft: e.actor.name === "AutoCraft" || writes.some((w) => /^Pushed/.test(w.summary) && w.summary.includes(short(e.head))),
+    byAddAuto: e.actor.name === "ADD Auto" || writes.some((w) => /^Pushed/.test(w.summary) && w.summary.includes(short(e.head))),
   }));
   const checks = (it.ciChecks ?? []).filter((c: Json) => c.state !== "none").map((c: Json) => ({ name: c.name as string, state: c.state as CiState }));
   const kind = it.kind === "pr" ? "pull" : "issues";
   return {
     description: clean(it.body ?? ""), events, checks, commits,
     files: (it.files ?? []).map((f: Json) => ({ path: f.path, additions: f.additions, deletions: f.deletions })),
-    url: `https://github.com/storytold/${r.repo}/${kind}/${r.number}`,
+    url: `https://github.com/DanielPierre2023/${r.repo}/${kind}/${r.number}`,
     syncedAt: null,
   };
 }
@@ -230,7 +230,7 @@ function headerOf(r: RealItem): ItemPageHeader {
   const it = r.item;
   const lines = (it.additions ?? 0) + (it.deletions ?? 0);
   return {
-    labels: it.labels ?? [], assignees: [], autocraftAssigned: false, pipelineOn: it.pipelineOn ?? true, discord: it.discord ?? null,
+    labels: it.labels ?? [], assignees: [], addAutoAssigned: false, pipelineOn: it.pipelineOn ?? true, discord: it.discord ?? null,
     queue: it.queue ?? null, held: false, preapproval: it.preapproval ?? null,
     releases: it.releases ?? { reviewAgain: false, verifyAgain: false, batchAgain: false }, tier: it.tier ?? "not",
     size: it.kind !== "pr" ? null : lines < 50 ? "S" : lines < 300 ? "M" : lines < 1000 ? "L" : "XL",

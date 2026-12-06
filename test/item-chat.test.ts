@@ -8,7 +8,7 @@ import { itemChat, postChat, postChatWithdraw } from "../src/dash/api/item-chat.
 import { DiscordKeys } from "../src/discord/keys.ts";
 import type { Req } from "../src/dash/types.ts";
 import type { ChatEntry, ItemChat } from "../web/src/api/types.ts";
-import { connectDb, type Db } from "./helpers/raw-db.ts";
+import { connectDb, trackUpstreamRepos, type Db } from "./helpers/raw-db.ts";
 import { SCRATCH } from "./scratch.ts";
 
 const SECRET = "s".repeat(40);
@@ -16,7 +16,7 @@ mkdirSync(SCRATCH, { recursive: true });
 const keyFile = join(mkdtempSync(join(SCRATCH, "chat-")), "key");
 writeFileSync(keyFile, SECRET);
 chmodSync(keyFile, 0o600);
-process.env.AUTOCRAFT_DISCORD_KEY_FILE = keyFile;
+process.env.ADD_AUTO_DISCORD_KEY_FILE = keyFile;
 
 const req = (role: "operator" | "viewer", query: Record<string, string> = {}): Req => ({
   method: "GET", path: "", params: { repo: "photocraft", n: "7" }, query: new URLSearchParams(query), form: new URLSearchParams(),
@@ -27,13 +27,14 @@ const at = (h: number, m = 0, s = 0) => `2026-01-01T${String(h).padStart(2, "0")
 
 async function seed(): Promise<Db> {
   const db = await connectDb(":memory:");
+  await trackUpstreamRepos(db);
   const k = db.k as any;
   await db.run(db.k.insertInto("items").values({ repo: "photocraft", number: 7, kind: "pr", state: "OPEN", author: "dev", created_at: at(0), head_oid: "a".repeat(40) }));
   await db.run(db.k.insertInto("settings").values({ key: "pipeline_login", value: "bot" }));
   const comment = (id: string, author: string, h: number, m: number, body: string) =>
     db.run(db.k.insertInto("comments").values({ repo: "photocraft", number: 7, id, kind: "comment", author, created_at: at(h, m), body, commit_oid: null }));
-  await comment("IC_kwABZQ", "maint", 1, 0, "@autocraft review");
-  await comment("c4", "bot", 2, 30, "AutoCraft's status comment");
+  await comment("IC_kwABZQ", "maint", 1, 0, "@add-auto review");
+  await comment("c4", "bot", 2, 30, "ADD Auto's status comment");
   await comment("c2", "kiri", 3, 0, "Nice catch on the zoom case.");
   await comment("c3", "dev", 3, 10, "Thanks, fixes are welcome.");
 
@@ -56,8 +57,8 @@ async function seed(): Promise<Db> {
 
   await db.run(k.insertInto("chat_conversations").values({ repo: "photocraft", number: 7, is_main: 1, title: "Review", created_at: at(1), created_by: "maint" }));
   await db.run(k.insertInto("chat_messages").values([
-    { conversation_id: 1, author: "maint", via: "github", kind: "said", body: "@autocraft review", payload: JSON.stringify({ url: "https://github.com/x/photocraft/pull/7#issuecomment-101" }), workflow_event_id: 1, turn_id: null, github_comment_id: 101, at: at(1) },
-    { conversation_id: 1, author: "autocraft", via: "autocraft", kind: "recommended", body: rec.text, payload: JSON.stringify({ workflowId: 1, rec, parts: plan }), workflow_event_id: null, turn_id: null, at: at(2, 20) },
+    { conversation_id: 1, author: "maint", via: "github", kind: "said", body: "@add-auto review", payload: JSON.stringify({ url: "https://github.com/x/photocraft/pull/7#issuecomment-101" }), workflow_event_id: 1, turn_id: null, github_comment_id: 101, at: at(1) },
+    { conversation_id: 1, author: "add-auto", via: "add-auto", kind: "recommended", body: rec.text, payload: JSON.stringify({ workflowId: 1, rec, parts: plan }), workflow_event_id: null, turn_id: null, at: at(2, 20) },
     { conversation_id: 1, author: "op", via: "dashboard", kind: "said", body: "weight high", payload: null, workflow_event_id: 2, turn_id: null, at: at(4) },
   ]));
 
@@ -83,7 +84,7 @@ test("the chat tells an item as bubbles, replies, work and folded GitHub and Dis
   assert.deepEqual(kinds(es), ["github", "said", "reply", "work", "work", "reply", "github", "discord", "said", "reply"]);
 
   const said = es.filter((e) => e.t === "said");
-  assert.deepEqual(said.map((e) => [e.login, e.via, e.body]), [["maint", "github", "@autocraft review"], ["op", "dashboard", "weight high"]]);
+  assert.deepEqual(said.map((e) => [e.login, e.via, e.body]), [["maint", "github", "@add-auto review"], ["op", "dashboard", "weight high"]]);
   const replies = es.filter((e) => e.t === "reply");
   assert.equal(replies[0]!.body, "Reviewing photocraft#7, then I'll come back with the result.", "the confirmation follows the command it answers");
   assert.equal(replies[2]!.body, "Weight set to high.");
@@ -100,8 +101,8 @@ test("the chat tells an item as bubbles, replies, work and folded GitHub and Dis
   const folded = github[1]!;
   assert.equal(folded.count, 2, "the two plain comments fold into one line");
   assert.ok(folded.lines.some((l) => l.includes("Nice catch")) && folded.lines.some((l) => l.includes("Thanks")));
-  assert.ok(!JSON.stringify(github).includes("status comment"), "AutoCraft's own comments are not GitHub activity");
-  assert.ok(!JSON.stringify(github).includes("@autocraft review"), "a command comment is a bubble, not GitHub activity");
+  assert.ok(!JSON.stringify(github).includes("status comment"), "ADD Auto's own comments are not GitHub activity");
+  assert.ok(!JSON.stringify(github).includes("@add-auto review"), "a command comment is a bubble, not GitHub activity");
 
   const discord = es.find((e) => e.t === "discord");
   assert.equal(discord?.t === "discord" && discord.links.length, 2, "two mentions close together collapse into one line; a row the key cannot open is left out");
@@ -121,7 +122,7 @@ test("the chat tells an item as bubbles, replies, work and folded GitHub and Dis
   for (const e of v.entries) {
     if (e.t === "said") assert.ok(e.login && e.at && e.body === "", "who and when stay, the words go");
     if (e.t === "reply") assert.ok(e.body === "" && e.findings.length === 0 && (e.ask === null || e.ask.question === ""));
-    if (e.t === "work") assert.ok(e.outcome === null && e.costUsd === null && e.detail.length === 0 && e.model === null && e.title === "AutoCraft work", "no model and no title from the prompt or a finding");
+    if (e.t === "work") assert.ok(e.outcome === null && e.costUsd === null && e.detail.length === 0 && e.model === null && e.title === "ADD Auto work", "no model and no title from the prompt or a finding");
   }
   assert.ok(v.entries.some((e) => e.t === "work"), "the work rows stay, without their outcomes");
   assert.ok(!JSON.stringify(v).includes("one problem is left") && !JSON.stringify(v).includes("weight high"));
@@ -166,7 +167,7 @@ test("a command list is stored only on items its sender may write to: never for 
   const res = await listCommand(db, send("maintainer", "hold: otherorg/photocraft#7, photocraft#7, photocraft#99"));
   const rows = await said("hold");
   assert.deepEqual(rows.map((r) => `${r.repo}#${r.number}`), ["photocraft#7"], "only the tracked item the maintainer may write to");
-  assert.equal((await db.all(k.selectFrom("chat_conversations").select("id").where("number", "=", 99))).length, 0, "no conversation for an item AutoCraft never read");
+  assert.equal((await db.all(k.selectFrom("chat_conversations").select("id").where("number", "=", 99))).length, 0, "no conversation for an item ADD Auto never read");
   const mine = res.items.find((o) => o.repo === "photocraft" && o.number === 7);
   assert.ok(mine && mine.outcome !== "run");
   assert.equal((JSON.parse(rows[0]!.payload ?? "{}") as { refusal?: string }).refusal, mine.line, "a refused command keeps its reply on the message");

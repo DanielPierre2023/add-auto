@@ -1,8 +1,8 @@
 // Stage 5, Review: CI refresh and the operator's `review again`. The review itself is
 // the Opus pass in opus.ts. Reads GitHub (checks); never writes to it.
 //
-//   autocraft-server checks --repo R
-//   autocraft-server review again REPO#N
+//   add-auto-server checks --repo R
+//   add-auto-server review again REPO#N
 import { Client, type Querier } from "../mirror.ts";
 import { refreshChecks } from "./checks.ts";
 import { rereadUnknown } from "../merge/mergeable.ts";
@@ -38,7 +38,7 @@ export const commands = {
     async run(args: string[]): Promise<void> {
       const m = /^([\w.-]+)#(\d+)$/.exec(args[1] ?? "");
       const by = args[2] === "--by" && args[3] ? args[3] : "cli";
-      if (args[0] !== "again" || !m || args.length !== (args[2] ? 4 : 2)) throw new Error("usage: autocraft-server review again <repo>#<number> [--by <login>]");
+      if (args[0] !== "again" || !m || args.length !== (args[2] ? 4 : 2)) throw new Error("usage: add-auto-server review again <repo>#<number> [--by <login>]");
       const db = await openDb();
       const open = await listItems(db, { repos: [m[1]!], numbers: [Number(m[2])], kind: "pr", states: ["OPEN"] }, "ref");
       if (!open.length) throw new Error(`${args[1]} is not an open pull request in the mirror`);

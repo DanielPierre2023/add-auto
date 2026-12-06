@@ -14,11 +14,11 @@ export function TimelineEvent({ id, lead, Icon, iconLabel, iconTone, at, actor, 
   Icon: PhosphorIcon;
   /** Names the kind for screen readers. */
   iconLabel?: string;
-  /** "ours" draws the icon in the accent colour: AutoCraft did it. */
+  /** "ours" draws the icon in the accent colour: ADD Auto did it. */
   iconTone?: "ours" | "person";
   at: string;
   actor: string;
-  /** "ours" tints AutoCraft steps and models; people stay plain. */
+  /** "ours" tints ADD Auto steps and models; people stay plain. */
   actorTone?: "ours" | "person";
   /** Formatted model cost, shown in the meta line; omitted when unknown. */
   cost?: string | null;

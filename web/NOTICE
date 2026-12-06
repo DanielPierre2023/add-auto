@@ -1,8 +1,13 @@
-Parts of src/ui/ (Button, Badge, Kbd variants), the ArtCraft logo mark in
-src/ui/atoms/Logo.tsx, the surface and accent tokens in src/styles/tokens.css and the
-control-corner and icon-sizing rules in src/styles/app.css are adapted from
-ArtCraft (https://github.com/storytold/artcraft, frontend/), licensed under
+Parts of src/ui/ (Button, Badge, Kbd variants), the surface and accent tokens in
+src/styles/tokens.css and the control-corner and icon-sizing rules in src/styles/app.css are
+adapted from ArtCraft (https://github.com/storytold/artcraft, frontend/), licensed under
 MIT OR Apache-2.0. Copyright the ArtCraft authors.
+
+The logo in src/ui/atoms/Logo.tsx and the files in public/ are the ADD mark of ADD Individual
+Solutions Ltd, which replaces the ArtCraft mark of the original AutoCraft. Its letters are outlines
+of Fraunces ExtraBold glyphs (Copyright 2020 The Fraunces Project Authors, SIL Open Font License
+1.1). public/add-auto-mark.svg is the plain mark; public/add-auto-mark.png (1024 px) carries the
+AUTO label.
 
 Fonts: Inter and Geist Mono via @fontsource, under the SIL Open Font License
 1.1 (see each package's LICENSE).

@@ -1,5 +1,5 @@
-// Copies a whole AutoCraft database between SQLite and Postgres, in either direction, and compares two databases by row
-// counts and digests. `autocraft-server db copy|verify` (src/db/cli.ts) runs these.
+// Copies a whole ADD Auto database between SQLite and Postgres, in either direction, and compares two databases by row
+// counts and digests. `add-auto-server db copy|verify` (src/db/cli.ts) runs these.
 //
 // A copy into Postgres applies src/schema.pg.sql without its triggers, copies every table in key order keeping rowid and
 // identity values, sets every identity sequence past the copied keys (or to SQLite's AUTOINCREMENT counter), then
@@ -363,7 +363,7 @@ export function pgSchemaWithoutTriggers(sql: string = pgSchemaSql()): string {
  */
 async function migratePgTarget(url: string): Promise<void> {
   const pg = await loadPg();
-  const client = new pg.Client({ connectionString: pgConnectionString(url), application_name: "autocraft-copy" });
+  const client = new pg.Client({ connectionString: pgConnectionString(url), application_name: "add-auto-copy" });
   await client.connect();
   try {
     const busy = (await client.query("SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND pid <> pg_backend_pid() AND state <> 'idle'")).rows[0]!.n as number;

@@ -1,5 +1,5 @@
 // S3-compatible object storage (Cloudflare R2, AWS S3, MinIO): AWS Signature Version 4 signing and the three object
-// requests AutoCraft needs (put, get, delete). Path-style URLs: `<endpoint>/<bucket>/<key>`. The secret and the signed
+// requests ADD Auto needs (put, get, delete). Path-style URLs: `<endpoint>/<bucket>/<key>`. The secret and the signed
 // headers are never logged.
 import { createHash, createHmac } from "node:crypto";
 

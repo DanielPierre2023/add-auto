@@ -1,0 +1,10 @@
+# Install next to add-auto-sync.service; enable the timer, not the service.
+[Unit]
+Description=Run the ADD Auto sync every minute
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=1min
+
+[Install]
+WantedBy=timers.target

@@ -11,7 +11,7 @@ import type { CratesFetcher } from "../src/verify/crates.ts";
 import { SCRATCH } from "./scratch.ts";
 import { connectDb, type Db } from "./helpers/raw-db.ts";
 
-process.env.AUTOCRAFT_DIFF_CACHE = join(SCRATCH, "diffs");
+process.env.ADD_AUTO_DIFF_CACHE = join(SCRATCH, "diffs");
 const HEAD = "a".repeat(40);
 const PATCH = "diff --git a/crates/a/src/lib.rs b/crates/a/src/lib.rs\n--- a/crates/a/src/lib.rs\n+++ b/crates/a/src/lib.rs\n@@ -1,1 +1,2 @@\n fn a() {}\n+fn b() {}\n";
 const job = (repo: string) => ({ step: "fixup", repo, number: 1, head: HEAD, base: HEAD, patch: PATCH });

@@ -3,7 +3,7 @@
 // the batch lands), pushed to the pipeline account's fork, opened as a PR at once and merged through the merge
 // command once upstream CI on the batch PR is green. Upstream CI is the only check of the combined tree.
 //
-//   autocraft-server merge-batches --repo R [--limit N]    (the runner's merge step calls runBatches)
+//   add-auto-server merge-batches --repo R [--limit N]    (the runner's merge step calls runBatches)
 //
 // One run advances every batch of the repo in flight, then starts the next batch when none is left. A red batch is
 // worked out without a model, cheapest first: checks that were red on the default branch at the base too blame no PR
@@ -75,7 +75,7 @@ export type BatchDeps = {
   /** Every git and gh command. */
   exec: Exec;
   querier: Querier;
-  /** Runs the merge command (`$AUTOCRAFT_MERGE_CMD`, default safe-merge). */
+  /** Runs the merge command (`$ADD_AUTO_MERGE_CMD`, default safe-merge). */
   run: (cmd: string, args: string[], appEnv?: Record<string, string>) => Promise<CommandResult>;
   mergeCommand: string;
   /** The head commit of the repo's default branch, or null. */

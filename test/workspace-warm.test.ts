@@ -25,7 +25,7 @@ import { SCRATCH } from "./scratch.ts";
 
 mkdirSync(SCRATCH, { recursive: true });
 const dir = mkdtempSync(join(SCRATCH, "workspace-warm-"));
-process.env.AUTOCRAFT_FIXUP_DIR = join(dir, "fixups");
+process.env.ADD_AUTO_FIXUP_DIR = join(dir, "fixups");
 const db = await connectDb(join(dir, "ws.db"));
 const REPO = "photocraft";
 await db.script(`INSERT INTO tracked_repos (name, pipeline) VALUES ('${REPO}', 1) ON CONFLICT DO NOTHING; INSERT INTO repos (name, visibility) VALUES ('${REPO}', 'public') ON CONFLICT DO NOTHING;
@@ -35,7 +35,7 @@ after(async () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-// AutoCraft's clone: the warm commit, then the base commit, which changes one source file.
+// ADD Auto's clone: the warm commit, then the base commit, which changes one source file.
 const git = (cwd: string, ...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8", env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null" } }).trim();
 const src = join(dir, "src");
 mkdirSync(join(src, "crates", "a"), { recursive: true });
@@ -119,7 +119,7 @@ const pass = async () => {
   await state.idle();
 };
 
-await createEnv(db, { id: "pods", label: "Pods", kind: "kubernetes", slots: 2, settings: { image: "autocraft:test", toolchainImages: { "rust-stable": IMAGE } } }, "op");
+await createEnv(db, { id: "pods", label: "Pods", kind: "kubernetes", slots: 2, settings: { image: "add-auto:test", toolchainImages: { "rust-stable": IMAGE } } }, "op");
 
 test("a workspace whose repo has a warm version on a node starts warm on that node; another Cargo.lock starts it cold", async () => {
   const checkout = ciCheckout(REPO)!;
@@ -133,9 +133,9 @@ test("a workspace whose repo has a warm version on a node starts warm on that no
   const copy = (spec.initContainers as { name: string; env: { name: string; value: string }[] }[]).find((c) => c.name === WARM_COPY_CONTAINER);
   assert.ok(copy, "warm-copy runs before the workspace");
   const env = Object.fromEntries(copy.env.map((e) => [e.name, e.value]));
-  assert.equal(env.AUTOCRAFT_WARM_COMMIT, WARM);
-  assert.equal(env.AUTOCRAFT_WARM_SAME_LOCK, "1", "a target on the volume needs the same Cargo.lock");
-  assert.equal(env.AUTOCRAFT_WARM_CARGO_LOCK, sha256(LOCK));
+  assert.equal(env.ADD_AUTO_WARM_COMMIT, WARM);
+  assert.equal(env.ADD_AUTO_WARM_SAME_LOCK, "1", "a target on the volume needs the same Cargo.lock");
+  assert.equal(env.ADD_AUTO_WARM_CARGO_LOCK, sha256(LOCK));
   assert.ok(spec.volumes.some((v: any) => v.persistentVolumeClaim?.claimName === "craft-warm-node-b" && v.persistentVolumeClaim.readOnly), "the node's warm claim, which pins the pod there");
   const main = spec.containers[0];
   const mainEnv = Object.fromEntries((main.env as { name: string; value: string }[]).map((e) => [e.name, e.value]));

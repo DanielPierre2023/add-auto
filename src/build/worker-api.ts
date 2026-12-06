@@ -1,4 +1,4 @@
-// The worker API: a listener of its own in the runner process (AUTOCRAFT_WORKER_LISTEN,
+// The worker API: a listener of its own in the runner process (ADD_AUTO_WORKER_LISTEN,
 // default 127.0.0.1:8981), separate from the dashboard. Workers authenticate with a bearer
 // key; every call refreshes the environment's heartbeat. Bodies are size-capped and
 // everything a worker sends is stored as data, never executed, rendered or put in a prompt.
@@ -31,7 +31,7 @@ export const JSON_LIMIT = 4 * MAX_CHUNK_BYTES;
 
 export type WorkerServerOptions = {
   db: Db;
-  /** host:port; default AUTOCRAFT_WORKER_LISTEN or 127.0.0.1:8981 (port 0 picks a free one). */
+  /** host:port; default ADD_AUTO_WORKER_LISTEN or 127.0.0.1:8981 (port 0 picks a free one). */
   listen?: string;
   log?: (line: string) => void;
   /** Calls a key may make: a burst and a refill per second. */

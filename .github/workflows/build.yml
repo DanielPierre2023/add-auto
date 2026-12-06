@@ -1,0 +1,49 @@
+name: Build
+
+# ADD Auto's checks: the service's type and generated-file checks, its test suite and the
+# dashboard build. No container image is built or published, and no secret is used.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Checks and tests (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install pnpm
+        run: npm install -g pnpm@11.28.10
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm -C web install --frozen-lockfile
+      - name: Type and generated-file checks
+        run: pnpm check
+      - name: Tests
+        run: pnpm test
+      # The summary names only the failing files; the test runner keeps each failure's output in a file.
+      - name: Failing tests in full
+        if: failure()
+        run: |
+          for f in /tmp/add-auto-test-*/spec.log; do
+            [ -f "$f" ] && sed -n '/failing tests:/,$p' "$f"
+          done
+      # As deploy/container/Dockerfile builds it.
+      - name: Dashboard build
+        run: pnpm -C web exec vite build --outDir dist --emptyOutDir

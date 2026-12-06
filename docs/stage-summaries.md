@@ -48,7 +48,7 @@
 
 ## Starting and answering
 
-**What.** A maintainer starts an item with a command (review, fix-up, implement or merge), and answers one recommendation when AutoCraft comes back.
+**What.** A maintainer starts an item with a command (review, fix-up, implement or merge), and answers one recommendation when ADD Auto comes back.
 
 **When.** Whenever someone picks an item. Small bug fixes that pass the merge rule start by themselves.
 
@@ -56,7 +56,7 @@
 
 **You see.** The recommendation on GitHub, Discord, the item page and in your agent.
 
-**Can go wrong.** Text that is not fully understood runs nothing; AutoCraft answers with what it read.
+**Can go wrong.** Text that is not fully understood runs nothing; ADD Auto answers with what it read.
 
 ## Label
 
@@ -134,7 +134,7 @@
 
 **What.** A second Opus review of a merge, reading what landed.
 
-**When.** Once per merge that nobody approved, or whose code AutoCraft changed after the approval, oldest first. A pull request that merged as a person approved it gets none.
+**When.** Once per merge that nobody approved, or whose code ADD Auto changed after the approval, oldest first. A pull request that merged as a person approved it gets none.
 
 **Model.** Opus.
 

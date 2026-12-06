@@ -136,7 +136,7 @@ export async function stallNotices(db: Db, v: RemoteView, calls: readonly Stalle
     const line = runnerLine(room, repo, connect, undefined, whose);
     const told = runnerLine(room, repo, connect);
     if (!line || (told && events.get(`${wf.repo}#${wf.number}`)?.at(-1)?.line?.includes(told))) continue;
-    out.push({ repo: wf.repo, number: wf.number, author: CHAT_AUTHOR, via: "autocraft", kind: "notice", body: line, payload: { workflowId: id, reason }, workflowId: id });
+    out.push({ repo: wf.repo, number: wf.number, author: CHAT_AUTHOR, via: "add-auto", kind: "notice", body: line, payload: { workflowId: id, reason }, workflowId: id });
   }
   return await recordNotices(db, out);
 }

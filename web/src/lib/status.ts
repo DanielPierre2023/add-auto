@@ -9,7 +9,7 @@ export const IMPLEMENTATION_STATE: Record<ImplementationStateName, { label: stri
   asked: { label: "Question asked", tone: "warn" },
   planned: { label: "Planned", tone: "accent" },
   implementing: { label: "Writing the change", tone: "accent" },
-  checking: { label: "AutoCraft's checks", tone: "accent" },
+  checking: { label: "ADD Auto's checks", tone: "accent" },
   fixing: { label: "Follow-up on findings", tone: "accent" },
   opening: { label: "Opening the PR", tone: "accent" },
   "pr-opened": { label: "PR opened", tone: "ok" },
@@ -21,7 +21,7 @@ export const IMPLEMENTATION_STATE: Record<ImplementationStateName, { label: stri
   cancelled: { label: "Cancelled", tone: "neutral" },
 };
 
-/** AutoCraft's state on an item as its status line draws it: icon, colour, icon weight and the word a screen reader hears. */
+/** ADD Auto's state on an item as its status line draws it: icon, colour, icon weight and the word a screen reader hears. */
 export const ITEM_CHAT_STATE: Record<ItemChatState, { icon: PhosphorIcon; tone: string; weight: "fill" | "bold" | "regular"; word: string }> = {
   running: { icon: CircleNotchIcon, tone: "text-accent-ink animate-spin", weight: "bold", word: tk("running") },
   waiting: { icon: ChatCircleDotsIcon, tone: "text-warn", weight: "fill", word: tk("waiting") },

@@ -16,7 +16,7 @@ export const branchOf = async (db: Db, repo: string): Promise<string> =>
 
 /** The pipeline account's fork of the repo as owner/name, created when missing; the base repo itself for a repo on the app identity. */
 export async function forkOf(w: Writer, g: GuardedRepo, run: Exec, login: string, repo: string, details: Record<string, unknown> = {}): Promise<string> {
-  // The GitHub App has no account to own a fork: its autocraft/* branches live in the base repository.
+  // The GitHub App has no account to own a fork: its add-auto/* branches live in the base repository.
   if (identityFor(g) === "app" && await githubIdentity(w.db) === "app") return slugOf(repo);
   const find = async (): Promise<string | null> => {
     const r = await run("gh", ["api", `repos/${slugOf(repo)}/forks?per_page=100`, "--jq", `.[] | select(.owner.login == "${login}") | .full_name`]);

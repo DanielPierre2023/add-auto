@@ -34,7 +34,7 @@ export function byteCap(max: number): Transform {
   });
 }
 
-export const signedText = (key: string, r: Pick<Remote, "commit" | "sha256" | "stored" | "bytes">) => Buffer.from(`autocraft-warm-v1\n${key}\n${r.commit}\n${r.sha256}\n${r.stored}\n${r.bytes}`);
+export const signedText = (key: string, r: Pick<Remote, "commit" | "sha256" | "stored" | "bytes">) => Buffer.from(`add-auto-warm-v1\n${key}\n${r.commit}\n${r.sha256}\n${r.stored}\n${r.bytes}`);
 
 function validRemote(r: unknown): r is Remote {
   const o = r as Record<string, unknown>;

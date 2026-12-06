@@ -14,10 +14,10 @@ test("a regression test is named after its item, in the patch and in the cargo t
   const p = parsePlanReply(reply, "app#14", crates, "bugfix");
   assert.ok(p.ok && p.plan.kind === "regression");
   if (!p.ok || p.plan.kind !== "regression") return;
-  assert.equal(p.plan.patch, patchFor("crates/x", "autocraft_regression_14", "#[test]\nfn t() {}\n"));
-  assert.match(p.plan.patch, /^diff --git a\/crates\/x\/tests\/autocraft_regression_14\.rs /);
+  assert.equal(p.plan.patch, patchFor("crates/x", "add_auto_regression_14", "#[test]\nfn t() {}\n"));
+  assert.match(p.plan.patch, /^diff --git a\/crates\/x\/tests\/add_auto_regression_14\.rs /);
   const steps = tasksFor(p.plan, { repo: "app", number: 14, head: "h", base: "b" })[0]!.plan;
-  assert.deepEqual(steps.find((s) => s.name === "test")!.cmd.slice(-2), ["--test", "autocraft_regression_14"]);
+  assert.deepEqual(steps.find((s) => s.name === "test")!.cmd.slice(-2), ["--test", "add_auto_regression_14"]);
 });
 
 test("a refused patch reports the error lines of git apply, not its progress line", async () => {
@@ -28,7 +28,7 @@ test("a refused patch reports the error lines of git apply, not its progress lin
     execFileSync("git", ["init", "-q", join(dir, "r")]);
     writeFileSync(join(dir, "r", "a.rs"), "x\n");
     g("add", "."); g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "m");
-    const patch = patchFor(".", "autocraft_regression_1", "y").replace("tests/autocraft_regression_1.rs", "a.rs").replaceAll("tests/autocraft_regression_1.rs", "a.rs");
+    const patch = patchFor(".", "add_auto_regression_1", "y").replace("tests/add_auto_regression_1.rs", "a.rs").replaceAll("tests/add_auto_regression_1.rs", "a.rs");
     const r = await new Git(exec, dir, "r/.git").applyToTree("HEAD", patch, join(dir, "idx"));
     assert.ok(!r.ok);
     if (!r.ok) assert.match(r.reason, /^git apply --check: a\.rs: already exists in index/);

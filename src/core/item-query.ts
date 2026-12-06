@@ -7,7 +7,7 @@
 import type { StepName } from "../workflow/status.ts";
 
 export type QueryKey =
-  | "type" | "state" | "label" | "priority" | "area" | "author" | "repo" | "kind" | "size" | "discord" | "has" | "ci" | "review" | "autocraft" | "step" | "flag" | "items";
+  | "type" | "state" | "label" | "priority" | "area" | "author" | "repo" | "kind" | "size" | "discord" | "has" | "ci" | "review" | "add-auto" | "step" | "flag" | "items";
 
 /** One qualifier: all its values are alternatives; `not` negates the whole term. Values are normalised (see VALUES). */
 export type QueryTerm = { key: QueryKey; values: string[]; not: boolean };
@@ -42,7 +42,7 @@ export const KINDS: Record<string, string> = {
 };
 export const KIND_NAMES: Record<string, string> = Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [v, k]));
 /** `author`: the work waits for the item's author (a PR's push, an issue reporter's answer). */
-export const AUTOCRAFT_STATES = ["running", "waiting", "author", "stopped", "held", "backlog", "done", "none"] as const;
+export const ADD_AUTO_STATES = ["running", "waiting", "author", "stopped", "held", "backlog", "done", "none"] as const;
 /**
  * `step:` values: the step a live workflow is at, by a short name, and the step as the workflow stores it (src/workflow/status.ts
  * StepName). `recommend` is an item back with its recommendation.
@@ -113,7 +113,7 @@ function value(key: QueryKey, raw: string): string | null {
     case "has": return (HAS as readonly string[]).includes(lower) ? lower : null;
     case "ci": return (CI_STATES as readonly string[]).includes(lower) ? lower : lower === "success" ? "green" : lower === "failure" ? "red" : null;
     case "review": return lower === "clean" ? lower : null;
-    case "autocraft": return (AUTOCRAFT_STATES as readonly string[]).includes(lower) ? lower : null;
+    case "add-auto": return (ADD_AUTO_STATES as readonly string[]).includes(lower) ? lower : null;
     case "step": return Object.hasOwn(STEPS, lower) ? lower : lower === "fixup" ? "fix-up" : null;
     case "flag": return (FLAGS as readonly string[]).includes(lower) ? lower : null;
     case "area": return lower === "none" ? "none" : v;
@@ -146,7 +146,7 @@ function isTerm(v: string): { key: QueryKey; value: string } | null {
 
 const ALIASES: Record<string, QueryKey> = {
   type: "type", state: "state", label: "label", priority: "priority", area: "area", author: "author", repo: "repo", kind: "kind", size: "size",
-  discord: "discord", has: "has", ci: "ci", review: "review", autocraft: "autocraft", step: "step", items: "items",
+  discord: "discord", has: "has", ci: "ci", review: "review", "add-auto": "add-auto", step: "step", items: "items",
 };
 
 export function parseItemQuery(q: string): ItemQuery {
@@ -280,9 +280,9 @@ export const PRESETS: readonly Preset[] = [
   { id: "discord", label: "On Discord", query: "is:open discord:mentioned sort:discord" },
   { id: "bugs", label: "Bugs to fix", query: "is:issue is:open kind:bug priority:P0,P1 no:pr sort:priority" },
   { id: "ready", label: "Ready to merge", query: "is:pr is:open ci:green review:clean is:approved" },
-  { id: "running", label: "AutoCraft working", query: "is:open autocraft:running" },
-  { id: "waiting", label: "Waiting on a person", query: "is:open autocraft:waiting" },
-  { id: "author", label: "Waiting for the author", query: "is:open autocraft:author" },
+  { id: "running", label: "ADD Auto working", query: "is:open add-auto:running" },
+  { id: "waiting", label: "Waiting on a person", query: "is:open add-auto:waiting" },
+  { id: "author", label: "Waiting for the author", query: "is:open add-auto:author" },
   { id: "outside", label: "Outside contributors waiting", query: "is:open is:outside no:response sort:created-asc" },
   { id: "duplicates", label: "Duplicates", query: "is:open is:duplicate" },
   { id: "mine", label: "Mine", query: "is:mine" },

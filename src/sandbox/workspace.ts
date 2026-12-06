@@ -129,7 +129,7 @@ export async function workspaceCheckouts(db: Db, log: (line: string) => void = c
   return out;
 }
 
-/** The workspace for a call, or none when AUTOCRAFT_WORKSPACE=off. */
+/** The workspace for a call, or none when ADD_AUTO_WORKSPACE=off. */
 export async function defaultWorkspace(db: Db): Promise<{ name: string; dir: string }[]> {
   if (envVar("WORKSPACE") === "off") return [];
   try { return await workspaceCheckouts(db); } catch { return []; }

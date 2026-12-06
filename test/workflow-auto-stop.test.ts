@@ -1,5 +1,5 @@
 // A PR the automatic merge rule took up and stopped for a person's judgement comes back with a recommendation that asks nobody: its
-// state line says why it stopped and what AutoCraft would do, and whoever answers takes it over; a wait that clears by itself makes no question.
+// state line says why it stopped and what ADD Auto would do, and whoever answers takes it over; a wait that clears by itself makes no question.
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import { decidePr } from "../src/core/decide.ts";

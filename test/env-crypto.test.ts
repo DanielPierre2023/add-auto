@@ -4,9 +4,9 @@ import { test } from "node:test";
 import { TokenBox } from "../src/dash/server/crypto.ts";
 import { envVar } from "../src/env.ts";
 
-test("envVar prefers AUTOCRAFT_ and falls back to CRAFT_AUTO_", () => {
+test("envVar prefers ADD_AUTO_ and falls back to CRAFT_AUTO_", () => {
   assert.equal(envVar("X", { CRAFT_AUTO_X: "old" }), "old");
-  assert.equal(envVar("X", { AUTOCRAFT_X: "new", CRAFT_AUTO_X: "old" }), "new");
+  assert.equal(envVar("X", { ADD_AUTO_X: "new", CRAFT_AUTO_X: "old" }), "new");
   assert.equal(envVar("X", {}), undefined);
 });
 

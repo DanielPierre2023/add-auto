@@ -48,7 +48,7 @@ export const MAX_TOKENS = 256;
 export function modelCacheDir(env: NodeJS.ProcessEnv = process.env): string {
   const given = envVar("MODEL_CACHE", env);
   if (given) return given;
-  return join(env.XDG_CACHE_HOME || join(homedir(), ".cache"), "autocraft/models");
+  return join(env.XDG_CACHE_HOME || join(homedir(), ".cache"), "add-auto/models");
 }
 
 export function modelName(env: NodeJS.ProcessEnv = process.env): string {

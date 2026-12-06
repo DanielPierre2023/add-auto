@@ -1,8 +1,8 @@
-# Contributing to AutoCraft
+# Contributing to ADD Auto
 
 ## Project Structure
 
-AutoCraft uses a TypeScript backend with a SQLite database and a separate web frontend. Refer to the [README](README.md) for setup, [pipeline documentation](docs/pipeline.md) for stage details, and [operations](docs/operations.md) for running the service.
+ADD Auto uses a TypeScript backend with a SQLite database and a separate web frontend. Refer to the [README](README.md) for setup, [pipeline documentation](docs/pipeline.md) for stage details, and [operations](docs/operations.md) for running the service.
 
 Key directories:
 - `src/cli.ts`: CLI entry point.

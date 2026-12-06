@@ -4,7 +4,7 @@ import { queryDb } from "../../db/query-db.ts";
 import * as kx from "../../db/kx.ts";
 import type { RefKey } from "./types.ts";
 
-const DEFAULT_OWNER = "storytold";
+const DEFAULT_OWNER = "DanielPierre2023";
 /** Author associations whose open PRs on one shared branch make that branch shared rather than one contributor's. */
 const TRUSTED = ["OWNER", "MEMBER", "COLLABORATOR"];
 

@@ -33,7 +33,7 @@ test("stop on the PR of an implement workflow halts the issue's workflow, its me
     const e = (await eventsOf(w.db, "app", 7)).at(-1)!;
     assert.deepEqual([e.kind, e.workflowId, e.via], ["stopped", wf!.id, via]);
     assert.match(e.line!, /app#8/, "where it was said");
-    await w.db.run(w.db.k.updateTable("main.items").set({ url: "https://github.com/storytold/app/issues/7" }).where("number", "=", 7));
+    await w.db.run(w.db.k.updateTable("main.items").set({ url: "https://github.com/DanielPierre2023/app/issues/7" }).where("number", "=", 7));
     assert.match((await statusDue(w.db, "app")).find((d) => d.number === 7)!.line, /Held by mira/, "the issue's status comment says so");
     assert.deepEqual(await workflowHistory(w.db, "app", 8), [], "the PR gets no workflow");
     assert.equal((await send(w, "stop", 8)).outcome, "refused", "nothing is left running");
