@@ -37,6 +37,13 @@ jobs:
         run: pnpm check
       - name: Tests
         run: pnpm test
+      # The summary names only the failing files; the test runner keeps each failure's output in a file.
+      - name: Failing tests in full
+        if: failure()
+        run: |
+          for f in /tmp/add-auto-test-*/spec.log; do
+            [ -f "$f" ] && sed -n '/failing tests:/,$p' "$f"
+          done
       # As deploy/container/Dockerfile builds it.
       - name: Dashboard build
         run: pnpm -C web exec vite build --outDir dist --emptyOutDir
