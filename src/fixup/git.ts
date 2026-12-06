@@ -75,6 +75,9 @@ export const GIT_ENV = { GIT_LFS_SKIP_SMUDGE: "1", GIT_TERMINAL_PROMPT: "0", GIT
 /** GIT_DIR for the bare repository `dir`: the repository is given, not discovered. */
 export const gitDirEnv = (dir: string): { GIT_DIR: string } => ({ GIT_DIR: resolve(dir) });
 
+/** The `init` under way in each bare repository of this process, by directory. */
+const inits = new Map<string, Promise<void>>();
+
 export class Git {
   readonly dir: string;
   private run: Exec;
@@ -110,10 +113,18 @@ export class Git {
   }
 
   async init(): Promise<void> {
-    mkdirSync(this.dir, { recursive: true });
-    // GIT_DIR names the directory, so rev-parse succeeds only when it holds a repository.
-    const r = await this.git(["rev-parse", "--git-dir"]);
-    if (r.code !== 0) await this.must(["init", "--bare", "--quiet", "."]);
+    // One at a time per directory: sessions of one job start together, and two `git init` in one new directory fail on
+    // each other's files ("cannot copy ... File exists").
+    const before = inits.get(this.dir);
+    const mine = (async () => {
+      await before?.catch(() => undefined);
+      mkdirSync(this.dir, { recursive: true });
+      // GIT_DIR names the directory, so rev-parse succeeds only when it holds a repository.
+      const r = await this.git(["rev-parse", "--git-dir"]);
+      if (r.code !== 0) await this.must(["init", "--bare", "--quiet", "."]);
+    })();
+    inits.set(this.dir, mine);
+    try { await mine; } finally { if (inits.get(this.dir) === mine) inits.delete(this.dir); }
   }
 
   /** Fetches the PR's head (`refs/pull/N/head` of the base repo) and returns the commit it points at. */
