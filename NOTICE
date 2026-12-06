@@ -1,0 +1,25 @@
+ADD Auto
+Copyright (c) 2026 ADD Individual Solutions Ltd (modifications).
+
+ADD Auto is a modified version of AutoCraft (https://github.com/storytold/autocraft).
+AutoCraft: Copyright (c) 2026 the AutoCraft contributors.
+Changes by ADD Individual Solutions Ltd: renamed the product, its programs, settings, services,
+labels, branches and commands to ADD Auto; made DanielPierre2023 the default repository owner and
+ADD's repositories the ones a new database tracks; replaced the ArtCraft mark in the dashboard
+with the ADD mark; replaced the image-publishing workflows with a checks-only workflow.
+ADD Auto is not made or endorsed by the ArtCraft Team.
+
+Licensed under the MIT License or the Apache License, Version 2.0, at your option
+(LICENSE-MIT, LICENSE-APACHE).
+
+The ADD mark (web/public/add-auto-mark.svg, web/public/add-auto-mark.png and
+web/src/ui/atoms/Logo.tsx) draws its letters from Fraunces ExtraBold, Copyright 2020 The Fraunces
+Project Authors (https://github.com/undercasetype/Fraunces), SIL Open Font License 1.1, as
+outlines; no font file is bundled for it.
+
+Parts of the dashboard are adapted from ArtCraft; see web/NOTICE.
+
+Trademarks
+"ADD" and the ADD mark are ADD Individual Solutions Ltd's. "ArtCraft" and "AutoCraft" are named
+only to say where this software comes from. The licences above do not grant the right to use any
+of these names or marks.
