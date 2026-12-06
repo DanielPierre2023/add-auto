@@ -9,14 +9,14 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ALL_TOOL_NAMES, TOOLS } from "../src/dash/mcp/index.ts";
-import { CLI_COMMANDS, MCP_ONLY, parseToolArgs } from "../worker/autocraft.mjs";
+import { CLI_COMMANDS, MCP_ONLY, parseToolArgs } from "../worker/add-auto.mjs";
 
-const WORKER = new URL("../worker/autocraft.mjs", import.meta.url).pathname;
+const WORKER = new URL("../worker/add-auto.mjs", import.meta.url).pathname;
 
 test("every server tool has a command or is listed as MCP-only, and every command names a server tool", () => {
   const mapped = new Set(CLI_COMMANDS.map((c) => c.tool));
   const missing = ALL_TOOL_NAMES.filter((n) => !mapped.has(n) && !MCP_ONLY.includes(n));
-  assert.deepEqual(missing, [], "add a command to CLI_COMMANDS in worker/autocraft.mjs, or the tool to MCP_ONLY");
+  assert.deepEqual(missing, [], "add a command to CLI_COMMANDS in worker/add-auto.mjs, or the tool to MCP_ONLY");
   assert.deepEqual([...mapped, ...MCP_ONLY].filter((n) => !ALL_TOOL_NAMES.includes(n)), []);
 });
 
@@ -24,9 +24,9 @@ async function cli(url: string | null, args: string[]) {
   const dir = mkdtempSync(join(tmpdir(), "ac-layout-"));
   try {
     if (url) {
-      mkdirSync(join(dir, "autocraft-runner"), { recursive: true });
-      writeFileSync(join(dir, "autocraft-runner", "credentials.json"), JSON.stringify({ server: url, credential: "acrun_test", state: "approved", label: "t" }));
-      writeFileSync(join(dir, "autocraft-runner", "config.json"), JSON.stringify({ server: url }));
+      mkdirSync(join(dir, "add-auto-runner"), { recursive: true });
+      writeFileSync(join(dir, "add-auto-runner", "credentials.json"), JSON.stringify({ server: url, credential: "acrun_test", state: "approved", label: "t" }));
+      writeFileSync(join(dir, "add-auto-runner", "config.json"), JSON.stringify({ server: url }));
     }
     const p = spawn(process.execPath, [WORKER, ...args], { env: { ...process.env, XDG_CONFIG_HOME: dir, XDG_CACHE_HOME: dir } });
     let out = "", err = "";
@@ -85,7 +85,7 @@ test("help prints the grouped overview; --all adds the task commands", async () 
   assert.equal(r.code, 0);
   const headings = r.out.split("\n").filter((l) => /^[A-Z][a-z]+( [a-z]+)*$/.test(l));
   assert.deepEqual(headings, ["Setup", "Runner", "Merge queue", "Model calls", "Settings", "Items", "Other"]);
-  assert.match(r.out, /^ {2}autocraft do <item> "<command>" /m);
-  assert.doesNotMatch(r.out, /autocraft work/);
-  assert.match((await cli(null, ["help", "--all"])).out, /^Task commands[^\n]*\n {2}autocraft work /m);
+  assert.match(r.out, /^ {2}add-auto do <item> "<command>" /m);
+  assert.doesNotMatch(r.out, /add-auto work/);
+  assert.match((await cli(null, ["help", "--all"])).out, /^Task commands[^\n]*\n {2}add-auto work /m);
 });

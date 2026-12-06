@@ -1,4 +1,4 @@
-// Recently merged: the pull requests AutoCraft merged lately (its merge step or a merged batch) in the project or in every repo, newest first.
+// Recently merged: the pull requests ADD Auto merged lately (its merge step or a merged batch) in the project or in every repo, newest first.
 import { useQuery } from "../../api/client";
 import type { MaintainItemRow } from "../../api/types";
 import { Badge } from "../../ui/atoms/Badge";
@@ -17,7 +17,7 @@ const HOW: Record<NonNullable<MaintainItemRow["merged"]>["how"], [string, string
 };
 
 const COLUMNS: WorkableColumn[] = [
-  { id: "how", label: "How", width: "120px", hint: "How AutoCraft merged it" },
+  { id: "how", label: "How", width: "120px", hint: "How ADD Auto merged it" },
   { id: "author", label: "Author", width: "140px" },
   { id: "merged", label: "Merged", width: "116px" },
 ];
@@ -30,7 +30,7 @@ export function RecentlyMerged({ repo }: { repo: string | null }) {
       <ErrorLine error={error?.message} className="mt-3" />
       {data && (
         <p className="mt-4 text-sm text-ink/60">
-          {total === 0 ? "AutoCraft has not merged a PR here yet." : <>The PRs AutoCraft merged, newest first{total > data.rows.length ? `: the last ${num(data.rows.length)} of ${num(total)}` : ""}.</>}
+          {total === 0 ? "ADD Auto has not merged a PR here yet." : <>The PRs ADD Auto merged, newest first{total > data.rows.length ? `: the last ${num(data.rows.length)} of ${num(total)}` : ""}.</>}
         </p>
       )}
       {data && data.rows.length > 0 && (

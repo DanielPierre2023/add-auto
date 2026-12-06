@@ -10,7 +10,7 @@
 // Every item a person started, issue or PR, gets the comment as soon as it starts, built from the workflow's lines (src/workflow/status.ts): where it stands, who started,
 // approved, answered or held it, its steps, its place in the merge queue, its numbered parts, the open recommendation and who it asks
 // (plain logins, no mention: an edit notifies nobody anyway). A row only the automatic merge rule started asks nobody: its state line
-// says why it stopped and what AutoCraft would do. A quiet PR's comment carries no parts, recommendation or blocker reason. Items nobody started keep the line above; one that was held
+// says why it stopped and what ADD Auto would do. A quiet PR's comment carries no parts, recommendation or blocker reason. Items nobody started keep the line above; one that was held
 // before anyone started it has no steps, and its comment says so once nobody holds it any more.
 import { commentStatuses, type PublicStatus, type PublicStep } from "../public/status.ts";
 import { guardRepo } from "../core/guard.ts";
@@ -38,7 +38,7 @@ import { answerHow, givenUp, PING_TRIES, pingable, pingBody, pingDue, PRODUCED_M
 
 export const ACTOR = "pr-status";
 /** Ends every status comment, so the comment is found again on GitHub when the stored row is missing. */
-export const MARKER = "<!-- autocraft:pr-status -->";
+export const MARKER = "<!-- add-auto:pr-status -->";
 /** Places up to this one are shown exactly; later ones as "N or more PRs ahead". */
 export const QUEUE_EXACT = 10;
 const HISTORY_MAX = 8;
@@ -237,7 +237,7 @@ export async function statusDueIn(db: Db, repos: readonly string[], now: number 
     const ended = status.step === "Merged" || status.step === "Closed";
     const w = started.get(n);
     if (!inScope.has(n) && !w?.open && !ended) {
-      if (w === undefined && prev && isWorkflowText(prev.line)) (out.get(repo) ?? out.set(repo, []).get(repo)!).push({ number: n, facts: { status }, line: t("Not held any more. AutoCraft has no work on it."), prev, edit: true, released: true });
+      if (w === undefined && prev && isWorkflowText(prev.line)) (out.get(repo) ?? out.set(repo, []).get(repo)!).push({ number: n, facts: { status }, line: t("Not held any more. ADD Auto has no work on it."), prev, edit: true, released: true });
       continue;
     }
     const open = status.queue ? batches.get(`open:${key}`) : undefined;

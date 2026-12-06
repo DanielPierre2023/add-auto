@@ -23,7 +23,7 @@ import type { Db } from "../db/index.ts";
 export type ExecState = ActionState;
 export { ACTION_WAITS as WAITING };
 
-export const SIGN_IN_REASON = "Sign in to let AutoCraft finish this as you";
+export const SIGN_IN_REASON = "Sign in to let ADD Auto finish this as you";
 export const noWriteReason = (repo: string): string => `You have no write access to ${slugOf(repo)}`;
 
 /** Sets the state shown on the action. The module writes nothing when it is already that, so the planner is not woken for nothing. */

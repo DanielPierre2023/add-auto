@@ -27,7 +27,7 @@ export type EvalInput = {
   evidence: { id: string; at: string; note: string; ref?: string }[];
   /** The previous investigation of the same cause, when there was one. */
   earlier: { verdict: string; cause: string } | null;
-  /** Where the call may read the AutoCraft source inside the sandbox; not part of the quoted JSON. */
+  /** Where the call may read the ADD Auto source inside the sandbox; not part of the quoted JSON. */
   repo_dir?: string;
   repo_docs?: boolean;
 };
@@ -43,14 +43,14 @@ export type EvalFinding = {
 
 export const EVAL_FIELDS = "key (the cause key), detector, rule (what the detector looks for), summary, first_seen and last_seen (UTC), seen (distinct pieces of evidence so far), evidence (the newest pieces: id such as job:9, call:45, wf:12 (a started item's workflow), audit:777 (an audit row), check:<id> (a health check), the time, one line, and the item as repo#number where it names one; private repositories show as private-repo-N) and earlier (the verdict and cause of the previous investigation of this cause, or null)";
 
-export const EVAL_TEMPLATE = `You investigate a pattern that AutoCraft's hourly self-evaluation found in its own production records. AutoCraft is a TypeScript service (Node, SQLite or Postgres) that runs a staged pipeline over GitHub issues and pull requests: sync, triage, review, fix-up, verify, merge, with model calls on maintainers' Task Runners. Its pipeline is described in docs/pipeline.md and its stopping conditions in the code under src/core, src/workflow and src/runner.
+export const EVAL_TEMPLATE = `You investigate a pattern that ADD Auto's hourly self-evaluation found in its own production records. ADD Auto is a TypeScript service (Node, SQLite or Postgres) that runs a staged pipeline over GitHub issues and pull requests: sync, triage, review, fix-up, verify, merge, with model calls on maintainers' Task Runners. Its pipeline is described in docs/pipeline.md and its stopping conditions in the code under src/core, src/workflow and src/runner.
 
 A deterministic detector grouped the evidence below under one cause key. Your job:
 1. Find in the code why this happens. {{repo_access}} Follow the path from the records to the code that decides it: the step, the wait or the rule. Open every file you cite and check the line shows what you say.
 2. Decide whether it is a real defect (a loop, a stall nobody is asked about, work that repeats without progress, a write that keeps failing, a cost far above what the work needs) or behaviour the design intends (a documented wait for a person, a daily cap, a backoff that ends on its own). real_defect is false for intended behaviour; say in cause which rule makes it intended.
 3. Propose the smallest change that removes the cause, in the code's own terms (file, function, the condition to change). Prefer ending a loop or asking a person over adding a timer.
 
-title, cause, the evidence entries and fix are posted as a public issue on the AutoCraft repository, where maintainers decide what to do. Rules for them:
+title, cause, the evidence entries and fix are posted as a public issue on the ADD Auto repository, where maintainers decide what to do. Rules for them:
 - Plain and factual: what happens, why (path:line), and the fix.
 - Every claim about the code names its path:line in evidence; evidence[].where is exactly "path:line" (a path in the repository and a line number).
 - No URLs, host names, logins, e-mail addresses, secrets or tokens. Name records only by the ids given (job 9, call 45). Never guess what a private-repo-N is.

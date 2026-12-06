@@ -1,9 +1,9 @@
-// `autocraft-server db copy|verify`: whole-database copies between SQLite and Postgres, and digest comparisons.
+// `add-auto-server db copy|verify`: whole-database copies between SQLite and Postgres, and digest comparisons.
 import { parseArgs } from "node:util";
 
 const USAGE = `usage:
-  autocraft-server db copy --from <sqlite path|postgres url> --to <sqlite path|postgres url> [--verify] [--batch N] [--replace] [--skip-extra]
-  autocraft-server db verify --from <...> --to <...> [--batch N] [--skip-extra]`;
+  add-auto-server db copy --from <sqlite path|postgres url> --to <sqlite path|postgres url> [--verify] [--batch N] [--replace] [--skip-extra]
+  add-auto-server db verify --from <...> --to <...> [--batch N] [--skip-extra]`;
 
 export const commands = {
   db: {

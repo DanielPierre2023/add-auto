@@ -1,4 +1,4 @@
-// `autocraft-server worker pod task|source|upload`: the AutoCraft-image phases of a build task that runs in Kubernetes
+// `add-auto-server worker pod task|source|upload`: the ADD Auto-image phases of a build task that runs in Kubernetes
 // pods (src/build/pods.ts). They run no repository code. The plan's steps run in their own pods, in the toolchain image,
 // and the runner reads their results from pod status; nothing here reports a result.
 //   task    (network `api`)   fetches the task with the pod key and writes it to the task's volume
@@ -15,7 +15,7 @@
 //   mirror-wait   (mirror pods, after disk) waits until the crate mirror accepts a TCP connection: the cluster's network policy
 //                 admits a new pod's IP a few seconds after the pod starts, and until then connections are refused
 //   warm-copy     fills a build pod's target from its node's warm version (src/worker/warm-copy.ts)
-// Warm phases read AUTOCRAFT_WARM_* (warmOptions below). The store layout is in src/warm/store-client.ts.
+// Warm phases read ADD_AUTO_WARM_* (warmOptions below). The store layout is in src/warm/store-client.ts.
 import type { KeyObject } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { connect } from "node:net";
@@ -44,14 +44,14 @@ type PodEnv = { work: string; message: string; key?: string; url?: string; ran: 
 
 function podEnv(env: NodeJS.ProcessEnv = process.env): PodEnv {
   return {
-    work: env.AUTOCRAFT_POD_WORK || "/work", message: env.AUTOCRAFT_POD_MESSAGE || "/dev/termination-log",
-    key: env.AUTOCRAFT_POD_KEY, url: env.AUTOCRAFT_WORKER_URL, ran: Number(env.AUTOCRAFT_POD_RAN ?? 0), warmCommit: env.AUTOCRAFT_POD_WARM_COMMIT || undefined,
+    work: env.ADD_AUTO_POD_WORK || "/work", message: env.ADD_AUTO_POD_MESSAGE || "/dev/termination-log",
+    key: env.ADD_AUTO_POD_KEY, url: env.ADD_AUTO_WORKER_URL, ran: Number(env.ADD_AUTO_POD_RAN ?? 0), warmCommit: env.ADD_AUTO_POD_WARM_COMMIT || undefined,
     log: (s) => process.stdout.write(s.endsWith("\n") ? s : `${s}\n`),
   };
 }
 
 function api(e: PodEnv): WorkerApi {
-  if (!e.key || !e.url) throw new Error("AUTOCRAFT_POD_KEY and AUTOCRAFT_WORKER_URL are required");
+  if (!e.key || !e.url) throw new Error("ADD_AUTO_POD_KEY and ADD_AUTO_WORKER_URL are required");
   return new WorkerApi(e.url, e.key, e.fetchImpl);
 }
 
@@ -185,7 +185,7 @@ function canConnect(host: string, port: number, attemptMs: number): Promise<bool
 
 /** Retries a TCP connect every `everyMs` until `limitMs` have passed; the failure is an environment error, not the build's. */
 export async function mirrorWaitPhase(e: PodEnv, address: string | undefined, port = 443, limitMs = 30_000, everyMs = 200): Promise<number> {
-  if (!address) { e.log("mirror-wait: AUTOCRAFT_MIRROR_ADDR is required"); return 1; }
+  if (!address) { e.log("mirror-wait: ADD_AUTO_MIRROR_ADDR is required"); return 1; }
   const end = Date.now() + limitMs;
   for (;;) {
     const t = Date.now();
@@ -199,7 +199,7 @@ export async function mirrorWaitPhase(e: PodEnv, address: string | undefined, po
 }
 
 /**
- * AUTOCRAFT_WARM_* settings of the warm phases:
+ * ADD_AUTO_WARM_* settings of the warm phases:
  *   STORE_URL        WebDAV root for reads (restore)          STORE_WRITE_URL  WebDAV root for writes (publish, gc)
  *   STORE_USER, STORE_PASSWORD  credentials for the write URL
  *   KEY              warm key                                  VERIFY_KEYS      comma-separated public key PEM files
@@ -220,31 +220,31 @@ export async function mirrorWaitPhase(e: PodEnv, address: string | undefined, po
  * A configuration error fails every phase (exit 1); only store and content problems make warm-restore a cold start.
  */
 function warmOptions(env: NodeJS.ProcessEnv, e: PodEnv) {
-  const v = (n: string) => env[`AUTOCRAFT_WARM_${n}`] || undefined;
-  const need = (n: string) => v(n) ?? fail(`AUTOCRAFT_WARM_${n} is required`);
+  const v = (n: string) => env[`ADD_AUTO_WARM_${n}`] || undefined;
+  const need = (n: string) => v(n) ?? fail(`ADD_AUTO_WARM_${n} is required`);
   const fail = (msg: string): never => {
     throw new Error(msg);
   };
   const url = (n: string) => {
     const u = need(n);
-    checkServiceUrl(u, `AUTOCRAFT_WARM_${n}`);
+    checkServiceUrl(u, `ADD_AUTO_WARM_${n}`);
     return u;
   };
   const dir = (n: string) => {
     const d = v(n);
-    if (d !== undefined && !isAbsolute(d)) fail(`AUTOCRAFT_WARM_${n} must be an absolute path`);
+    if (d !== undefined && !isAbsolute(d)) fail(`ADD_AUTO_WARM_${n} must be an absolute path`);
     return d;
   };
   const key = (n: string, kind: "public" | "private") => (f: string): KeyObject => {
     try {
       return loadEd25519(readFileSync(f.trim()), kind);
     } catch (err) {
-      return fail(`AUTOCRAFT_WARM_${n}: cannot load ${f.trim()}: ${(err as Error).message}`);
+      return fail(`ADD_AUTO_WARM_${n}: cannot load ${f.trim()}: ${(err as Error).message}`);
     }
   };
   const count = (n: string, dflt: number) => {
     const x = Number(v(n) ?? dflt);
-    return Number.isFinite(x) && x > 0 ? x : fail(`AUTOCRAFT_WARM_${n} must be a positive number`);
+    return Number.isFinite(x) && x > 0 ? x : fail(`ADD_AUTO_WARM_${n} must be a positive number`);
   };
   const store = (write: boolean) => new WarmStore({
     readUrl: write ? url("STORE_WRITE_URL") : url("STORE_URL"),
@@ -293,7 +293,7 @@ async function restorePhase(e: PodEnv, env: NodeJS.ProcessEnv): Promise<number> 
     out({ ok: true, warm: null, badBlobs, summary: summary.slice(0, 300) });
     return 0;
   };
-  if (!dirs.length) throw new Error("AUTOCRAFT_WARM_TARGET or AUTOCRAFT_WARM_CARGO_HOME is required");
+  if (!dirs.length) throw new Error("ADD_AUTO_WARM_TARGET or ADD_AUTO_WARM_CARGO_HOME is required");
   // A dir left by an earlier build on the same volume. One built with this toolchain and Cargo.lock is a valid start. Anything else is
   // cleared, so two versions never mix in one dir. Only a dir that was empty is emptied again after a failure.
   const image = w.v("IMAGE");
@@ -377,7 +377,7 @@ const badBlobsOf = (file: string | undefined): string[] =>
 async function warmPublishPhase(e: PodEnv, env: NodeJS.ProcessEnv): Promise<number> {
   const w = warmOptions(env, e);
   const roots = w.roots();
-  if (!roots.target || !roots.cargo) throw new Error("AUTOCRAFT_WARM_TARGET and AUTOCRAFT_WARM_CARGO_HOME are required");
+  if (!roots.target || !roots.cargo) throw new Error("ADD_AUTO_WARM_TARGET and ADD_AUTO_WARM_CARGO_HOME are required");
   let task: PodTask | undefined;
   if (!w.v("REPO") || !w.v("COMMIT")) task = JSON.parse(readFileSync(join(e.work, "task.json"), "utf8")) as PodTask;
   const { rustc, toolchain } = readToolchain(w.v("TOOLCHAIN_DIR"));
@@ -415,8 +415,8 @@ export async function podPhase(phase: string | undefined, env: NodeJS.ProcessEnv
     if (phase === "task") return await taskPhase(e);
     if (phase === "source") return await sourcePhase(e);
     if (phase === "upload") return await uploadPhase(e);
-    if (phase === "disk") return diskPhase(e, Number(env.AUTOCRAFT_POD_DISK_LIMIT) || 0);
-    if (phase === "mirror-wait") return await mirrorWaitPhase(e, env.AUTOCRAFT_MIRROR_ADDR);
+    if (phase === "disk") return diskPhase(e, Number(env.ADD_AUTO_POD_DISK_LIMIT) || 0);
+    if (phase === "mirror-wait") return await mirrorWaitPhase(e, env.ADD_AUTO_MIRROR_ADDR);
     if (phase === "warm-restore") return await warmRestorePhase(e, env);
     if (phase === "warm-publish") return await warmPublishPhase(e, env);
     if (phase === "warm-gc") return await warmGcPhase(e, env);
@@ -425,6 +425,6 @@ export async function podPhase(phase: string | undefined, env: NodeJS.ProcessEnv
     e.log(`${phase} failed: ${(err as Error).message}`);
     return 1;
   }
-  e.log("usage: autocraft-server worker pod task|source|upload|disk|mirror-wait|warm-restore|warm-publish|warm-gc|warm-copy");
+  e.log("usage: add-auto-server worker pod task|source|upload|disk|mirror-wait|warm-restore|warm-publish|warm-gc|warm-copy");
   return 2;
 }

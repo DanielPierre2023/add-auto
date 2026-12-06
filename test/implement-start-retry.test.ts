@@ -1,4 +1,4 @@
-// A stop on a failure of AutoCraft's own (a workspace that did not start, a lost session) is AutoCraft's to retry, not a person's
+// A stop on a failure of ADD Auto's own (a workspace that did not start, a lost session) is ADD Auto's to retry, not a person's
 // decision: the attempt waits on a backoff and goes on, it does not count toward the repo's Implement breaker, and only the stop
 // after the retries asks a maintainer. A stop on the item's own cause asks at once and counts.
 import assert from "node:assert/strict";
@@ -17,7 +17,7 @@ import { OPERATOR, world } from "./world-db.ts";
 const ENV_ERROR = "2 kubernetes environments are enabled; implementations need exactly one";
 const LATER = 24 * 3600_000;
 
-test("AutoCraft's own stops retry on a backoff without asking or counting toward the breaker; the item's own stops ask and count", async () => {
+test("ADD Auto's own stops retry on a backoff without asking or counting toward the breaker; the item's own stops ask and count", async () => {
   let w = await (await world()).repo();
   for (const n of [7, 9, 11, 13, 15]) w = await w.issue(n);
   const db = w.db;

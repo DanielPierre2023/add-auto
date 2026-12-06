@@ -1,5 +1,5 @@
-// The blockers of the maintainer workflow: when AutoCraft stops an item approved for merge and comes back to a person. The approval is
-// the maintainer's merge button: AutoCraft makes every fix the merge needs, and comes back only where it cannot get there (a step that
+// The blockers of the maintainer workflow: when ADD Auto stops an item approved for merge and comes back to a person. The approval is
+// the maintainer's merge button: ADD Auto makes every fix the merge needs, and comes back only where it cannot get there (a step that
 // keeps failing, a fix it cannot make) or where the author's new commits need the approver's judgement. Pure: advance.ts reads the facts and
 // records what this returns; the merge approval stays on the workflow row.
 //
@@ -50,11 +50,11 @@ export const checkedOtherHead = (leg: EndedLeg, head: string): boolean => !!leg.
 
 /**
  * Leg ends that are findings about the code: a review that says hold or close, the pre-merge review's defects past its own fix-up rounds, a
- * failed verification. On an approved item they are AutoCraft's to fix (advance.ts fixFirst), and the item goes on to the merge.
+ * failed verification. On an approved item they are ADD Auto's to fix (advance.ts fixFirst), and the item goes on to the merge.
  */
 const FIX_STOPS: readonly StopCode[] = ["review-hold", "review-close", "premerge-defect", "verification-failed"];
 
-/** The ended leg stands for a finding AutoCraft fixes before the merge. */
+/** The ended leg stands for a finding ADD Auto fixes before the merge. */
 export const fixesFirst = (leg: EndedLeg): boolean => FIX_STOPS.includes(codeOf(leg));
 
 /** Leg ends of a fix-up that could not be made: it failed, grew too large, or cannot run. */
@@ -76,7 +76,7 @@ export function legBlocker(leg: EndedLeg): Found {
 
 /**
  * The first blocker that applies, in the order a person needs them: someone else's commits first (everything after rests on code
- * nobody reviewed), then a step that keeps failing, then what stopped the merge leg, unless it is a finding AutoCraft fixes. An item not
+ * nobody reviewed), then a step that keeps failing, then what stopped the merge leg, unless it is a finding ADD Auto fixes. An item not
  * approved comes back with its recommendation anyway, so only a failing step stops it early.
  */
 export function detectBlocker(f: BlockerFacts): Found | null {

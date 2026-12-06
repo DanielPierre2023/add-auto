@@ -35,7 +35,7 @@ const queueCall = async (w: World, number: number) => await enqueueCall(w.db, {
   },
 });
 
-test("a command from someone without an AutoCraft login or without write access runs nothing", async () => {
+test("a command from someone without an ADD Auto login or without write access runs nothing", async () => {
   const w = await newRepo();
   await w.pr(1);
   const review = { parsed: parse("review"), items: [{ repo: "app", number: 1 }] };

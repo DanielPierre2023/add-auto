@@ -1,7 +1,7 @@
 // Commands to the bot written in a watched channel, publicly. A person's message is a command when it is addressed to the bot (it
 // mentions the bot, or it replies to the bot's message in a thread the bot follows or to the bot's command reply) and its text without
 // mentions starts with a command word (an alias counts) or reads whole as one (`yes`, `urgent`). A mention that is no command stays a
-// search ping (pings.ts). A command runs as `/autocraft do` runs it (do.ts): the same parser, model reading, linked login, write
+// search ping (pings.ts). A command runs as `/add-auto do` runs it (do.ts): the same parser, model reading, linked login, write
 // permission per repo, limits and audit.
 //
 // Items: those the text names. A command naming none acts on its context: the items of the message it replies to (the bot's reply
@@ -10,7 +10,7 @@
 // are settled against the conversation first (context.ts).
 //
 // `status` (alone, or followed by items) is a lookup, not a workflow command: anyone may send it, at most READ_LIMIT a minute. It
-// answers with a plain reply like `/autocraft status`: the items named, else the replied-to message's items (its mention rows, the
+// answers with a plain reply like `/add-auto status`: the items named, else the replied-to message's items (its mention rows, the
 // bot's reply's items, and the item links and references in its text), else the thread's items; with none, the same "No item found".
 //
 // Who: a sender with no linked login, or without write access on a repo of the command's items, gets one short public reply (at most
@@ -206,8 +206,8 @@ export class AtCommands {
     const { db, keys } = this.#d;
     const userId = m.author!.id;
     const login = await loginOf(db, keys, userId);
-    if (!login) return await this.#refuse(m, t("Link your Discord account with /autocraft account action:link to send commands. Nothing ran."));
-    if (!await mayCommand(db, keys, userId, login)) return await this.#refuse(m, t("Commands need an AutoCraft login with write access. Nothing ran."));
+    if (!login) return await this.#refuse(m, t("Link your Discord account with /add-auto account action:link to send commands. Nothing ran."));
+    if (!await mayCommand(db, keys, userId, login)) return await this.#refuse(m, t("Commands need an ADD Auto login with write access. Nothing ran."));
     const settled = await settle(db, keys, said, { channelId: m.channel_id, replied, thread: here, userId, login, nowMs: (this.#d.now ?? Date.now)() });
     if (settled.kind === "ask") {
       await this.#d.rest.createMessage(m.channel_id, { content: settled.line, allowed_mentions: { parse: [] }, message_reference: { message_id: m.id, fail_if_not_exists: false } });

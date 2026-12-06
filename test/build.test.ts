@@ -23,7 +23,7 @@ import { connectDb } from "./helpers/raw-db.ts";
 
 mkdirSync(SCRATCH, { recursive: true });
 const dir = mkdtempSync(join(SCRATCH, "build-test-"));
-process.env.AUTOCRAFT_ARTIFACT_DIR = join(dir, "artifacts");
+process.env.ADD_AUTO_ARTIFACT_DIR = join(dir, "artifacts");
 const db = await connectDb(join(dir, "build.db"));
 const SHA = "a".repeat(40);
 const PLAN = [{ name: "t", cmd: ["true"], network: "none" as const, timeoutSec: 10 }];
@@ -212,7 +212,7 @@ describe("dashboard API", () => {
     const perms = join(dir, "perms.json");
     writeFileSync(perms, "{}");
     const s = await startServer({
-      config: loadConfig({ AUTOCRAFT_DEV_AUTH: "1", AUTOCRAFT_LISTEN: "127.0.0.1:0", AUTOCRAFT_DB: join(dir, "build.db"), AUTOCRAFT_DEV_PERMS: perms }),
+      config: loadConfig({ ADD_AUTO_DEV_AUTH: "1", ADD_AUTO_LISTEN: "127.0.0.1:0", ADD_AUTO_DB: join(dir, "build.db"), ADD_AUTO_DEV_PERMS: perms }),
       db, provider: new FakeProvider(perms), routes: apiRoutes(),
     });
     base = s.url;

@@ -7,13 +7,13 @@
 // one whose rustc and toolchain key both match: a rebuilt image with the same content keeps the warm versions.
 //
 // Only a toolchain-image container can read the image's rustc and file, so warm pods run TOOLCHAIN_ID_SH there first; it
-// writes both into a dir the AutoCraft-image phases read (readToolchain).
+// writes both into a dir the ADD Auto-image phases read (readToolchain).
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** Written by Containerfile.rust-stable. An image without it is matched by digest only. */
-export const TOOLCHAIN_FILE = "/usr/local/share/autocraft/toolchain.txt";
+export const TOOLCHAIN_FILE = "/usr/local/share/add-auto/toolchain.txt";
 export const TOOLCHAIN_ID_CONTAINER = "toolchain-id";
 
 /** `rustc -vV` output and the toolchain key (sha256 of TOOLCHAIN_FILE); null when not known. */

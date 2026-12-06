@@ -1,4 +1,4 @@
-// The item's Events tab, oldest first: what people told AutoCraft (workflow events) beside every trace event: GitHub activity,
+// The item's Events tab, oldest first: what people told ADD Auto (workflow events) beside every trace event: GitHub activity,
 // model calls, tool runs, jobs, plan changes, reviews, questions and writes. Each trace row opens to its detail (TraceEventBody);
 // `focus` opens one row and scrolls to it.
 import { useEffect, useMemo, useState } from "react";
@@ -13,7 +13,7 @@ import { TimeAgo } from "../../../ui/atoms/TimeAgo";
 import { TimelineEvent } from "../../../ui/molecules/TimelineEvent";
 import { TraceEventBody } from "../../activity/TraceEventBody";
 
-const VIA: Record<MaintainEvent["via"], string> = { github: "GitHub", discord: "Discord", agent: "agent", dashboard: "AutoCraft", cli: "CLI" };
+const VIA: Record<MaintainEvent["via"], string> = { github: "GitHub", discord: "Discord", agent: "agent", dashboard: "ADD Auto", cli: "CLI" };
 
 function Said({ e }: { e: MaintainEvent }) {
   return (

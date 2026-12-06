@@ -1,4 +1,4 @@
-// `autocraft-server worker serve`: runs build tasks of the coordinator in containers.
+// `add-auto-server worker serve`: runs build tasks of the coordinator in containers.
 import { mkdirSync, readFileSync } from "node:fs";
 import { detectCapabilities, loadWorkerConfig, readKey } from "./config.ts";
 import { WorkerApi } from "./client.ts";
@@ -12,12 +12,12 @@ export type { Capabilities, TaskStep, ClaimedTask } from "./types.ts";
 import { envVar } from "../env.ts";
 import { openDb } from "../db/open.ts";
 
-const USAGE = `usage: autocraft-server worker serve [--config FILE]   (default: $AUTOCRAFT_WORKER_CONFIG)
-       autocraft-server worker store serve [--config FILE]   (default: $AUTOCRAFT_STORE_CONFIG)
-       autocraft-server worker store keygen --private FILE --public FILE
-       autocraft-server worker update-code --sha SHA --ssh USER@HOST --key FILE --git-dir BARE_REPO
-       autocraft-server worker status
-       autocraft-server worker pod task|source|upload|disk|warm-restore|warm-publish|warm-gc   (inside a build pod the runner started)`;
+const USAGE = `usage: add-auto-server worker serve [--config FILE]   (default: $ADD_AUTO_WORKER_CONFIG)
+       add-auto-server worker store serve [--config FILE]   (default: $ADD_AUTO_STORE_CONFIG)
+       add-auto-server worker store keygen --private FILE --public FILE
+       add-auto-server worker update-code --sha SHA --ssh USER@HOST --key FILE --git-dir BARE_REPO
+       add-auto-server worker status
+       add-auto-server worker pod task|source|upload|disk|warm-restore|warm-publish|warm-gc   (inside a build pod the runner started)`;
 
 /** Updates the sandbox worker now, or records the update when its tasks are still running. */
 async function updateCode(args: string[]): Promise<void> {

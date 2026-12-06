@@ -170,9 +170,9 @@ function RailNav({ rail, open, tall, className }: { rail: Rail; open: boolean; t
 
 function Wordmark() {
   return (
-    <NavLink to="/" aria-label={t("AutoCraft home")} className="flex items-center gap-2 rounded">
+    <NavLink to="/" aria-label={t("ADD Auto home")} className="flex items-center gap-2 rounded">
       <Logo size={20} />
-      <span className="text-sm font-semibold">AutoCraft</span>
+      <span className="text-sm font-semibold">ADD Auto</span>
     </NavLink>
   );
 }
@@ -287,7 +287,7 @@ export function AppShell() {
           <button id="nav-toggle" type="button" aria-label={t("Open navigation")} onClick={() => setNavOpen(true)} className="flex size-11 shrink-0 items-center justify-center rounded text-ink/70">
             <ListIcon aria-hidden className="text-[20px]" />
           </button>
-          <NavLink to="/" aria-label={t("AutoCraft home")} className="flex size-11 shrink-0 items-center justify-center rounded">
+          <NavLink to="/" aria-label={t("ADD Auto home")} className="flex size-11 shrink-0 items-center justify-center rounded">
             <Logo size={20} />
           </NavLink>
           <div className="flex-1" />
@@ -328,7 +328,7 @@ export function AppShell() {
           {railOpen ? (
             <Wordmark />
           ) : (
-            <NavLink to="/" aria-label={t("AutoCraft home")} className="rounded">
+            <NavLink to="/" aria-label={t("ADD Auto home")} className="rounded">
               <Logo size={20} />
             </NavLink>
           )}

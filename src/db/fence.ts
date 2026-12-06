@@ -1,7 +1,7 @@
 // The fence of a process that works as the leader of a role (src/db/leader.ts). Every write transaction it opens on
 // Postgres checks, right after it takes the writer lock, that the role's lease (`leader_leases`) still has the epoch this
 // process won; a later winner moves the epoch, so the writes of a process that lost its lease fail. Child processes inherit the fence through
-// AUTOCRAFT_FENCE, so a job's writes are fenced with its runner's.
+// ADD_AUTO_FENCE, so a job's writes are fenced with its runner's.
 import { envVar } from "../env.ts";
 import type { Db } from "./index.ts";
 import { queryDb } from "./query-db.ts";
@@ -25,8 +25,8 @@ function parseFence(v: string | undefined): Fence | null {
 /** Fences this process's writes, and those of the processes and worker threads it starts from now on, to `f` (null: none). */
 export function setFence(f: Fence | null): void {
   fence = f;
-  if (f) process.env.AUTOCRAFT_FENCE = `${f.role}:${f.epoch}`;
-  else delete process.env.AUTOCRAFT_FENCE;
+  if (f) process.env.ADD_AUTO_FENCE = `${f.role}:${f.epoch}`;
+  else delete process.env.ADD_AUTO_FENCE;
 }
 
 export function currentFence(): Fence | null {

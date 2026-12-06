@@ -477,7 +477,7 @@ const genOf = (commit: string) => new RegExp(`^gen-${commit.slice(0, 12)}(-[0-9]
 export type CopyMark = { state: "copying" | "done" | "cold"; commit: string; trimmed?: boolean; bytes?: number; secs?: number; why?: string };
 
 /**
- * AUTOCRAFT_WARM_* of warm-copy: KEY, COMMIT (the version the runner chose), SOURCE (the key's dir on the node), VERIFY_KEYS,
+ * ADD_AUTO_WARM_* of warm-copy: KEY, COMMIT (the version the runner chose), SOURCE (the key's dir on the node), VERIFY_KEYS,
  * TARGET, CARGO_HOME, CHECKOUT, IMAGE, TOOLCHAIN_DIR (what the pod's toolchain-id container wrote: a version of another image
  * is taken when its rustc and toolchain key match, src/warm/toolchain.ts), ENV_HASH, MODE (tmpfs | pvc), SAME_LOCK (1: the version's Cargo.lock must be the
  * checkout's), CARGO_LOCK (that Cargo.lock's sha256, for a pod whose checkout arrives after the copy) and MTIMES (`later`:
@@ -489,17 +489,17 @@ export type CopyMark = { state: "copying" | "done" | "cold"; commit: string; tri
  * the same version skips CARGO_HOME. It never touches the target, the copy mark or the mtimes, and a refusal leaves CARGO_HOME to the fetch.
  */
 export async function warmCopyPhase(work: string, env: NodeJS.ProcessEnv, log: Log): Promise<number> {
-  const need = (n: string) => env[`AUTOCRAFT_WARM_${n}`] || (() => {
-    throw new Error(`AUTOCRAFT_WARM_${n} is required`);
+  const need = (n: string) => env[`ADD_AUTO_WARM_${n}`] || (() => {
+    throw new Error(`ADD_AUTO_WARM_${n} is required`);
   })();
   const key = need("KEY"), commit = need("COMMIT"), target = need("TARGET"), cargoHome = need("CARGO_HOME");
   const source = need("SOURCE");
-  if (!COMMIT.test(commit)) throw new Error("AUTOCRAFT_WARM_COMMIT is not a commit id");
+  if (!COMMIT.test(commit)) throw new Error("ADD_AUTO_WARM_COMMIT is not a commit id");
   const mark = join(work, COPY_MARK_FILE);
   const keyFiles = need("VERIFY_KEYS").split(",").map((f) => f.trim()).filter(Boolean);
   const volume = need("MODE") === "pvc";
   const journal = join(work, CARGO_JOURNAL);
-  const cargoOnly = env.AUTOCRAFT_WARM_PART === "cargo";
+  const cargoOnly = env.ADD_AUTO_WARM_PART === "cargo";
   const cargoMark = join(work, CARGO_MARK_FILE);
   // A volume-backed target that a finished copy (or an earlier step pod) filled is kept, and so is a cold start's; a
   // half-done copy is redone.
@@ -563,11 +563,11 @@ export async function warmCopyPhase(work: string, env: NodeJS.ProcessEnv, log: L
   }
   if (header.commit !== commit || header.key !== key) return cold(`the manifest of ${at} names another version`);
   if (header.checkout !== need("CHECKOUT") || header.targetDir !== target || header.cargoHome !== cargoHome) return cold(`${at} was built at other paths`);
-  const refused = toolchainRefusal({ image: header.image, rustc: header.rustc, toolchain: header.toolchain ?? null }, { image: need("IMAGE"), ...readToolchain(env.AUTOCRAFT_WARM_TOOLCHAIN_DIR) });
+  const refused = toolchainRefusal({ image: header.image, rustc: header.rustc, toolchain: header.toolchain ?? null }, { image: need("IMAGE"), ...readToolchain(env.ADD_AUTO_WARM_TOOLCHAIN_DIR) });
   if (refused) return cold(`${at} ${refused}`);
   if (header.envHash !== need("ENV_HASH")) return cold(`${at} was built with another CI env`);
-  if (env.AUTOCRAFT_WARM_SAME_LOCK === "1" && !cargoOnly) {
-    const lock = env.AUTOCRAFT_WARM_CARGO_LOCK || cargoLockOf(join(work, "src"));
+  if (env.ADD_AUTO_WARM_SAME_LOCK === "1" && !cargoOnly) {
+    const lock = env.ADD_AUTO_WARM_CARGO_LOCK || cargoLockOf(join(work, "src"));
     if (!header.cargoLock || header.cargoLock !== lock) return cold(`${at} was built from another Cargo.lock`);
   }
   // A commit can have several versions (a republish of the same head): the mark names the version by its manifest's sha256.
@@ -604,9 +604,9 @@ export async function warmCopyPhase(work: string, env: NodeJS.ProcessEnv, log: L
   }
   const secs = (performance.now() - t0) / 1000;
   const trimmed = header.trimmed === true;
-  const mtimes = env.AUTOCRAFT_WARM_MTIMES === "later" ? "the checkout's mtimes are set once it arrives" : setMtimes(work, commit, trimmed);
+  const mtimes = env.ADD_AUTO_WARM_MTIMES === "later" ? "the checkout's mtimes are set once it arrives" : setMtimes(work, commit, trimmed);
   // A version that is not `trimmed` may hold units built against other checkouts (the producer's restore does not check the env hash), so only a trimmed one gets old ext mtimes; its env hash covers the craft-fonts and craft-i18n commits, so the checkouts here are the ones it was built with.
-  const ext = env.AUTOCRAFT_WARM_MTIMES === "later" || !trimmed ? 0 : setExtMtimes(work);
+  const ext = env.ADD_AUTO_WARM_MTIMES === "later" || !trimmed ? 0 : setExtMtimes(work);
   write({ state: "done", commit, trimmed, bytes: header.bytes, secs: Math.round(secs * 10) / 10 });
   log(`warm copy ${(header.bytes / 1e9).toFixed(1)} GB in ${secs.toFixed(1)} s: ${at} into ${volume ? "the volume" : "memory"}; ${mtimes}${ext ? `; ${ext} files of the gate's checkouts set to 2001-01-01` : ""}`);
   return 0;

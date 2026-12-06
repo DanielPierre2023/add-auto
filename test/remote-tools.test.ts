@@ -30,7 +30,7 @@ const dir = mkdtempSync(join(SCRATCH, "remote-tools-"));
 const dbFile = join(dir, "t.db");
 const permsFile = join(dir, "perms.json");
 // The snapshot and the reference folder and index live next to the database.
-process.env.AUTOCRAFT_DB = dbFile;
+process.env.ADD_AUTO_DB = dbFile;
 writeFileSync(permsFile, JSON.stringify({ bob: { photocraft: "write" } }));
 
 const fake: Embedder = {
@@ -48,7 +48,7 @@ describe("per-lease tools of remote calls", async () => {
     allocation.pollMs = 10;
     referenceOptions.embedder = fake;
     const now = new Date().toISOString();
-    await db.run(db.k.insertInto("repos").values({ name: "photocraft", owner: "storytold", visibility: "public" }));
+    await db.run(db.k.insertInto("repos").values({ name: "photocraft", owner: "DanielPierre2023", visibility: "public" }));
     await db.run(db.k.insertInto("items").values({ repo: "photocraft", number: 7, kind: "issue", state: "OPEN", title: "Wave filter crashes", body: "b", author: "alice", created_at: now, updated_at: now }));
     await writeTestSnapshot(dbFile);
     const ref = join(dir, "reference", "photocraft");
@@ -71,7 +71,7 @@ describe("per-lease tools of remote calls", async () => {
       leases.set(name, r.lease!);
     }
     await submitCall(db, leases.get("ended")!.secret, { ok: false, error: "x", durationMs: 1 });
-    const config = loadConfig({ AUTOCRAFT_DEV_AUTH: "1", AUTOCRAFT_LISTEN: "127.0.0.1:0", AUTOCRAFT_DB: dbFile, AUTOCRAFT_DEV_PERMS: permsFile });
+    const config = loadConfig({ ADD_AUTO_DEV_AUTH: "1", ADD_AUTO_LISTEN: "127.0.0.1:0", ADD_AUTO_DB: dbFile, ADD_AUTO_DEV_PERMS: permsFile });
     const limiter = new RateLimiter(60, 3600_000);
     const s = await startServer({ config, db, provider: new FakeProvider(permsFile), routes: apiRoutes() });
     base = s.url;
@@ -97,8 +97,8 @@ describe("per-lease tools of remote calls", async () => {
     assert.equal((await tool("ended", "items", "search_items", { query: "wave" })).status, 410, "an ended lease");
 
     // The helper's stdio proxy against the task MCP server, as a harness that only speaks stdio MCP uses it.
-    const proxy = spawn(process.execPath, ["worker/autocraft.mjs", "mcp", "items", "0"], {
-      env: { ...process.env, XDG_CONFIG_HOME: join(dir, "cfg"), AUTOCRAFT_RUNNER_LEASE_SECRET: leases.get("tools")!.secret, AUTOCRAFT_RUNNER_SERVER: base },
+    const proxy = spawn(process.execPath, ["worker/add-auto.mjs", "mcp", "items", "0"], {
+      env: { ...process.env, XDG_CONFIG_HOME: join(dir, "cfg"), ADD_AUTO_RUNNER_LEASE_SECRET: leases.get("tools")!.secret, ADD_AUTO_RUNNER_SERVER: base },
       stdio: ["pipe", "pipe", "inherit"],
     });
     const lines = createInterface({ input: proxy.stdout })[Symbol.asyncIterator]();
@@ -158,11 +158,11 @@ describe("per-lease tools of remote calls", async () => {
     assert.equal((await waiting).state, "failed");
   });
 
-  test("with AUTOCRAFT_RUNNER_URL the item tools run on the runner's worker API, which checks the lease again", async () => {
+  test("with ADD_AUTO_RUNNER_URL the item tools run on the runner's worker API, which checks the lease again", async () => {
     const w = await startWorkerServer({ db, listen: "127.0.0.1:0" });
     const paths: string[] = [];
     w.server.prependListener("request", (req) => paths.push(req.url ?? ""));
-    process.env.AUTOCRAFT_RUNNER_URL = w.url;
+    process.env.ADD_AUTO_RUNNER_URL = w.url;
     try {
       const r = await tool("tools", "items", "search_items", { query: "wave filter" });
       assert.equal(r.status, 200);
@@ -171,7 +171,7 @@ describe("per-lease tools of remote calls", async () => {
       const direct = await fetch(`${w.url}/remote/tools/items/search_items`, { method: "POST", headers: { authorization: `Bearer ${leases.get("ended")!.secret}`, "content-type": "application/json" }, body: "{}" });
       assert.equal(direct.status, 401, "an ended lease");
     } finally {
-      delete process.env.AUTOCRAFT_RUNNER_URL;
+      delete process.env.ADD_AUTO_RUNNER_URL;
       await w.close();
     }
   });

@@ -65,11 +65,11 @@ const workflow = async (repo: string, number: number, state: string, rec: object
 before(async () => {
   for (const name of ["texturecraft", "photocraft"]) {
     await db.run(db.k.insertInto("tracked_repos").values([{ name }]).onConflict((oc) => oc.doNothing()));
-    await db.run(db.k.insertInto("repos").values([{ name, owner: "storytold", visibility: "public" }]).onConflict((oc) => oc.doNothing()));
+    await db.run(db.k.insertInto("repos").values([{ name, owner: "DanielPierre2023", visibility: "public" }]).onConflict((oc) => oc.doNothing()));
     await db.run(db.k.insertInto("main.repo_permissions").values({ login: "nora", repo: name, permission: "write", checked_at: new Date().toISOString() }));
   }
   for (const [repo, n] of [["texturecraft", 850], ["texturecraft", 854], ["photocraft", 12], ["photocraft", 850]] as const) {
-    await db.run(db.k.insertInto("items").values({ repo, number: n, kind: "pr", state: "OPEN", title: `Change ${n}`, body: "", head_oid: `sha${n}`, url: `https://github.com/storytold/${repo}/pull/${n}` }));
+    await db.run(db.k.insertInto("items").values({ repo, number: n, kind: "pr", state: "OPEN", title: `Change ${n}`, body: "", head_oid: `sha${n}`, url: `https://github.com/DanielPierre2023/${repo}/pull/${n}` }));
   }
   await db.run(db.k.insertInto("discord_channels").values([{ channel_id: "c1", guild_id: "g1", guild_name: "G", name: "dev", watched: 1 }, { channel_id: "c2", guild_id: "g1", guild_name: "G", name: "art", watched: 1 }]));
   await db.run(db.k.insertInto("discord_channels").values({ channel_id: "th1", guild_id: "g1", guild_name: "G", name: "work", watched: 0, parent_id: "c2" } as never));

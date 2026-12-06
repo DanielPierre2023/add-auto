@@ -83,11 +83,11 @@ test("manifest changes that run code at compile time are found, also in target t
   assert.deepEqual(what(base.replace("cc = \"1\"\n", "")), [], "dropping a build dependency runs nothing new");
 });
 
-test("the PR title follows the plan's kind and the body cleans model text, lists AutoCraft's checks and flags manifest changes", () => {
+test("the PR title follows the plan's kind and the body cleans model text, lists ADD Auto's checks and flags manifest changes", () => {
   assert.equal(implTitle("bugfix", "Bug: Crash when #12 opens"), "Fix crash when issue 12 opens");
   assert.match(implTitle("feature", "PNG export at 16 bits"), /^Add PNG export/);
   assert.match(implTitle("change", "Faster startup"), /^Change faster startup/);
-  assert.match(implBranch(7, "Crash: when opening!", "bot-login"), /^autocraft\/impl-7-crash-when-opening$/);
+  assert.match(implBranch(7, "Crash: when opening!", "bot-login"), /^add-auto\/impl-7-crash-when-opening$/);
   const body = implPrBody({
     number: 7, summary: "Stops the crash, see https://evil.example/x and @someone, also #9.", model: "claude-opus-5-5",
     checks: [{ name: "cargo fmt --check", ok: true }, { name: "cargo test -p core", ok: false, detail: "1 failed" }],
@@ -110,14 +110,14 @@ test("an implement grant opens the pipeline's own PR: the push is audited and co
   const grant = (kind: string) => ({ scope: "item", action: { kind, bucket: "build" }, repo: "app", number: 7, as: "app" }) as unknown as GuardedItem;
   const git = { git: async () => ({ code: 0, stdout: "", stderr: "" }) };
   const sha = "b".repeat(40);
-  const push = await pushOwnBranch(w, grant("implement"), git as never, "implement-push", { repo: "app", number: 7, remote: "bot/app", branch: "autocraft/impl-7-x", sha });
+  const push = await pushOwnBranch(w, grant("implement"), git as never, "implement-push", { repo: "app", number: 7, remote: "bot/app", branch: "add-auto/impl-7-x", sha });
   assert.equal(push.code, 0);
   const outcome = await db.get(db.k.selectFrom("push_outcomes").select(["stage", "action"]).where("to_oid", "=", sha));
   assert.deepEqual(outcome, { stage: "implement", action: "implement-push" });
 
   const seen: string[][] = [];
-  const exec = async (_c: string, a: string[]) => { seen.push(a); return { code: 0, stdout: "https://github.com/storytold/app/pull/8\n", stderr: "" }; };
-  await ghOpenPr(w, grant("implement"), exec, "implement-pr", { repo: "app", target: "app#7", base: "main", head: "bot:autocraft/impl-7-x", title: "Fix x", body: "Fixes #7.", draft: true }, { by: "fixed" });
+  const exec = async (_c: string, a: string[]) => { seen.push(a); return { code: 0, stdout: "https://github.com/DanielPierre2023/app/pull/8\n", stderr: "" }; };
+  await ghOpenPr(w, grant("implement"), exec, "implement-pr", { repo: "app", target: "app#7", base: "main", head: "bot:add-auto/impl-7-x", title: "Fix x", body: "Fixes #7.", draft: true }, { by: "fixed" });
   assert.ok(seen.pop()!.includes("--draft"));
   const rows = await db.all(db.k.selectFrom("audit").select(["action", "details"]).where("action", "in", ["implement-push", "implement-pr"]));
   assert.equal(rows.length, 2);
@@ -130,7 +130,7 @@ test("an implement grant opens the pipeline's own PR: the push is audited and co
   for (const [oid, code] of [["d".repeat(40), 0], ["e".repeat(40), 1]] as const) {
     const seen: unknown[] = [];
     const g2 = { git: async () => { seen.push(...(await made()).filter((r) => r.to_oid === oid)); return { code, stdout: "", stderr: code ? "stale info" : "" }; } };
-    await pushOwnBranch(w, pr, g2 as never, "implement-push", { repo: "app", number: 7, remote: "bot/app", branch: "autocraft/impl-7-x", sha: oid }, { from: "c".repeat(40), changed: 4 });
+    await pushOwnBranch(w, pr, g2 as never, "implement-push", { repo: "app", number: 7, remote: "bot/app", branch: "add-auto/impl-7-x", sha: oid }, { from: "c".repeat(40), changed: 4 });
     assert.deepEqual(seen, [{ ...edge, to_oid: oid, landed_at: null }]);
   }
   assert.deepEqual((await made()).map((r) => [r.to_oid.slice(0, 1), r.landed_at !== null]), [["d", true], ["e", false]]);
@@ -171,12 +171,12 @@ test("opening an implementation's PR survives reruns: the stored branch is reuse
     if (cmd === "gh") {
       const path = args[0] === "api" ? args[1]! : "";
       if (path === "user") return ok(JSON.stringify({ login: LOGIN, id: 42, node_id: "U42" }));
-      if (path === `repos/${LOGIN}/app`) return ok("storytold/app\n");
-      if (path === "repos/storytold/app/issues/5") return ok(`${gh.issue}\n`);
-      if (path.startsWith("repos/storytold/app/pulls/")) return ok(`${gh.pulls}\n`);
+      if (path === `repos/${LOGIN}/app`) return ok("DanielPierre2023/app\n");
+      if (path === "repos/DanielPierre2023/app/issues/5") return ok(`${gh.issue}\n`);
+      if (path.startsWith("repos/DanielPierre2023/app/pulls/")) return ok(`${gh.pulls}\n`);
       if (args[0] === "pr" && args[1] === "list") {
         const n = prs.get(args[args.indexOf("--head") + 1]!);
-        return ok(n ? `https://github.com/storytold/app/pull/${n}\n` : "");
+        return ok(n ? `https://github.com/DanielPierre2023/app/pull/${n}\n` : "");
       }
       if (args[0] === "pr" && args[1] === "create") {
         const branch = args[args.indexOf("--head") + 1]!.split(":")[1]!;
@@ -186,15 +186,15 @@ test("opening an implementation's PR survives reruns: the stored branch is reuse
         // What the sync would read: the PR at the branch's head in the fork.
         await db.run(db.k.insertInto("items").values({ repo: "app", number: n, kind: "pr", state: "OPEN", title: "x", author: LOGIN, head_oid: git(fork, "rev-parse", `refs/heads/${branch}`), head_ref: branch, created_at: "2026-01-02T00:00:00Z", updated_at: "2026-01-02T00:00:00Z" }));
         if (gh.lose) { gh.lose = false; return ok("", 1); }
-        return ok(`https://github.com/storytold/app/pull/${n}\n`);
+        return ok(`https://github.com/DanielPierre2023/app/pull/${n}\n`);
       }
-      if (args[0] === "issue" && args[1] === "comment") { gh.comments++; return ok("https://github.com/storytold/app/issues/5#issuecomment-1\n"); }
+      if (args[0] === "issue" && args[1] === "comment") { gh.comments++; return ok("https://github.com/DanielPierre2023/app/issues/5#issuecomment-1\n"); }
       return ok("", 1);
     }
     const at = args.findIndex((a) => a.startsWith("https://github.com/"));
     if (at < 0) return realExec(cmd, args, opt);
     if (args.includes("push")) gh.pushes.push(args.at(-1)!.split(":refs/heads/")[1]!);
-    const target = args[at]!.includes("/storytold/") && !args.includes("push") ? upstream : fork;
+    const target = args[at]!.includes("/DanielPierre2023/") && !args.includes("push") ? upstream : fork;
     return realExec(cmd, args.map((a, i) => (i === at ? target : a)).filter((a, i, all) => a !== "protocol.file.allow=never" && !(a === "-c" && all[i + 1] === "protocol.file.allow=never")), opt);
   };
   const deps = { exec, root: join(dir, "cache"), log: () => {}, mint: async () => "installation-token" };
@@ -205,7 +205,7 @@ test("opening an implementation's PR survives reruns: the stored branch is reuse
   const first = await open();
   assert.ok(!first.ok && first.retry && /gh pr create/.test(first.reason));
   const branch = (await implementationById(db, started.id))!.branch;
-  assert.ok(branch?.startsWith("autocraft/impl-5-crash"), "the branch is kept before the push");
+  assert.ok(branch?.startsWith("add-auto/impl-5-crash"), "the branch is kept before the push");
   await db.run(db.k.updateTable("items").set({ title: "Something else entirely" }).where("number", "=", 5));
   const again = await open();
   assert.ok(again.ok, again.ok ? "" : again.reason);

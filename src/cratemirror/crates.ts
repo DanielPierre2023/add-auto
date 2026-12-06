@@ -6,7 +6,7 @@ import { CRATES_IO_INDEX, CrateVerifier, MAX_CRATE_BYTES, indexPath } from "../w
 import { LruDir, Slots, TooLarge, diskFull, downloadTo, readCapped, type Log } from "./store.ts";
 
 export const STATIC_CRATES_IO = "https://static.crates.io";
-const USER_AGENT = "autocraft-crate-mirror";
+const USER_AGENT = "add-auto-crate-mirror";
 const NAME = /^[A-Za-z0-9_-]{1,64}$/;
 const VERSION = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]{1,60})?$/;
 

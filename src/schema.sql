@@ -1,8 +1,8 @@
--- Mirror tables: written only by `autocraft-server sync`, overwritten from GitHub.
+-- Mirror tables: written only by `add-auto-server sync`, overwritten from GitHub.
 
 CREATE TABLE IF NOT EXISTS repos (
   name TEXT PRIMARY KEY,              -- "photocraft"; unique across owners
-  owner TEXT NOT NULL DEFAULT 'storytold', -- GitHub org or user
+  owner TEXT NOT NULL DEFAULT 'DanielPierre2023', -- GitHub org or user
   visibility TEXT,
   default_branch TEXT,
   open_prs INTEGER,
@@ -137,7 +137,7 @@ CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);
 -- since 1970) lies ahead and renews it every few seconds; a standby takes an expired lease and moves `epoch`, which fences
 -- the writes of every earlier holder (src/db/fence.ts). Unused on SQLite.
 CREATE TABLE IF NOT EXISTS leader_leases (role TEXT PRIMARY KEY, holder TEXT NOT NULL, epoch INTEGER NOT NULL, expires_ms INTEGER NOT NULL);
--- whitelist rule defaults; editable with `autocraft-server whitelist rule`
+-- whitelist rule defaults; editable with `add-auto-server whitelist rule`
 INSERT OR IGNORE INTO settings VALUES ('whitelist_min_merged', '5');
 INSERT OR IGNORE INTO settings VALUES ('whitelist_min_merge_rate', '0.6');
 
@@ -514,38 +514,33 @@ END;
 -- Seeded once; the flag keeps the seed from returning after an operator empties the list.
 INSERT INTO tracked_repos (name, added_by, added_at)
 SELECT column1, 'seed', strftime('%Y-%m-%dT%H:%M:%SZ', 'now') FROM (VALUES
-  ('photocraft'),
-  ('pdfcraft'),
-  ('wordcraft'),
-  ('filmcraft'),
-  ('gridcraft'),
-  ('lightcraft'),
-  ('cadcraft'),
-  ('vectorcraft'),
-  ('effectcraft'),
-  ('designcraft'),
-  ('deckcraft'),
-  ('artcraft'),
-  ('soundcraft'),
-  ('figcraft'),
-  ('texturecraft'),
-  ('materialcraft'),
-  ('stencilcraft'),
+  ('add-photo'),
+  ('add-pdf'),
+  ('add-writer'),
+  ('add-film'),
+  ('add-grid'),
+  ('add-light'),
+  ('add-cad'),
+  ('add-vector'),
+  ('add-effect'),
+  ('add-design'),
+  ('add-deck'),
+  ('add-audio'),
+  ('add-fig'),
+  ('add-texture'),
+  ('add-material'),
+  ('add-ani'),
   ('craft-libs'),
   ('craft-launcher'),
   ('craft-anything'),
   ('craft-i18n'),
-  ('craft-fonts'),
-  ('font-preview-service'),
-  ('artcraft-services'),
-  ('egui'),
-  ('winit')
+  ('craft-fonts')
 ) WHERE NOT EXISTS (SELECT 1 FROM settings WHERE key = 'tracked_seeded')
   AND NOT EXISTS (SELECT 1 FROM tracked_repos);
 INSERT OR IGNORE INTO settings VALUES ('tracked_seeded', '1');
 
 -- Pipeline jobs: the only channel from the dashboard to the runner
--- (`autocraft-server runner serve`). The dashboard inserts requests and cancel
+-- (`add-auto-server runner serve`). The dashboard inserts requests and cancel
 -- marks; the runner claims, runs and finishes jobs. Steps are defined in code
 -- (src/runner/steps.ts); params are validated against the step's schema
 -- before a row is written.
@@ -600,7 +595,7 @@ INSERT OR IGNORE INTO stage_limits (step, per_day) VALUES
   ('embed', NULL), ('decide', 100), ('checks', NULL),
   ('labels-apply', NULL), ('merge', 10), ('act', 20), ('fixup', 20), ('verify', 30), ('opus-review', 40);
 
--- One row per `autocraft-server sync` run, kept for two days, for the Pipeline page.
+-- One row per `add-auto-server sync` run, kept for two days, for the Pipeline page.
 CREATE TABLE IF NOT EXISTS sync_runs (
   started_at TEXT NOT NULL,
   ended_at TEXT,
@@ -609,7 +604,7 @@ CREATE TABLE IF NOT EXISTS sync_runs (
   error TEXT
 );
 CREATE INDEX IF NOT EXISTS sync_runs_started ON sync_runs(started_at);
--- When AutoCraft last read an item from GitHub (poll or webhook re-read): when that read started, before its first request, never later. Bookkeeping: no live topic.
+-- When ADD Auto last read an item from GitHub (poll or webhook re-read): when that read started, before its first request, never later. Bookkeeping: no live topic.
 CREATE TABLE IF NOT EXISTS item_reads (
   repo TEXT NOT NULL,
   number INTEGER NOT NULL,
@@ -704,7 +699,7 @@ CREATE TABLE IF NOT EXISTS review_gates (
 );
 
 -- CI and merge state of open PRs at their head commit, for review candidates.
--- Written by `autocraft-server checks` and the Review stage; sync never touches it.
+-- Written by `add-auto-server checks` and the Review stage; sync never touches it.
 CREATE TABLE IF NOT EXISTS pr_checks (
   repo TEXT NOT NULL, number INTEGER NOT NULL,
   head_oid TEXT NOT NULL,
@@ -821,7 +816,7 @@ CREATE INDEX IF NOT EXISTS items_state_updated ON items(state, updated_at);
 CREATE INDEX IF NOT EXISTS items_author_nocase ON items(author COLLATE NOCASE);
 
 -- Sentence embeddings of tracked items, for similar items and semantic search.
--- Written by `autocraft-server embed` (src/embed/); the dashboard only reads them.
+-- Written by `add-auto-server embed` (src/embed/); the dashboard only reads them.
 CREATE TABLE IF NOT EXISTS item_embeddings (
   repo TEXT NOT NULL, number INTEGER NOT NULL,
   model TEXT NOT NULL,                -- embedder id: "<model>:<dtype>:<max tokens>"; another model's rows count as missing
@@ -845,7 +840,7 @@ CREATE TABLE IF NOT EXISTS flow_summary (
 );
 
 -- Claude accounts an operator may enable. A row exists for each account in the
--- box config (AUTOCRAFT_ACCOUNTS); the config directory is never stored here.
+-- box config (ADD_AUTO_ACCOUNTS); the config directory is never stored here.
 CREATE TABLE IF NOT EXISTS claude_accounts (
   id TEXT PRIMARY KEY,
   label TEXT NOT NULL,                -- the only name shown to people
@@ -1851,19 +1846,19 @@ CREATE TABLE IF NOT EXISTS chat_conversations (
   is_main INTEGER NOT NULL DEFAULT 0,
   title TEXT NOT NULL,
   created_at TEXT NOT NULL,
-  created_by TEXT NOT NULL            -- the login whose message or workflow started it, or 'autocraft'
+  created_by TEXT NOT NULL            -- the login whose message or workflow started it, or 'add-auto'
 );
 CREATE UNIQUE INDEX IF NOT EXISTS chat_conversations_main ON chat_conversations(repo, number) WHERE is_main = 1;
 CREATE INDEX IF NOT EXISTS chat_conversations_item ON chat_conversations(repo, number, id);
--- What people wrote in a conversation, on any surface, as written; and AutoCraft's recommendations and end lines.
--- kind: said | recommended | finished. via: dashboard | github | discord | agent | cli | autocraft. payload: JSON, by kind
+-- What people wrote in a conversation, on any surface, as written; and ADD Auto's recommendations and end lines.
+-- kind: said | recommended | finished. via: dashboard | github | discord | agent | cli | add-auto. payload: JSON, by kind
 -- (said: {url?, reconstructed?}; recommended: {workflowId, rec, parts, asked}; finished: {workflowId, state, merged, base}).
 -- workflow_event_id: the workflow_events row a said message produced; turn_id: the conversation_turns row of a question to Opus;
 -- workflow_id: the workflow a recommendation or end line is about; github_comment_id: GitHub's numeric id of the comment a said message copies.
 CREATE TABLE IF NOT EXISTS chat_messages (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   conversation_id INTEGER NOT NULL,
-  author TEXT NOT NULL,               -- a login, or 'autocraft'
+  author TEXT NOT NULL,               -- a login, or 'add-auto'
   via TEXT NOT NULL,
   kind TEXT NOT NULL,
   body TEXT NOT NULL,
@@ -2134,7 +2129,7 @@ CREATE TABLE IF NOT EXISTS diff_facts (
 );
 
 -- What operators said once, kept so reviews of related work see it (src/memory/). One row per source: the answer note of a
--- decision, a comment (or review) of an operator on GitHub that AutoCraft did not post, or an operator's message in a conversation.
+-- decision, a comment (or review) of an operator on GitHub that ADD Auto did not post, or an operator's message in a conversation.
 -- source_id is the decision id, the comment's node id or the turn's id. embedding: float32 unit vector of the item title and the text, by `model`.
 CREATE TABLE IF NOT EXISTS owner_statements (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -2235,7 +2230,7 @@ CREATE TABLE IF NOT EXISTS push_outcomes (
 CREATE INDEX IF NOT EXISTS push_outcomes_to ON push_outcomes(repo, to_oid);
 CREATE INDEX IF NOT EXISTS push_outcomes_stage ON push_outcomes(stage, id);
 
--- The pushes AutoCraft makes to pull requests, each written right before its push and never overwritten by another: the head it was made
+-- The pushes ADD Auto makes to pull requests, each written right before its push and never overwritten by another: the head it was made
 -- on, the commit, and when. A push that never landed left a commit no head is.
 CREATE TABLE IF NOT EXISTS own_pushes (
   repo TEXT NOT NULL, number INTEGER NOT NULL,
@@ -2250,7 +2245,7 @@ CREATE TABLE IF NOT EXISTS own_pushes (
 -- Circuit breaker: a stage that stopped itself. One row per push stage and repo (stage `<stage>:<repo>`, stage one of fixup,
 -- cifix, fixissue, merge), one per push stage for its trip on every repo (`<stage>`), and `outside-surge` for the outside-author
 -- protections; active = 1 while tripped, until an operator, or for a repo's row a maintainer with write access to it, clears it
--- (autocraft-server pipeline resume <key>, or the Resume button). Pushes and merges from before cleared_at do not count towards
+-- (add-auto-server pipeline resume <key>, or the Resume button). Pushes and merges from before cleared_at do not count towards
 -- the next trip of that row.
 -- evidence: JSON of refs (repo#number and commits).
 CREATE TABLE IF NOT EXISTS stage_trips (
@@ -2496,7 +2491,7 @@ CREATE INDEX IF NOT EXISTS item_runners_item ON item_runners(repo, number, id);
 CREATE INDEX IF NOT EXISTS workflow_events_workflow ON workflow_events(workflow_id) WHERE workflow_id IS NOT NULL;
 -- An archived row (src/db/switch-over.ts) names the answer, open question or action it records in parsed: {"kind": "archived", "legacy": "decision:<id>"}.
 CREATE UNIQUE INDEX IF NOT EXISTS workflow_events_archived ON workflow_events(repo, number, parsed) WHERE kind = 'archived';
--- The last "link your account" reply to a GitHub commenter with no AutoCraft login; one a week per login. Bookkeeping: no live topic.
+-- The last "link your account" reply to a GitHub commenter with no ADD Auto login; one a week per login. Bookkeeping: no live topic.
 CREATE TABLE IF NOT EXISTS github_link_nudges (
   login TEXT PRIMARY KEY COLLATE NOCASE,
   at TEXT NOT NULL
@@ -2562,7 +2557,7 @@ CREATE TABLE IF NOT EXISTS security_findings (
   fix_summary TEXT,
   fix_branch TEXT,                    -- the neutral branch name, fix-<slug>
   fix_files TEXT,                     -- JSON: the files the diff edits and its test file
-  fix_ref TEXT,                       -- local ref of the commit in the bare cache: refs/autocraft/security/<repo>-<n>
+  fix_ref TEXT,                       -- local ref of the commit in the bare cache: refs/add-auto/security/<repo>-<n>
   note TEXT,                          -- one line: why a fix failed, or what an admin must do
   env_wait_at TEXT,                   -- set while a fixing finding waits, with no job, for a confidential build environment
   reason TEXT,
@@ -2703,7 +2698,7 @@ CREATE INDEX IF NOT EXISTS discord_replies_channel ON discord_replies (channel_h
 -- hash of the thread's channel id (`kind` thread), or of the bot's reply when it could not start a thread (`kind` reply); `channel_hash`
 -- the keyed hash of the channel the command was sent in. `sealed` holds the guild, the thread's or channel's id, the message id (the
 -- thread's first message, or the bot's reply) and a keyed hash of the sender. `command` is the command as the parser writes it,
--- `login` the AutoCraft login it ran as, `at` the last command that added the item. No message text.
+-- `login` the ADD Auto login it ran as, `at` the last command that added the item. No message text.
 CREATE TABLE IF NOT EXISTS discord_follows (
   target_hash TEXT NOT NULL,
   repo TEXT NOT NULL,
@@ -2736,8 +2731,8 @@ CREATE TABLE IF NOT EXISTS discord_follow_posts (
 ) WITHOUT ROWID;
 
 -- Discord accounts linked to dashboard logins (src/discord/links.ts). `user_hash` is a keyed hash of the Discord user id; the id
--- itself is never stored. `source` says how the link was made: code (a dashboard user's `/autocraft account action:link` code; only these run
--- commands) or verify (the public /verify pages, which prove the GitHub account but give no AutoCraft login). `discord_link_codes` holds the keyed hash of each unused link code (one per login) until it is used or expires.
+-- itself is never stored. `source` says how the link was made: code (a dashboard user's `/add-auto account action:link` code; only these run
+-- commands) or verify (the public /verify pages, which prove the GitHub account but give no ADD Auto login). `discord_link_codes` holds the keyed hash of each unused link code (one per login) until it is used or expires.
 CREATE TABLE IF NOT EXISTS discord_links (
   user_hash TEXT PRIMARY KEY,
   login TEXT NOT NULL,
@@ -2749,7 +2744,7 @@ CREATE TABLE IF NOT EXISTS discord_link_codes (
   login TEXT NOT NULL,
   expires_at TEXT NOT NULL
 ) WITHOUT ROWID;
--- Discord users who asked the bot to stop tracking their messages (`/autocraft optout`, src/discord/store.ts). `user_hash` is a keyed
+-- Discord users who asked the bot to stop tracking their messages (`/add-auto optout`, src/discord/store.ts). `user_hash` is a keyed
 -- hash of the Discord user id. Their messages record no mentions; what they send to the bot still runs. Bookkeeping: not a change topic.
 CREATE TABLE IF NOT EXISTS discord_optouts (
   user_hash TEXT PRIMARY KEY,
@@ -3022,7 +3017,7 @@ CREATE TABLE IF NOT EXISTS webhook_redeliveries (
   updated_at TEXT NOT NULL
 ) WITHOUT ROWID;
 
--- Per-repo step approvals (control): the repo lets AutoCraft run the step where no person asked for it.
+-- Per-repo step approvals (control): the repo lets ADD Auto run the step where no person asked for it.
 CREATE TABLE IF NOT EXISTS repo_step_approvals (
   repo TEXT NOT NULL,
   step TEXT NOT NULL,                 -- merge | push | comment | fixissue | labels | mainfix | prstatus | ci
@@ -3077,7 +3072,7 @@ CREATE TABLE IF NOT EXISTS dupe_drops (
   PRIMARY KEY (repo, key)
 ) WITHOUT ROWID;
 
--- What a person told AutoCraft to do on GitHub (workflow): a close, comment-close or merge made as that person, or the comment
+-- What a person told ADD Auto to do on GitHub (workflow): a close, comment-close or merge made as that person, or the comment
 -- (ask-author, as the app) that asks a pull request's author for more work.
 -- state: pending | waiting-token | waiting-permission | done | failed | stopped | skipped. head is the head the person saw:
 -- a push after the command stops a close or merge.
@@ -3184,7 +3179,7 @@ CREATE TABLE IF NOT EXISTS build_state (
   updated_at TEXT NOT NULL
 ) WITHOUT ROWID;
 
--- Lookups of the patches AutoCraft writes (changes).
+-- Lookups of the patches ADD Auto writes (changes).
 CREATE INDEX IF NOT EXISTS fixups_linting ON fixups(state) WHERE state = 'linting';
 CREATE INDEX IF NOT EXISTS fixups_to_head ON fixups(to_head) WHERE state = 'pushed';
 CREATE INDEX IF NOT EXISTS ci_fixes_to_head ON ci_fixes(to_head) WHERE to_head IS NOT NULL;

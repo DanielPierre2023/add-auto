@@ -24,7 +24,7 @@ export const VEILED = () => t("Hidden for viewers");
 export const clipName = (s: string, n = 160) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
 /**
- * A person's message to AutoCraft, on the right: who, when and where they wrote it, then the text and, under it, AutoCraft's refusal
+ * A person's message to ADD Auto, on the right: who, when and where they wrote it, then the text and, under it, ADD Auto's refusal
  * or answer lines. `answer`: the lines a command just answered with, while the conversation has no entry that carries them.
  * `onWithdraw`: the reader may withdraw it while it waits for Opus.
  */

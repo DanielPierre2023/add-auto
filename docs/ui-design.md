@@ -10,7 +10,7 @@ The dashboard is a working tool for issue and code review, so it follows the con
 
 | Cue | Source | Use here |
 |---|---|---|
-| Logo mark | `frontend/apps/artcraft/app/public/artcraft-icon.svg` (`#4e7bfb`) | Top-left of the sidebar and phone header |
+| Logo mark | Not ArtCraft's: the ADD mark of ADD Individual Solutions Ltd (`web/src/ui/atoms/Logo.tsx`, navy `#0504AA`, gold `#E8A731`) | Top-left of the sidebar and phone header |
 | Body face | getartcraft.com body text is Inter | Inter (bundled with `@fontsource-variable/inter`) for all UI text |
 | Mono face | ArtCraft's Geist Mono | Only for code-like values: `repo#number`, diff stats, file paths, SHAs |
 | Surfaces | App `--st-bg #121316`, `--st-panel #101014`, controls `#1e1f22`; site paper `#f2f1ee`, ink `#101014` | Dark: chrome `#101014`, content `#141518`, menus `#1e1f22`. Light: chrome `#f2f1ee`, content `#fbfaf8`, menus white |
@@ -62,7 +62,7 @@ Shared components in `web/src/ui/` are grouped by size:
 
 - `atoms/`: one element, no data fetching, no app domain types, styled only with tokens. ActionTag, Avatar, Badge, Button, Card, Chip, EmptyState, ErrorLine, GithubButton, Heading, Input, ItemIcon, Kbd, LabelPill, Logo, Pending, PriorityBadge, ResizeHandle, Select, Textarea, TextLink, Th, TimeAgo, Tooltip.
 - `molecules/`: a few atoms doing one job, props only (no queries, no routing except `Link`; `ItemPeek` and `AuthorName` read their hover card's data when it opens). AuthorName, Block, CheckRow, ConfirmButton, Dialog, DisclosurePanel, ExpandableText, FilterOption, FilterSection, ItemRef, LabelledSelect, Markdown, MessageSample, OpusWorking, OverflowMenu, Pager, QueueBadge, QuickSelect, RadioRow, RateBar, RepoFilter, RepoSelect, SearchField, Segmented, Stat, StepDraft, StepFlow.
-- `ActionTag` is a muted pill (Phosphor icon and a word) for one GitHub write. It is never interactive: no border emphasis, no hover. `RadioRow` and `CheckRow` are the rows of a pick-one and a tick list (title, optional tag, content under the title, `CheckRow` also an action at the right edge). The item page's decision answer (`modules/item/ChoiceGroup.tsx`) shows each core action as a bordered card (an accordion that behaves as a radio group: `role=radio`, `aria-checked`, `aria-expanded`); the open card holds the parameters, the extras as `CheckRow`s, the note and the card's own button. Each card has a "GitHub" line (`ActionTag` pills) and an "AutoCraft" line (plain text, from the server's `ChoiceCore.autocraft`). `RadioRow` serves the plain answer of decisions without choices.
+- `ActionTag` is a muted pill (Phosphor icon and a word) for one GitHub write. It is never interactive: no border emphasis, no hover. `RadioRow` and `CheckRow` are the rows of a pick-one and a tick list (title, optional tag, content under the title, `CheckRow` also an action at the right edge). The item page's decision answer (`modules/item/ChoiceGroup.tsx`) shows each core action as a bordered card (an accordion that behaves as a radio group: `role=radio`, `aria-checked`, `aria-expanded`); the open card holds the parameters, the extras as `CheckRow`s, the note and the card's own button. Each card has a "GitHub" line (`ActionTag` pills) and an "ADD Auto" line (plain text, from the server's `ChoiceCore.add-auto`). `RadioRow` serves the plain answer of decisions without choices.
 - `organisms/`: a self-contained block with layout and behaviour (sorting, the phone switch). It may take domain-shaped props and never fetches. BrowseLayout, ChannelMock, CommentThreadMock, GithubSide, ItemChatPane, ItemConversation, ItemHolds, ItemPreview, Page, PreapprovalRow, QueuedCallRow, TutorialStep. The item page and the Items page's item panel share the chat organisms; their data hooks (`useItemChat`, `useItemPage`) live in `web/src/lib/hooks.ts`.
 - `ChannelMock` and `CommentThreadMock` draw a chat channel and an issue thread in our own neutral look, for help pages; they are figures with a caption and hold no controls. `TutorialStep` is one numbered step with an optional Done / Not done yet mark and its links into Help.
 - `ui/` itself holds helpers that are not components (`cn.ts`, `markdownHtml.ts`).
@@ -81,8 +81,8 @@ Rules:
 ## 4. Layout model
 
 - **Shell**: sidebar, 44 px top bar (breadcrumb, global search, live counters, role badge, theme toggle, user menu), workspace. Under the top bar, maintainers and operators with setup left see the setup bar (dashboard-spec.md, Help).
-- **Sidebar** (220 px, collapses to 52 px with `[`): ArtCraft logo, then Home, Items, Work queue, Agents and Stats, Runner, Help, and the Reference (Prompts, Environments, Repos, Scans, Audit log) and Admin groups for those who may open them. A page the reader cannot open is left out.
-- **Workspace**: each view is a row of panels in a `PanelGroup`. Panels are resizable; panels marked `collapsible` fold to a narrow strip with a vertical label. Layouts are saved per user and view (`autocraft:<login>:layout:<view>` in localStorage; the storage adapter is two calls the server can implement later).
+- **Sidebar** (220 px, collapses to 52 px with `[`): the ADD mark, then Home, Items, Work queue, Agents and Stats, Runner, Help, and the Reference (Prompts, Environments, Repos, Scans, Audit log) and Admin groups for those who may open them. A page the reader cannot open is left out.
+- **Workspace**: each view is a row of panels in a `PanelGroup`. Panels are resizable; panels marked `collapsible` fold to a narrow strip with a vertical label. Layouts are saved per user and view (`add-auto:<login>:layout:<view>` in localStorage; the storage adapter is two calls the server can implement later).
 - **Phones** (< 768 px): one column. A view either supplies its own phone component (Work queue) or its panels stack top to bottom, skipping those marked `hideOnPhone`. The bottom tab bar holds the first four entries (Home, Items, Work queue, Agents). A hamburger button left of the logo opens the sidebar as a left drawer: the same rail component (groups, icons, permission filtering, active state), scrolling on its own, with a scrim; it closes on scrim tap, Escape, close button and route change, traps focus and locks body scroll. Search opens full screen.
 
 ### Project scope
@@ -96,7 +96,7 @@ Rules:
 - `/items` is one browser: the search box with qualifiers, the "Match: Words | Meaning" toggle (in the Filters panel on phones) and the Filters button on one row; the active filters as removable chips; the Filters panel, closed by default; then the views as chips. Grammar and views: dashboard-spec.md, Items.
 - Each filter in the panel is a select over one qualifier with its label above it; the empty option is "Any". A value typed in the box that a list lacks still shows as picked. The Filters button counts the active filters. Qualifiers the server did not apply are listed as not applied, in warning text.
 - Every change of the query adds one history entry; the query and the page offset are the URL (`?q=is:open+label:bug&offset=50`).
-- Desktop rows have two lines: `ItemRef` without its GitHub button (kind icon, `repo#number`, title), then AutoCraft's state and the markers, size (`S`, `M`, `L`, `XL`), CI, counts, the linked item and the labels as `LabelPill`s. A right column holds the GitHub button over the author, a team icon for authors on the team, and the time. A row click opens the item in the side panel, which shows only while an item is open, and the row is marked selected.
+- Desktop rows have two lines: `ItemRef` without its GitHub button (kind icon, `repo#number`, title), then ADD Auto's state and the markers, size (`S`, `M`, `L`, `XL`), CI, counts, the linked item and the labels as `LabelPill`s. A right column holds the GitHub button over the author, a team icon for authors on the team, and the time. A row click opens the item in the side panel, which shows only while an item is open, and the row is marked selected.
 - Phone rows have three lines, the last two starting under the title text: the item link at full width (no GitHub button; it covers the row); one strip that never wraps with the state, priority, size, CI, comments and linked item, each in a fixed-width slot so they line up from row to row (a missing value takes no slot); then "Asks you", Duplicate and two labels with "+n", and the author, team icon and time at the right.
 - The views wrap to at most two lines; the rest go into a More menu. The search row wraps the Match toggle and the Filters button under the box when it is narrow.
 
@@ -112,7 +112,7 @@ Rules:
 
 ### Item page
 
-- A header with the status, the next step and badges (weight, duplicates, outside hold, security findings for staff), over the chat with AutoCraft: people's messages from every surface, AutoCraft's replies and recommendations, its work rows, and folded GitHub and Discord lines. Holds and paused steps show as a notice with their button above the composer.
+- A header with the status, the next step and badges (weight, duplicates, outside hold, security findings for staff), over the chat with ADD Auto: people's messages from every surface, ADD Auto's replies and recommendations, its work rows, and folded GitHub and Discord lines. Holds and paused steps show as a notice with their button above the composer.
 - The side dock holds the GitHub and Events tabs beside the chat, resizable, with a width remembered per viewer and tab. Phones show Chat, GitHub and Events as tabs under the header.
 - `?tab=github|events&event=<id>` opens a tab, and an event in Events; a work row opens its event.
 
@@ -142,8 +142,8 @@ interface FeatureModule {
 ### Item status and chat
 
 - The status names the entry the item runs from (review, fix-up, implement or merge queue), the step it is at, and who started or approved it ("approved by mira", "held by david").
-- A recommendation is AutoCraft's message in the chat: the findings and changes as a numbered list, then one plain sentence of what AutoCraft does next and whether it then merges or comes back. `drop 2` removes a part by number or by words of its title.
-- The composer takes the same text as every other surface (`yes`, `fix 1 and 2, then merge`, `hold`). Text that is not fully understood runs nothing; AutoCraft replies with what it read. Every accepted answer gets one confirmation line.
+- A recommendation is ADD Auto's message in the chat: the findings and changes as a numbered list, then one plain sentence of what ADD Auto does next and whether it then merges or comes back. `drop 2` removes a part by number or by words of its title.
+- The composer takes the same text as every other surface (`yes`, `fix 1 and 2, then merge`, `hold`). Text that is not fully understood runs nothing; ADD Auto replies with what it read. Every accepted answer gets one confirmation line.
 - Weight shows as a word next to the item when it is not normal.
 
 Description rendering is for untrusted input: raw HTML is dropped, only `http(s)`, `mailto`, relative and anchor links survive, links open in a new tab with `rel="noopener noreferrer nofollow"`, and only GitHub-hosted images load inline. The CSP allows only same-origin images, so the renderer sends images on the hosts the server allows through the image proxy; others show as a link.
@@ -172,7 +172,7 @@ Two panels: the item (68 %) and a collapsible side panel (32 %).
 
 ### Item timeline icons
 
-One icon per meaning (Phosphor, regular weight), chosen by `timelineIcon` in `web/src/ui/molecules/timelineIcon.ts`; each icon has an `aria-label` naming its kind. Events AutoCraft produced (pipeline steps, planner, model calls, its checks, its GitHub writes) draw the icon in the accent ink colour; people's events stay neutral. The events read oldest first.
+One icon per meaning (Phosphor, regular weight), chosen by `timelineIcon` in `web/src/ui/molecules/timelineIcon.ts`; each icon has an `aria-label` naming its kind. Events ADD Auto produced (pipeline steps, planner, model calls, its checks, its GitHub writes) draw the icon in the accent ink colour; people's events stay neutral. The events read oldest first.
 
 | Meaning | Icon |
 | --- | --- |
@@ -181,9 +181,9 @@ One icon per meaning (Phosphor, regular weight), chosen by `timelineIcon` in `we
 | Review verdict (Opus, pre-merge, post-merge) | `MagnifyingGlass` |
 | Verification | `ShieldCheck` |
 | Build, test or lint check, sandbox task | `Wrench` |
-| Push by AutoCraft (fix-up, conflict merge, CI fix) | `GitCommit` |
-| Merge by AutoCraft | `GitMerge` |
-| Comment or review posted by AutoCraft | `ChatText` |
+| Push by ADD Auto (fix-up, conflict merge, CI fix) | `GitCommit` |
+| Merge by ADD Auto | `GitMerge` |
+| Comment or review posted by ADD Auto | `ChatText` |
 | Label change | `Tag` |
 | Assigned, unassigned | `UserPlus`, `UserMinus` |
 | Planner state change | `Signpost` |

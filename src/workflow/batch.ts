@@ -1,8 +1,8 @@
 // The holds of merge-queue controls: hold an item, resume it, take a PR out of its batch (which holds it), stop a batch (which holds its
 // PRs). Each is the command `hold` or `resume` on the items, then the end of the batch.
 //
-//   autocraft-server hold <repo#n>             autocraft-server resume <repo#n>
-//   autocraft-server batch-remove <repo#n>     autocraft-server batch-stop <id>
+//   add-auto-server hold <repo#n>             add-auto-server resume <repo#n>
+//   add-auto-server batch-remove <repo#n>     add-auto-server batch-stop <id>
 import type { Exec } from "../fixup/git.ts";
 import { exec as defaultExec } from "../fixup/git.ts";
 import { loadItems } from "../data/mirror/index.ts";

@@ -40,7 +40,7 @@ export const EVENTS: TraceEvent[] = ([
   { id: "plan:41", kind: "plan", at: at(4), head: H2, actor: { type: "step", name: "Planner" }, summary: "Plan reviewing → verifying, waiting for CI at 9b8c7d6", ref: { head: H2 } },
   { id: "check:12", kind: "check", at: at(9), head: H2, actor: { type: "step", name: "Fix-up" }, summary: "Clippy on app-core: no findings", ref: { checkId: 12, runId: 902, head: H2 } },
   { id: "task:905", kind: "check", at: at(10), head: H2, actor: { type: "step", name: "Verify" }, summary: "Build task done: build and 412 tests passed", ref: { taskId: 905, head: H2 } },
-  { id: "audit:77", kind: "write", at: at(12), head: H2, actor: { type: "step", name: "AutoCraft" }, summary: "Posted review", ref: { auditRowid: 77, head: H2 } },
+  { id: "audit:77", kind: "write", at: at(12), head: H2, actor: { type: "step", name: "ADD Auto" }, summary: "Posted review", ref: { auditRowid: 77, head: H2 } },
   { id: "review:opus:5", kind: "review", at: at(13), head: H2, actor: { type: "model", name: "opus" }, summary: "Opus review: take with two fixes, not sure", ref: { reviewId: "opus:5", head: H2, runId: 903, runIds: [903, 904] }, costUsd: 1.03 },
   { id: "gh:push", kind: "github", at: at(30), head: H2, actor: { type: "person", name: "contributor" }, summary: "Pushed 9b8c7d6", ref: { head: H2 } },
   { id: "comment:c2", kind: "github", at: at(70), head: H1, actor: { type: "person", name: "maintainer" }, summary: "Posted a comment, 214 characters", ref: { commentId: "c2" },
@@ -81,7 +81,7 @@ const OFF_EVENTS: TraceEvent[] = [
   { id: "gh:opened", kind: "github", at: at(1440), head: null, actor: { type: "person", name: "contributor" }, summary: "Opened pull request on GitHub by contributor", ref: {} },
 ] as TraceEvent[];
 const OFF_TRACE: Omit<ItemTrace, "events" | "nextCursor"> = {
-  header: { now: { state: null, head: null, plannedAt: null, text: "Not planned yet", waitsOn: null, reasons: [], note: null }, next: [], who: { assignees: [], autocraftAssigned: false, holds: [] } },
+  header: { now: { state: null, head: null, plannedAt: null, text: "Not planned yet", waitsOn: null, reasons: [], note: null }, next: [], who: { assignees: [], addAutoAssigned: false, holds: [] } },
   stamp: "mock-off",
 };
 
@@ -89,7 +89,7 @@ const TRACE: Omit<ItemTrace, "events" | "nextCursor"> = {
   header: {
     now: { state: "verifying", head: H2, plannedAt: at(4), text: "Waiting for CI at 9b8c7d6", waitsOn: "CI at 9b8c7d6", reasons: [], note: null },
     next: [{ kind: "verify", head: H2 }, { kind: "premerge", head: H2 }],
-    who: { assignees: ["autocraft"], autocraftAssigned: true, holds: [] },
+    who: { assignees: ["add-auto"], addAutoAssigned: true, holds: [] },
   },
   stamp: "mock",
 };
@@ -120,7 +120,7 @@ const FIELDS: Record<string, Record<string, unknown>> = {
   "workflow:1": { text: "Reviewing, fixing what the review finds, reviewing again, then coming back with a recommendation (started by kiri-n). Reply hold to halt." },
   "workflow:31": { text: "Merge the Hungarian dictionary with this change? Answer: Review first." },
   "task:905": {},
-  "audit:77": { action: "review-post", by: "autocraft", state: "done", textLength: 1480 },
+  "audit:77": { action: "review-post", by: "add-auto", state: "done", textLength: 1480 },
 };
 
 export function createTraceMock(): Pick<Api, "itemTrace" | "itemTraceDetail"> {
@@ -131,7 +131,7 @@ export function createTraceMock(): Pick<Api, "itemTrace" | "itemTraceDetail"> {
       if (chat) return wait({ ...TRACE, header: { ...TRACE.header, next: [] }, stamp: "mock-chat", events: chat, nextCursor: null });
       if (repo === "photocraft" && number === 4133) return wait({ ...OFF_TRACE, events: ISSUE_EVENTS, nextCursor: null });
       const kinds = q.kinds ? new Set<TraceKind>(q.kinds) : null;
-      let list = EVENTS.filter((e) => (!kinds || kinds.has(e.kind)) && (!q.autocraftOnly || e.actor.type !== "person"));
+      let list = EVENTS.filter((e) => (!kinds || kinds.has(e.kind)) && (!q.addAutoOnly || e.actor.type !== "person"));
       if (q.since === TRACE.stamp) return wait({ unchanged: true as const, stamp: TRACE.stamp });
       if (q.cursor) {
         const i = list.findIndex((e) => `${e.at}|${e.id}` === q.cursor);

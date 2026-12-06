@@ -1,5 +1,5 @@
-// `autocraft-server runner serve`: the only process that runs pipeline steps. It
-// polls the jobs table, runs each job in its own child process (`autocraft
+// `add-auto-server runner serve`: the only process that runs pipeline steps. It
+// polls the jobs table, runs each job in its own child process (`add-auto
 // runner exec <id>`, its own process group, output to a per-job log file),
 // stops jobs whose cancel was requested, runs the autopilot (queues jobs while the
 // pipeline switch is on) and puts jobs that a stop or an earlier runner left
@@ -50,10 +50,10 @@ import { exclusive } from "../async-seq.ts";
 import { refreshReadIdentity } from "../github/read.ts";
 import type { Db } from "../db/index.ts";
 
-export const logsDir = (): string => envVar("RUNNER_LOGS") ?? join(homedir(), ".cache/autocraft-logs/jobs");
+export const logsDir = (): string => envVar("RUNNER_LOGS") ?? join(homedir(), ".cache/add-auto-logs/jobs");
 
 export function runnerLockPath(): string {
-  const dir = envVar("LOCK_DIR") ?? join(homedir(), ".cache/autocraft-logs");
+  const dir = envVar("LOCK_DIR") ?? join(homedir(), ".cache/add-auto-logs");
   return join(dir, `runner-${dbLockName()}.lock`);
 }
 

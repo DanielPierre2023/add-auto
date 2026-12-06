@@ -97,8 +97,8 @@ export async function askQuestion(db: Db, who: Asker, repo: string, n: number, q
 /** The line a GitHub or Discord reply carries when the answer itself is not posted: where to read it. */
 export function chatPointer(repo: string, n: number, base: string | null = envVar("BASE_URL")?.replace(/\/+$/, "") || null): string {
   return base
-    ? t("The answer is in the item's chat on AutoCraft: {url}", { url: `${base}${itemPath(repo, n)}` })
-    : t("The answer is in the item's chat on AutoCraft.");
+    ? t("The answer is in the item's chat on ADD Auto: {url}", { url: `${base}${itemPath(repo, n)}` })
+    : t("The answer is in the item's chat on ADD Auto.");
 }
 
 /** Whether a question's answer is posted in public, so its prompt holds none of the chat's earlier turns: one from GitHub or Discord. */

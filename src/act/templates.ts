@@ -85,7 +85,7 @@ export function authorAskComment(o: { login: string | null; summary: string | nu
 export const COMMENT_TEMPLATES: CommentTemplate[] = [
   {
     id: "act.ask-author", stage: "Act",
-    purpose: "Posted once when a maintainer tells AutoCraft to ask a pull request's author for more work, or when the review of a started pull request finds it incomplete or wrong. The pull request then waits for the author's push.",
+    purpose: "Posted once when a maintainer tells ADD Auto to ask a pull request's author for more work, or when the review of a started pull request finds it incomplete or wrong. The pull request then waits for the author's push.",
     text: authorAskComment({ login: "{{author}}", summary: "{{summary}}", fixes: [{ title: "{{fix}}", file: "{{file}}" }], words: "{{words}}", from: "{{maintainer}}", conflict: "{{base}}" }),
     placeholders: [
       { name: "author", meaning: "The pull request's author" },
@@ -98,7 +98,7 @@ export const COMMENT_TEMPLATES: CommentTemplate[] = [
   },
   {
     id: "act.close", stage: "Act",
-    purpose: "Posted when a maintainer tells AutoCraft to close an issue or a pull request, just before the close, which is made as that maintainer.",
+    purpose: "Posted when a maintainer tells ADD Auto to close an issue or a pull request, just before the close, which is made as that maintainer.",
     text: "Closing this {{kind}}{{reason}}.",
     placeholders: [
       { name: "kind", meaning: "issue or pull request" },
@@ -108,7 +108,7 @@ export const COMMENT_TEMPLATES: CommentTemplate[] = [
   },
   {
     id: "act.duplicate", stage: "Act",
-    purpose: "Posted when a maintainer tells AutoCraft to close an item as a duplicate, just before the close, which is made as that maintainer.",
+    purpose: "Posted when a maintainer tells ADD Auto to close an item as a duplicate, just before the close, which is made as that maintainer.",
     text: duplicateComment({ repo: "app", original: "app#{{original}}", closed: false }),
     placeholders: [
       { name: "original", meaning: "The number of the item that stays, in the same repo; another repo's item is written as org/repo#N" },

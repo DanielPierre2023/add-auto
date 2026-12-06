@@ -44,7 +44,7 @@ const rowOf = (r: BrowseItem): BrowseRow => ({
   title: r.title || `${r.repo}#${r.number}`, author: r.author, outside: Number(r.outside) === 1, team: Number(r.team) === 1, labels: labelsOf(r.labels),
   priority: (r.priority as PriorityLevel | null) ?? null, size: (r.size as BrowseRow["size"]) ?? null, classified: r.classified ? KIND_NAMES[r.classified] ?? r.classified : null,
   area: r.area, comments: Number(r.comments), reactions: Number(r.reactions), discord: Number(r.discord), linked: r.linked === null ? null : Number(r.linked),
-  ci: r.kind === "pr" ? CI[r.ci_state ?? ""] ?? null : null, autocraft: r.autocraft as BrowseRow["autocraft"], step: stepOf(r), asksYou: Number(r.asks_me) === 1,
+  ci: r.kind === "pr" ? CI[r.ci_state ?? ""] ?? null : null, add_auto: r.add_auto as BrowseRow["add_auto"], step: stepOf(r), asksYou: Number(r.asks_me) === 1,
   approved: Number(r.approved) === 1, duplicate: Number(r.duplicate) === 1, createdAt: r.created_at ?? "", updatedAt: r.updated_at ?? "",
 });
 
@@ -56,7 +56,7 @@ export async function browse(db: Db, req: Req): Promise<BrowseResult> {
   const withPresets = req.query.get("presets") === "1";
   const refs = req.query.has("refs") ? (req.query.get("refs") ?? "").split(",").map((s) => s.trim()).filter(Boolean).slice(0, REFS_MAX) : undefined;
   if (refs?.some((r) => !/^[^#\s]+#\d+$/.test(r))) throw new HttpError(400, "refs must be repo#number");
-  // Viewers see the team as GitHub's associations say: AutoCraft's roles are not theirs to learn.
+  // Viewers see the team as GitHub's associations say: ADD Auto's roles are not theirs to learn.
   const [repos, hidden, insiders] = await Promise.all([visibleRepos(db, req), hiddenRepos(db, req), staff ? loadInsiders(db) : Promise.resolve(new Set<string>())]);
   const scope: BrowseScope = { repos, hidden, staff, login: req.user.login || null, insiders: [...insiders] };
   const presets = PRESETS.map((p) => ({ id: p.id, query: forReader(parseItemQuery(p.query), staff) }));

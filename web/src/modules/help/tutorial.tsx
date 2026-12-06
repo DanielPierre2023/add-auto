@@ -1,5 +1,5 @@
 // Help → Get started: what a new maintainer sets up and needs to know, as steps and bullets, each with a link to its reference page. The sample replies come
-// from the workflow's own parser and confirmation (src/workflow), so they read as AutoCraft answers.
+// from the workflow's own parser and confirmation (src/workflow), so they read as ADD Auto answers.
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeftIcon, CaretRightIcon, CheckSquareIcon } from "@phosphor-icons/react";
@@ -18,7 +18,7 @@ import { Button } from "../../ui/atoms/Button";
 import { ItemIcon } from "../../ui/atoms/ItemIcon";
 import { CodeBlock } from "../../ui/molecules/CodeBlock";
 import { Segmented } from "../../ui/molecules/Segmented";
-import { AutoCraftMessage, AutoCraftTurn } from "../../ui/molecules/chat/AutoCraftMessage";
+import { AddAutoMessage, AddAutoTurn } from "../../ui/molecules/chat/AddAutoMessage";
 import { ChatBubble } from "../../ui/molecules/chat/ChatBubble";
 import { ChannelMock } from "../../ui/organisms/ChannelMock";
 import { CommentThreadMock } from "../../ui/organisms/CommentThreadMock";
@@ -33,7 +33,7 @@ const ITEMS = [
 ];
 const SAID = "review and merge";
 
-/** What AutoCraft answers `text` with on an item nobody started, read and resolved as the server does. */
+/** What ADD Auto answers `text` with on an item nobody started, read and resolved as the server does. */
 function confirmation(text: string, kind: ItemKind = "pr"): string {
   const r = resolve(parse(text, { repo: REPO }), { kind, workflow: null });
   return r.kind === "run" ? confirmLine(r.run, WHO, AT) : r.understood;
@@ -71,9 +71,9 @@ const Term = ({ term, children }: { term: ReactNode; children: ReactNode }) => (
 
 type Harness = "linux" | "mac" | "codex";
 const HARNESS: Record<Harness, string> = {
-  linux: "autocraft harness claude --config-dir",
-  mac: "autocraft harness claude --keychain",
-  codex: "autocraft harness codex\n# on a machine without a browser: autocraft harness codex --device-auth",
+  linux: "add-auto harness claude --config-dir",
+  mac: "add-auto harness claude --keychain",
+  codex: "add-auto harness codex\n# on a machine without a browser: add-auto harness codex --device-auth",
 };
 
 function RunnerStep({ done }: { done?: boolean }) {
@@ -96,10 +96,10 @@ function RunnerStep({ done }: { done?: boolean }) {
           </div>
         </li>
         <li>
-          {t("Check it:")} <Code>autocraft doctor</Code>
+          {t("Check it:")} <Code>add-auto doctor</Code>
         </li>
         <li>
-          {t("Keep it running:")} <Code>autocraft service install</Code>, {t("or")} <Code>autocraft work</Code> {t("in a terminal.")}
+          {t("Keep it running:")} <Code>add-auto service install</Code>, {t("or")} <Code>add-auto work</Code> {t("in a terminal.")}
         </li>
         <li>
           <div className="flex flex-col gap-1.5">
@@ -147,13 +147,13 @@ function DiscordStep({ check }: { check?: SetupCheck }) {
           </div>
         </li>
         <li>
-          {t("In Discord, run the command it shows:")} <Code>/autocraft account action:link code:…</Code>
+          {t("In Discord, run the command it shows:")} <Code>/add-auto account action:link code:…</Code>
         </li>
       </Steps>
       <Bullets>
         <li>{t("The code works once, until the time the dialog shows.")}</li>
         <li>
-          {t("After that,")} <Code>@AutoCraft</Code> {t("and")} <Code>/autocraft do</Code> {t("act as you.")}
+          {t("After that,")} <Code>@ADD Auto</Code> {t("and")} <Code>/add-auto do</Code> {t("act as you.")}
         </li>
       </Bullets>
     </TutorialStep>
@@ -162,7 +162,7 @@ function DiscordStep({ check }: { check?: SetupCheck }) {
 
 function HowStep() {
   return (
-    <TutorialStep id="how" n={3} title={t("How AutoCraft works")} refs={[{ to: "/help/workflows", label: t("Workflows") }, { to: "/help/after", label: t("After a command") }]}>
+    <TutorialStep id="how" n={3} title={t("How ADD Auto works")} refs={[{ to: "/help/workflows", label: t("Workflows") }, { to: "/help/after", label: t("After a command") }]}>
       <Bullets>
         <li>{t("Nothing runs on an item until someone sends a command.")}</li>
         <li>{t("Exception: small and medium bug fixes from contributors with a good merge history.")}</li>
@@ -173,7 +173,7 @@ function HowStep() {
           <Code>review and merge</Code> {t("approves the merge if the full review finds no blocker, once its recommended fixes or implementation are done.")}
         </li>
         <li>{t("Blockers come back to you: a scope question, author commits you did not approve, a step that failed twice.")}</li>
-        <li>{t("Approved: AutoCraft reviews, fixes and merges in your name on green CI.")}</li>
+        <li>{t("Approved: ADD Auto reviews, fixes and merges in your name on green CI.")}</li>
         <li>{t("It comes back to you only when it cannot get there.")}</li>
         <li>{t("Not approved: it comes back with one recommendation.")}</li>
       </Bullets>
@@ -212,12 +212,12 @@ function CommandsStep() {
 
 function AnswerStep() {
   return (
-    <TutorialStep id="answer" n={5} title={t("Answering AutoCraft")} refs={[{ to: "/help/after", label: t("After a command") }, { to: "/help/examples", label: t("Examples") }]}>
+    <TutorialStep id="answer" n={5} title={t("Answering ADD Auto")} refs={[{ to: "/help/after", label: t("After a command") }, { to: "/help/examples", label: t("Examples") }]}>
       <Bullets>
         <Term term={<><Code>yes</Code>, <Code>approve</Code>, <Code>lgtm</Code></>}>{t("run the recommendation")}</Term>
         <Term term={t("Anything else")}>{t("what to do instead, in your own words")}</Term>
         <Term term={<><Code>hold</Code>, <Code>stop</Code>, <Code>pause</Code></>}>{t("halt the item at once")}</Term>
-        <li>{t("Unclear text runs nothing; AutoCraft says what it understood.")}</li>
+        <li>{t("Unclear text runs nothing; ADD Auto says what it understood.")}</li>
         <li>{t("Every accepted command gets one confirmation line.")}</li>
       </Bullets>
     </TutorialStep>
@@ -237,9 +237,9 @@ function WhereStep({ mention }: { mention: string }) {
           {t("a comment on the item:")} <Code>@{mention} {SAID}</Code>
         </Term>
         <Term term="Discord">
-          <Code>/autocraft do</Code> {t("(private reply) or")} <Code>@AutoCraft</Code> {t("(reply in a thread)")}
+          <Code>/add-auto do</Code> {t("(private reply) or")} <Code>@ADD Auto</Code> {t("(reply in a thread)")}
         </Term>
-        <Term term="AutoCraft">{t("tick items on Items, or write in an item's chat")}</Term>
+        <Term term="ADD Auto">{t("tick items on Items, or write in an item's chat")}</Term>
       </Bullets>
       <div className="grid gap-4 lg:grid-cols-2">
         <CommentThreadMock
@@ -277,11 +277,11 @@ function WhereStep({ mention }: { mention: string }) {
               author: WHO, when: "09:30",
               body: (
                 <p>
-                  <span className="code rounded bg-accent/15 px-1 py-0.5 text-accent-ink">/autocraft do</span> <span className="code">text: {SAID} {ref(ITEMS[0]!.number)}</span>
+                  <span className="code rounded bg-accent/15 px-1 py-0.5 text-accent-ink">/add-auto do</span> <span className="code">text: {SAID} {ref(ITEMS[0]!.number)}</span>
                 </p>
               ),
             },
-            { author: "AutoCraft", tag: t("bot"), when: "09:30", body: <p>{one}</p>, note: t("Only {login} sees it.", { login: WHO }) },
+            { author: "ADD Auto", tag: t("bot"), when: "09:30", body: <p>{one}</p>, note: t("Only {login} sees it.", { login: WHO }) },
           ]}
         />
         <figure className="flex min-w-0 flex-col gap-2">
@@ -313,9 +313,9 @@ function WhereStep({ mention }: { mention: string }) {
           <figcaption className="text-sm font-semibold">{t("On an item's page: write in its chat")}</figcaption>
           <ol aria-label={t("Sample chat")} className="flex flex-col gap-4 rounded-md border border-line p-3">
             <ChatBubble e={said} />
-            <AutoCraftTurn at={confirmed.at} text={confirmed.body}>
-              <AutoCraftMessage e={confirmed} open={false} />
-            </AutoCraftTurn>
+            <AddAutoTurn at={confirmed.at} text={confirmed.body}>
+              <AddAutoMessage e={confirmed} open={false} />
+            </AddAutoTurn>
           </ol>
         </figure>
       </div>
@@ -346,9 +346,9 @@ function TalkStep({ mention }: { mention: string }) {
         <figcaption className="text-sm font-semibold">{t("A question and Opus's answer")}</figcaption>
         <ol aria-label={t("Sample chat")} className="flex flex-col gap-4 rounded-md border border-line p-3">
           <ChatBubble e={question} />
-          <AutoCraftTurn at={answer.at} text={answer.body}>
-            <AutoCraftMessage e={answer} open={false} />
-          </AutoCraftTurn>
+          <AddAutoTurn at={answer.at} text={answer.body}>
+            <AddAutoMessage e={answer} open={false} />
+          </AddAutoTurn>
         </ol>
       </figure>
     </TutorialStep>
@@ -366,7 +366,7 @@ function FollowStep() {
       <Bullets>
         <Term term={<A to="/">{t("Home")}</A>}>{t("your items and their last message; questions for you are marked")}</Term>
         <Term term={<A to="/items">{t("Items")}</A>}>
-          {q("is:draft")}, {q("is:ready")}, {q("is:asked")}, {q("autocraft:waiting")}, {q("is:mine step:merge")}
+          {q("is:draft")}, {q("is:ready")}, {q("is:asked")}, {q("add-auto:waiting")}, {q("is:mine step:merge")}
         </Term>
         <Term term={<A to="/queue">{t("Work queue")}</A>}>{t("what runs, what waits and why")}</Term>
         <Term term={<A to="/agents">{t("Agents")}</A>}>{t("model calls running, waiting and finished; why a call waits")}</Term>
@@ -383,7 +383,7 @@ function AgentStep() {
         <li>
           {t("Make a token in the MCP Connector block of the")} <A to="/connect">{t("Connect page")}</A>.
         </li>
-        <li>{t("Run the command it shows to add AutoCraft to Claude Code, or use its config in another client.")}</li>
+        <li>{t("Run the command it shows to add ADD Auto to Claude Code, or use its config in another client.")}</li>
       </Steps>
       <Bullets>
         <li>{t("Your agent reads your items and questions.")}</li>
@@ -397,7 +397,7 @@ const SECTIONS: { id: string; title: () => string; steps: [string, () => string]
   { id: "setup", title: () => t("Set up"), steps: [["runner", () => t("Connect a Task Runner")], ["discord", () => t("Link Discord")]] },
   {
     id: "work", title: () => t("Work with issues and pull requests"),
-    steps: [["how", () => t("How AutoCraft works")], ["commands", () => t("Commands")], ["answer", () => t("Answering AutoCraft")], ["where", () => t("Where to send them")], ["talk", () => t("Ask the model about an item")], ["follow", () => t("Follow the work")]],
+    steps: [["how", () => t("How ADD Auto works")], ["commands", () => t("Commands")], ["answer", () => t("Answering ADD Auto")], ["where", () => t("Where to send them")], ["talk", () => t("Ask the model about an item")], ["follow", () => t("Follow the work")]],
   },
   { id: "agent-section", title: () => t("Your own agent"), steps: [["agent", () => t("Connect your own agent")]] },
 ];

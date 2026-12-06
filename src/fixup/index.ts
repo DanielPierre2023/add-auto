@@ -3,9 +3,9 @@
 // it on top of the reviewed head, and the result is pushed to the
 // contributor's branch. The new head gets reviewed again by the Review stage.
 //
-//   autocraft-server fixup --repo R [--limit N] [--apply]
-//   autocraft-server fixup repost R#N [--apply]
-//   autocraft-server push-approval [--repo R]
+//   add-auto-server fixup --repo R [--limit N] [--apply]
+//   add-auto-server fixup repost R#N [--apply]
+//   add-auto-server push-approval [--repo R]
 //
 // Without --apply it is a dry run: local tables only, nothing called or written.
 // The checkout is untrusted data: nothing from it is ever run (see git.ts).
@@ -587,7 +587,7 @@ const DIFF_FILE = /^diff --git a\/(\S+) b\/\S+$/gm;
 const OWN_PUSHES = ["fixup-push", "cifix-push", "conflict-push", "fixissue-push", "batch-push"];
 
 /**
- * Our last ask comment on the PR when every commit since the head it was made at is an AutoCraft push (the recorded
+ * Our last ask comment on the PR when every commit since the head it was made at is an ADD Auto push (the recorded
  * pushes chain from the ask's head to `head`): a new ask then edits it instead of notifying the contributor again.
  * `text` is the text as last posted or edited.
  */
@@ -672,13 +672,13 @@ export const commands = {
     async run(args: string[]): Promise<void> {
       if (args[0] === "try") {
         const m = /^([^#\s]+)#(\d+)$/.exec(args[1] ?? "");
-        if (!m || args.length !== 2) throw new Error("usage: autocraft-server fixup try <repo>#<n>");
+        if (!m || args.length !== 2) throw new Error("usage: add-auto-server fixup try <repo>#<n>");
         process.exitCode = await (await import("./try.ts")).runFixupTry(await openDb(), m[1]!, Number(m[2]));
         return;
       }
       if (args[0] === "repost") {
         const m = /^([^#\s]+)#(\d+)$/.exec(args[1] ?? "");
-        if (!m || args.slice(2).some((a) => a !== "--apply")) throw new Error("usage: autocraft-server fixup repost <repo>#<n> [--apply]");
+        if (!m || args.slice(2).some((a) => a !== "--apply")) throw new Error("usage: add-auto-server fixup repost <repo>#<n> [--apply]");
         const r = await repostAsk(await openDb(), m[1]!, Number(m[2]), args.includes("--apply"));
         console.log(`old:\n${r.old}\n\nnew:\n${r.text}\n\n${r.status}`);
         if (r.status === "failed") process.exitCode = 1;

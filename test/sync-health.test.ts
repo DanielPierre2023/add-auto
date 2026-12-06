@@ -40,12 +40,12 @@ test("a repo that no longer resolves is skipped and recorded; failures and recov
   assert.equal(r.mode, "search");
   assert.equal(await reconcileNext(db, client, new Date("2026-11-02T10:05:00Z"), () => {}), "a");
   const err = await db.all(db.k.selectFrom("sync_repo_errors").select(["repo", "kind", "moved_to"]));
-  assert.deepEqual(err.map((e) => ({ ...e })), [{ repo: "a", kind: "not-found", moved_to: "elsewhere/a-9" }]);
+  assert.deepEqual(err.map((e) => ({ ...e })), [{ repo: "a", kind: "not-found", moved_to: "elsewhere/a-16" }]);
   // The failing repo gives up its place at the front of the daily reconcile, so repo b is next.
   assert.equal((await db.get(db.k.selectFrom("repos").select("reconciled_at as t").where("name", "=", "a")))!.t, "2026-11-02T10:05:00Z");
   const check = (await computeChecks(db, Date.parse("2026-11-02T10:06:00Z"))).find((c) => c.id === "sync-repo:a");
   assert.equal(check?.state, "warn");
-  assert.match(check!.text, /storytold\/a no longer resolves on GitHub \(moved to elsewhere\/a-9\)/);
+  assert.match(check!.text, /DanielPierre2023\/a no longer resolves on GitHub \(moved to elsewhere\/a-16\)/);
 });
 
 const issue = (repo: string, number: number, updatedAt: string) => ({
@@ -120,7 +120,7 @@ test("GET /healthz/checks answers 503 with a stale worker and shows no repo name
     assert.deepEqual(body.checks.find((c) => c.id === "sync-repos"), { id: "sync-repos", state: "warn" });
     const staff = await (await fetch(url, { headers: { "x-staff": "1" } })).json() as typeof body;
     assert.equal(staff.checks.find((c) => c.id === "sync-repos")?.count, 1);
-    assert.ok(!JSON.stringify(staff).includes("storytold/a") && !JSON.stringify(staff).includes("sandbox"));
+    assert.ok(!JSON.stringify(staff).includes("DanielPierre2023/a") && !JSON.stringify(staff).includes("sandbox"));
     await db.run(db.k.updateTable("build_envs").set({ last_seen_at: at(10_000) }));
     assert.equal((await fetch(url)).status, 200);
   } finally {

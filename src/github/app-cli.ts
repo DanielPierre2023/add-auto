@@ -1,8 +1,8 @@
-// `autocraft-server github-app register`: prints the dashboard page that registers the
+// `add-auto-server github-app register`: prints the dashboard page that registers the
 // GitHub App. The page does the work (it posts the manifest from the operator's
 // browser and keeps the app's keys in the secrets file), so the keys never pass
 // through the terminal.
-// `autocraft-server app owners list | allow <login> | remove <login>` and `app installations`: the allowed owners list
+// `add-auto-server app owners list | allow <login> | remove <login>` and `app installations`: the allowed owners list
 // (src/github/allowed-owners.ts) and the app's installations.
 import { envVar } from "../env.ts";
 import { openDb } from "../db/open.ts";
@@ -18,7 +18,7 @@ function registerUrl(): string {
   return `${base}/admin/github-app`;
 }
 
-const APP_USAGE = "usage: autocraft-server app owners list | allow <login> | remove <login>\n       autocraft-server app installations";
+const APP_USAGE = "usage: add-auto-server app owners list | allow <login> | remove <login>\n       add-auto-server app installations";
 
 function die(message: string): never {
   console.error(message);
@@ -55,7 +55,7 @@ async function app(args: string[]): Promise<void> {
   }
 }
 
-const MENTION_USAGE = "usage: autocraft-server github mention [<name> | --clear]";
+const MENTION_USAGE = "usage: add-auto-server github mention [<name> | --clear]";
 
 /** `github mention`: shows, sets or clears the name people type to address the app in a comment (default: the app's slug). */
 async function mention(args: string[]): Promise<void> {
@@ -88,7 +88,7 @@ export const commands = {
     summary: "github-app register: print the page that registers the GitHub App",
     run: (args: string[]) => {
       if (args[0] !== "register") {
-        console.error("usage: autocraft-server github-app register");
+        console.error("usage: add-auto-server github-app register");
         process.exit(1);
       }
       console.log(`Open this page in a browser, signed in as an operator:\n${registerUrl()}`);

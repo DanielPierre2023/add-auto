@@ -189,7 +189,7 @@ export class OrgSetup {
   #foreignApp(flow: Flow): string | null {
     const app = this.#d.config.secrets.app;
     if (!app || app.owner?.login.toLowerCase() === flow.org.toLowerCase()) return null;
-    return `AutoCraft's app belongs to ${app.owner?.login ?? "another account"}; transfer it or ask the operator.`;
+    return `ADD Auto's app belongs to ${app.owner?.login ?? "another account"}; transfer it or ask the operator.`;
   }
 
   async #newState(kind: "link" | "install", flow: Flow): Promise<string> {
@@ -275,7 +275,7 @@ export class OrgSetup {
     const row = state ? await access.loadAppState(db, state) : undefined;
     if (!row || !row.session_hash.startsWith("install:")) {
       // An install started from the admin page or on GitHub: the setup URL is in every manifest.
-      return { r: operatorSession ? { redirect: "/admin/github-app" } : page(nonce, "AutoCraft", `<p class="done-text">Installed</p>`) };
+      return { r: operatorSession ? { redirect: "/admin/github-app" } : page(nonce, "ADD Auto", `<p class="done-text">Installed</p>`) };
     }
     await access.takeAppState(db, state);
     const link = Date.now() - Date.parse(row.created_at) > FLOW_TTL_MS ? null : await openLink(db, "id", row.session_hash.slice("install:".length));

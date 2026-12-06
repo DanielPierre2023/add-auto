@@ -76,7 +76,7 @@ describe("over HTTP", async () => {
     await addLogin(db, "cli", "maint", "maintainer", null);
     await addLogin(db, "cli", "watcher", "viewer", null);
     await addLogin(db, "cli", "boss", "operator", null);
-    const config = loadConfig({ AUTOCRAFT_DEV_AUTH: "1", AUTOCRAFT_LISTEN: "127.0.0.1:0", AUTOCRAFT_DB: file, AUTOCRAFT_DEV_PERMS: perms });
+    const config = loadConfig({ ADD_AUTO_DEV_AUTH: "1", ADD_AUTO_LISTEN: "127.0.0.1:0", ADD_AUTO_DB: file, ADD_AUTO_DEV_PERMS: perms });
     const limiter = new RateLimiter(60, 3600_000);
     const s = await startServer({ config, db, provider: new FakeProvider(perms), routes: apiRoutes() });
     base = s.url;

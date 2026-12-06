@@ -4,7 +4,7 @@ import { esc, plainPage } from "./util.ts";
 export const DISCORD_TERMS_PATH = "/terms";
 
 export function discordTermsPage(nonce: string, contact: string): string {
-  const who = contact.trim() ? esc(contact.trim()) : "the operators of this AutoCraft instance";
+  const who = contact.trim() ? esc(contact.trim()) : "the operators of this ADD Auto instance";
   return plainPage(nonce, "Discord bot terms of use", `<style nonce="${nonce}">main{max-width:38rem}</style>
 <p>By using this bot you agree to Discord&rsquo;s terms and these terms.</p>
 <p>Don&rsquo;t misuse the bot or try to get around its limits.</p>

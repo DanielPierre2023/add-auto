@@ -108,6 +108,6 @@ test("the defects of a review outside the scope are filed", async () => {
   await savePostmerge(db, [{ repo: "app", number: 2, merge_sha: "m", at: day(6), model: "opus", run_id: "r", findings: [defect] as never, error: null }]);
   const lane = LANES.find((l) => l.name === "postmerge-file")!;
   assert.deepEqual((await lane.detect(db, await planCtx(db))).map((c) => c.params.repo), ["app"]);
-  const r = await runPostmergeFile(db, { repo: "app" }, () => {}, { exec: async (_c, args) => ({ code: 0, stdout: args[1] === "create" ? "https://github.com/storytold/app/issues/100\n" : "", stderr: "" }), now: () => new Date(), fileExists: async () => true });
+  const r = await runPostmergeFile(db, { repo: "app" }, () => {}, { exec: async (_c, args) => ({ code: 0, stdout: args[1] === "create" ? "https://github.com/DanielPierre2023/app/issues/100\n" : "", stderr: "" }), now: () => new Date(), fileExists: async () => true });
   assert.deepEqual(r.filed.map((x) => x.ref), ["app#2"]);
 });

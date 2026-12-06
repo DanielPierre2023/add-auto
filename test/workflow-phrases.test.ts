@@ -5,7 +5,7 @@ import { describe, parse } from "../src/workflow/parse.ts";
 import { resolve } from "../src/workflow/resolve.ts";
 import type { ItemWorkflow, PlanPart, Recommendation } from "../src/workflow/types.ts";
 
-const SLUG = "autocraft-bot";
+const SLUG = "add-auto-bot";
 const AMBIGUOUS = "ambiguous";
 
 /** The canonical text of what a phrase reads as; "yes + …" when a yes-word stood beside the commands. */
@@ -22,7 +22,7 @@ const PHRASES: readonly (readonly [string, string])[] = [
   ["can you merge this PR", "merge"],
   ["could you review it please", "review"],
   ["let's merge it", "merge"],
-  ["@autocraft-bot please go ahead and merge this PR", "yes + merge"],
+  ["@add-auto-bot please go ahead and merge this PR", "yes + merge"],
   ["thanks for the fix, merge it", "merge"],
   ["Nice work, merge it please", "merge"],
   ["Thanks. Merge it.", "merge"],
@@ -59,7 +59,7 @@ const PHRASES: readonly (readonly [string, string])[] = [
   ["close this as a dupe of #12", "close as duplicate of #12"],
   ["please close this, it's a dupe of #12", "close as duplicate of #12"],
   ["close it, same as photocraft#9", "close as duplicate of photocraft#9"],
-  ["close as dupe of storytold/deckcraft#3", "close as duplicate of storytold/deckcraft#3"],
+  ["close as dupe of DanielPierre2023/deckcraft#3", "close as duplicate of DanielPierre2023/deckcraft#3"],
   ["close the issue as completed", "close as completed"],
   ["close this issue, not planned", "close as not planned"],
   // Conditions every merge meets anyway; others run nothing.
@@ -189,7 +189,7 @@ test("an exception to a yes runs what drop runs, and both or all name the planne
   const part = (n: number, title: string): PlanPart => ({ n, title, source: "review", state: "planned" });
   const rec: Recommendation = { text: "Fix all three, then merge.", parts: { fix: [1, 2, 3], drop: [] }, merges: true };
   const wf = (plan: PlanPart[]): ItemWorkflow => ({
-    id: 1, repo: "storytold/photocraft", number: 812, kind: "pr", entry: "review", weight: 5, state: "recommending", step: null,
+    id: 1, repo: "DanielPierre2023/photocraft", number: 812, kind: "pr", entry: "review", weight: 5, state: "recommending", step: null,
     startedBy: "mira", startedAt: "2026-11-24T09:02:00Z", startedVia: "github", baseHead: "abc", acceptedHead: null, version: 0,
     approvedBy: null, approvedAt: null, approvedVia: null, stoppedBy: null, stoppedAt: null, takenBy: null, closedWaits: null, blocker: null, blockerParams: null,
     rec, recAt: "2026-11-24T10:00:00Z", recHead: null, plan, prNumber: null, reviewAskedAt: null, legacyPreapprovalId: null, updatedAt: "2026-11-24T09:02:00Z",

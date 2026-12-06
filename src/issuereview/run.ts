@@ -59,7 +59,7 @@ export function defaultIssueReviewDeps(): IssueReviewDeps {
   };
 }
 
-/** The issue as the prompt shows it: its text, the discussion, and the duplicates and pull requests AutoCraft knows. */
+/** The issue as the prompt shows it: its text, the discussion, and the duplicates and pull requests ADD Auto knows. */
 async function inputOf(db: Db, repo: string, number: number, openPr: { number: number; closes: boolean } | null): Promise<IssueReviewInput | null> {
   const ref = `${repo}#${number}`;
   const [items, dupes, discussion] = await Promise.all([loadItems(db, [{ repo, number }], "text"), loadDuplicatesOf(db, [{ repo, number }]), discussionOf(db, repo, number)]);

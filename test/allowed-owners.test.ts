@@ -17,7 +17,7 @@ mkdirSync(SCRATCH, { recursive: true });
 const dir = mkdtempSync(join(SCRATCH, "allowed-owners-test-"));
 const db = await connectDb(join(dir, "a.db"));
 const PEM = generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey.export({ type: "pkcs8", format: "pem" }).toString();
-const app: AppSecrets = { id: "1", slug: "autocraft-test", privateKey: PEM, clientId: "Iv1.test", clientSecret: "s", webhookSecret: "w", owner: { login: "glasswing", type: "Organization" } };
+const app: AppSecrets = { id: "1", slug: "add-auto-test", privateKey: PEM, clientId: "Iv1.test", clientSecret: "s", webhookSecret: "w", owner: { login: "glasswing", type: "Organization" } };
 let github: Server;
 let apiBase = "";
 let listed = 0;
@@ -26,7 +26,7 @@ const deleted: string[] = [];
 const INSTALLS: Record<number, { login: string; id: number; repos: string[] }> = {
   1: { login: "Glasswing", id: 101, repos: [] },
   2: { login: "lumenworks", id: 102, repos: ["lumenworks/inkwell"] },
-  3: { login: "storytold", id: 103, repos: ["storytold/photocraft"] },
+  3: { login: "DanielPierre2023", id: 103, repos: ["DanielPierre2023/photocraft"] },
   4: { login: "mirrorco", id: 104, repos: ["mirrorco/photocraft"] },
 };
 const log = () => {};
@@ -58,7 +58,7 @@ before(async () => {
   });
   await new Promise<void>((r) => github.listen(0, "127.0.0.1", r));
   apiBase = `http://127.0.0.1:${(github.address() as AddressInfo).port}`;
-  // A tracked repo without a `repos` row belongs to storytold.
+  // A tracked repo without a `repos` row belongs to DanielPierre2023.
   await db.run(db.k.insertInto("main.tracked_repos").values({ name: "photocraft" }).onConflict((oc) => oc.column("name").doNothing()));
 });
 after(async () => {
@@ -74,13 +74,13 @@ test("enforcement removes only installations it may, matching accounts by id", a
   // Turning enforcement on lists every installed account with the one allowed, so nothing is removed.
   await allowOwner(db, "op", "harborlight", app, { apiBase });
   const logins = (await allowedOwners(db)).map((o) => o.login.toLowerCase());
-  for (const l of ["harborlight", "glasswing", "lumenworks", "storytold", "mirrorco"]) assert.ok(logins.includes(l), l);
+  for (const l of ["harborlight", "glasswing", "lumenworks", "danielpierre2023", "mirrorco"]) assert.ok(logins.includes(l), l);
   assert.equal(await sweepInstallations(db, app, { apiBase, log }), 0);
   assert.deepEqual(deleted, []);
 
   // Owners of a tracked repo and of the app stay, and so does an account whose installation covers a tracked repo's name.
   const deps = { apiBase };
-  await assert.rejects(removeOwner(db, "op", "storytold", app, deps), AllowedOwnerError);
+  await assert.rejects(removeOwner(db, "op", "DanielPierre2023", app, deps), AllowedOwnerError);
   await assert.rejects(removeOwner(db, "op", "glasswing", app, deps), AllowedOwnerError);
   await assert.rejects(removeOwner(db, "op", "mirrorco", app, deps), AllowedOwnerError);
   assert.equal(await removeOwner(db, "op", "lumenworks", app, deps), true);
@@ -96,13 +96,13 @@ test("enforcement removes only installations it may, matching accounts by id", a
   const warned = await unackedRemovals(db, Date.now());
   assert.ok(warned.some((r) => r.account === "lumenworks" && !r.refused) && warned.some((r) => r.account === "mirrorco" && r.refused === "mirrorco/photocraft"));
 
-  // storytold renames itself; `repos` still names the old login. Its row follows the id, cannot be removed, and even
+  // DanielPierre2023 renames itself; `repos` still names the old login. Its row follows the id, cannot be removed, and even
   // unlisted the installation stays because it covers the tracked repo.
-  INSTALLS[3] = { login: "storytold-studio", id: 103, repos: ["storytold-studio/photocraft"] };
+  INSTALLS[3] = { login: "DanielPierre2023-studio", id: 103, repos: ["DanielPierre2023-studio/photocraft"] };
   assert.equal(await sweepInstallations(db, app, { apiBase, log }), 0);
-  assert.ok((await allowedOwners(db)).some((o) => o.login === "storytold-studio" && o.accountId === 103));
-  await assert.rejects(removeOwner(db, "op", "storytold-studio", app, deps), AllowedOwnerError);
-  await unlist("storytold-studio");
+  assert.ok((await allowedOwners(db)).some((o) => o.login === "DanielPierre2023-studio" && o.accountId === 103));
+  await assert.rejects(removeOwner(db, "op", "DanielPierre2023-studio", app, deps), AllowedOwnerError);
+  await unlist("DanielPierre2023-studio");
   assert.equal(await sweepInstallations(db, app, { apiBase, log }), 0);
   assert.deepEqual(deleted, ["/app/installations/2"]);
 

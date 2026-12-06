@@ -1,5 +1,5 @@
 // The control module's set loaders and batch writers cost the same number of statements for 2 keys as for 12, and the
-// compare-and-set writers keep their once-only rules. Each case runs on SQLite, and on Postgres when AUTOCRAFT_TEST_PG_URL is set.
+// compare-and-set writers keep their once-only rules. Each case runs on SQLite, and on Postgres when ADD_AUTO_TEST_PG_URL is set.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Db, Dialect } from "../../src/db/index.ts";

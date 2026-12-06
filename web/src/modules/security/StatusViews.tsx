@@ -81,14 +81,14 @@ export function FindingPageView({ params }: ViewProps) {
   const n = Number(params.number);
   const role = useUser().role;
   const phone = useIsPhone();
-  const [side, setSide] = useState<"autocraft" | "github">("autocraft");
+  const [side, setSide] = useState<"add-auto" | "github">("add-auto");
   const { data: d, error } = useQuery(`security-finding-page:${repo}#${n}`, (a) => a.findingPage(repo, n), { enabled: role !== "viewer" });
   if (role === "viewer") return null;
   if (!d) return <Pending error={error} />;
   const f = d.finding;
   const sev = SEVERITY[f.severity];
   const st = FINDING_STATE[f.state];
-  const left = <FindingAutoCraft d={d} />;
+  const left = <FindingAddAuto d={d} />;
   const right = (
     <div className="px-4 py-3 md:px-6">
       <div className="text-xs font-semibold text-ink/55"><span className="inline-flex items-center gap-1.5"><GithubLogoIcon className="text-[14px]" /> On GitHub</span></div>
@@ -124,9 +124,9 @@ export function FindingPageView({ params }: ViewProps) {
       {phone ? (
         <>
           <div className="sticky top-0 z-20 flex gap-1 border-b border-line bg-panel px-4 py-2">
-            {(["autocraft", "github"] as const).map((s) => <button key={s} role="radio" aria-checked={side === s} data-active={side === s} onClick={() => setSide(s)} className="chip h-9 flex-1 justify-center">{s === "autocraft" ? "AutoCraft" : "GitHub"}</button>)}
+            {(["add-auto", "github"] as const).map((s) => <button key={s} role="radio" aria-checked={side === s} data-active={side === s} onClick={() => setSide(s)} className="chip h-9 flex-1 justify-center">{s === "add-auto" ? "ADD Auto" : "GitHub"}</button>)}
           </div>
-          {side === "autocraft" ? left : right}
+          {side === "add-auto" ? left : right}
         </>
       ) : (
         <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,11fr)_minmax(0,9fr)]">
@@ -141,11 +141,11 @@ export function FindingPageView({ params }: ViewProps) {
 const sec = "border-b border-line px-4 py-4 md:px-6";
 const H = ({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) => <div className="mb-2 flex items-baseline gap-2"><h2 className="text-sm font-semibold">{children}</h2>{aside && <span className="ml-auto text-xs text-ink/55">{aside}</span>}</div>;
 
-function FindingAutoCraft({ d }: { d: FindingPageData }) {
+function FindingAddAuto({ d }: { d: FindingPageData }) {
   const f = d.finding;
   return (
     <div>
-      <div className="px-4 pt-3 text-xs font-semibold text-accent-ink md:px-6"><span className="inline-flex items-center gap-1.5"><RobotIcon /> In AutoCraft</span><span className="num float-right font-normal text-ink/55">{formatCost(d.costUsd)} in all</span></div>
+      <div className="px-4 pt-3 text-xs font-semibold text-accent-ink md:px-6"><span className="inline-flex items-center gap-1.5"><RobotIcon /> In ADD Auto</span><span className="num float-right font-normal text-ink/55">{formatCost(d.costUsd)} in all</span></div>
       <div className="pt-3"><Question d={d} /></div>
       {d.rounds.length > 0 && (
         <section className={sec}>

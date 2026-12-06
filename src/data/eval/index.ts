@@ -69,7 +69,7 @@ const hostOf = (machine: string | null): string | null => {
 };
 
 /**
- * Every login AutoCraft knows with its strongest role (access list, Task Runner credentials and helpers, user settings,
+ * Every login ADD Auto knows with its strongest role (access list, Task Runner credentials and helpers, user settings,
  * repository owners, item authors and mergers; bots left out), and the host names and labels of Task Runner machines.
  */
 export async function loadEvalNames(db: Db): Promise<EvalNames> {

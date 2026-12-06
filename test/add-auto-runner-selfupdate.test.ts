@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import * as helper from "../worker/autocraft.mjs";
+import * as helper from "../worker/add-auto.mjs";
 
 test("the runner updates itself only to a newer version, and never from a git checkout or when switched off", () => {
   const o = { current: "1.4.0", inGit: false, enabled: true };

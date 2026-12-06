@@ -99,7 +99,7 @@ async function showFailures(db: Db, failed: Map<number, FailedCheck>, log: (line
 /** What the pass loaded for every live workflow, keyed `repo#number` (of the item, or of its PR). */
 type Pass = {
   items: Map<string, { state: string; head_oid: string | null; closed_at: string | null; author?: string | null; author_type?: string | null; mergeable?: string | null; base_ref?: string | null }>;
-  /** AutoCraft's own logins, lower case: it never asks itself as a PR's author. */
+  /** ADD Auto's own logins, lower case: it never asks itself as a PR's author. */
   own: ReadonlySet<string>;
   implement: ImplementFacts;
   /** Before anything was read: what a question made in this pass shows happened by then. */
@@ -168,7 +168,7 @@ function failures(pass: Pass, ref: string, since: string, head: string, facts: P
 }
 
 /**
- * Lane job failures that say nothing about the item: AutoCraft's own (the runner stopped or restarted, no Task Runner took the model call
+ * Lane job failures that say nothing about the item: ADD Auto's own (the runner stopped or restarted, no Task Runner took the model call
  * in time, the GitHub write pacing held it back) and its services' (an HTTP 5xx answer, a network error). They neither count nor end a
  * streak.
  */
@@ -245,7 +245,7 @@ function closeRec(finding: string | null, plan: readonly PlanPart[]): Recommenda
  * it could not satisfy (the merge leg goes past a review a person was shown, and pre-merge parts it drops are overruled).
  */
 function triedEnough(what: string, tries: number, plan: readonly PlanPart[], fix: readonly number[], last: string | null = null, instruction: Instruction | null = null): Recommendation {
-  const said = tries > 1 ? t("AutoCraft's fix-up could not fix {what} in {n} tries.", { what, n: tries }) : t("AutoCraft's fix-up could not fix {what}.", { what });
+  const said = tries > 1 ? t("ADD Auto's fix-up could not fix {what} in {n} tries.", { what, n: tries }) : t("ADD Auto's fix-up could not fix {what}.", { what });
   const lastTry = last?.trim() ? ` ${t("Its last try: {reason}", { reason: asSentence(clipText(last.trim(), FINDING_SHOWN)) })}` : "";
   return {
     text: `${said}${lastTry} ${t("Try the fix-up again, then merge. Write merge to merge it as it is.")}`,
@@ -256,7 +256,7 @@ function triedEnough(what: string, tries: number, plan: readonly PlanPart[], fix
 
 /**
  * The question of an approved PR whose review holds it until the items `blockedBy` are settled: no fix-up merges them, so a yes reviews it
- * again then, and so does AutoCraft once none of them blocks any more.
+ * again then, and so does ADD Auto once none of them blocks any more.
  */
 function waitsForOthers(finding: string | null, blockedBy: readonly string[], plan: readonly PlanPart[]): Recommendation {
   const said = finding?.trim() ? asSentence(clipText(finding.trim(), FINDING_SHOWN)) : null;
@@ -454,7 +454,7 @@ async function storeWrites(db: Db, writes: Writes, due: ItemWorkflow[], log: (li
 }
 
 /**
- * The workflow that waits for its author with `ask`, whose comment AutoCraft did not post (`why`): it comes back to the person at the
+ * The workflow that waits for its author with `ask`, whose comment ADD Auto did not post (`why`): it comes back to the person at the
  * ask's head, so it never waits for a comment nobody got. `again`: a yes asks the author again (the post failed or the PR moved); else
  * the author cannot be asked and a yes puts it in the backlog. Written only while the workflow still waits with that ask; true when written.
  */
@@ -464,8 +464,8 @@ export async function authorNotAsked(db: Db, workflowId: number, ask: AuthorAsk,
     if (!w || authorAsk(w)?.at !== ask.at) return false;
     const drop = w.plan.filter((p) => p.state === "dropped").map((p) => p.n);
     const rec: Recommendation = again
-      ? { text: t("AutoCraft did not ask the author: {why}. Ask the author to address the review's findings.", { why }), parts: { fix: [], drop }, merges: false, author: "scope" }
-      : { text: t("AutoCraft does not ask the author: {why}. Put it in the backlog.", { why }), parts: { fix: [], drop }, merges: false, backlog: true };
+      ? { text: t("ADD Auto did not ask the author: {why}. Ask the author to address the review's findings.", { why }), parts: { fix: [], drop }, merges: false, author: "scope" }
+      : { text: t("ADD Auto does not ask the author: {why}. Put it in the backlog.", { why }), parts: { fix: [], drop }, merges: false, backlog: true };
     const approved = w.approvedBy !== null;
     await saveWorkflows(db, [{
       id: w.id, at,
@@ -865,7 +865,7 @@ async function advanceOne(db: Db, pass: Pass, writes: Writes, w0: ItemWorkflow):
   }
 
   /**
-   * A finding the approved merge needs fixed first: AutoCraft asks for the fix-up as the approver, as their yes to the question it would
+   * A finding the approved merge needs fixed first: ADD Auto asks for the fix-up as the approver, as their yes to the question it would
    * have asked, and the merge goes on after its push is reviewed and checked again. A fix-up asked for at the head already, in any state,
    * comes first, and so does a push of ours the mirror does not show yet. These come back at once: a review that says close (a duplicate,
    * an obsolete change: nothing to fix), a review made without a model call (too large, or tests only: it judged nothing), a hold that
@@ -922,7 +922,7 @@ async function advanceOne(db: Db, pass: Pass, writes: Writes, w0: ItemWorkflow):
       if (e.later) return settle(patch);
       // A check that failed is no refusal: the workflow is checked again after the failure backoff, and nothing stops for it.
       if (e.unknown) throw e.cause;
-      return await stop({ blocker: "failed-twice", params: { step: "fix-up", reason: t("AutoCraft could not ask for a fix-up of {what}: {why}", { what: t(FIX_WHAT[cause]), why: e.message }) } }, fixPlan);
+      return await stop({ blocker: "failed-twice", params: { step: "fix-up", reason: t("ADD Auto could not ask for a fix-up of {what}: {why}", { what: t(FIX_WHAT[cause]), why: e.message }) } }, fixPlan);
     }
     return settle({ ...patch, ...(fixPlan !== plan ? { plan: fixPlan } : {}) });
   };
@@ -939,10 +939,10 @@ async function advanceOne(db: Db, pass: Pass, writes: Writes, w0: ItemWorkflow):
         rec = { ...rec, text: t("{text} The implementation also changes {files}, which no part of its plan names.", { text: rec.text, files: listText(beyond.slice(0, 10)) }) };
         patch.baseHead = head;
       }
-      // A bot, AutoCraft itself or a quiet PR's author is never asked: a yes puts the item in the backlog instead.
+      // A bot, ADD Auto itself or a quiet PR's author is never asked: a yes puts the item in the backlog instead.
       const unaskable = rec.author && w.kind === "pr" ? authorUnaskable({ login: pr.author, type: pr.author_type, quiet: !!f?.quiet, own: pass.own }) : null;
       if (unaskable) rec = withoutAuthor(rec, unaskable, says?.public_summary ?? null);
-      // The review finds the PR incomplete or wrong and recommends asking its author: AutoCraft does that at once, and the item waits for
+      // The review finds the PR incomplete or wrong and recommends asking its author: ADD Auto does that at once, and the item waits for
       // their push. Only a review made since the person last started or answered (or one that asks in its own words) asks by itself, and
       // never one made before a question this workflow left (it closed by itself, or a push went past it) or before the last resume: that
       // review, read again, comes back as the question, and the person who resumed can still say ask author.

@@ -21,9 +21,9 @@ import { validating } from "./gql.ts";
 import { SCRATCH } from "./scratch.ts";
 import { OPERATOR, world, type World } from "./world-db.ts";
 
-process.env.AUTOCRAFT_ARTIFACT_DIR = join(SCRATCH, "artifacts");
+process.env.ADD_AUTO_ARTIFACT_DIR = join(SCRATCH, "artifacts");
 
-const SLUG = "autocraft-bot";
+const SLUG = "add-auto-bot";
 const OLD = "1".repeat(40);
 /**
  * The dependency's repository as GitHub has it: `main` holds the merge commit SHA; STRAY is a commit no branch of it holds any
@@ -52,7 +52,7 @@ const [SHA, STRAY, NEXT_OLD, SYNC, NEXT_NEW] = (() => {
 })();
 /** Points the dependency's `next` at `sha`. */
 const nextAt = (sha: string): void => { git(LIBS_GIT, "update-ref", "refs/heads/next", sha); };
-const LIBS = "https://github.com/storytold/libs";
+const LIBS = "https://github.com/DanielPierre2023/libs";
 const MANIFEST = `[workspace]\nmembers = ["app"]\n\n[workspace.dependencies]\ncraft-ui = { git = "${LIBS}", rev = "${OLD}" }\nserde = "1"\n`;
 const CRATES = 'source = "registry+https://github.com/rust-lang/crates.io-index"';
 const lockOf = (rev: string, extra = ""): string =>
@@ -68,8 +68,8 @@ describe("the autorepin command", () => {
     return { ref: m[1]!.toLowerCase() === "off" ? null : parsePrRef(m[1]!), branch: m[2] === undefined ? null : parseBranch(m[2]) };
   };
   test("names the pull request by slug, bare repo name or URL; off drops it", () => {
-    const ref = { owner: "storytold", name: "libs", number: 12 };
-    assert.deepEqual(read(`@${SLUG} autorepin storytold/libs#12`), { ref, branch: null });
+    const ref = { owner: "DanielPierre2023", name: "libs", number: 12 };
+    assert.deepEqual(read(`@${SLUG} autorepin DanielPierre2023/libs#12`), { ref, branch: null });
     assert.deepEqual(read(`thanks!\n@${SLUG} auto-repin ${LIBS}/pull/12`), { ref, branch: null });
     assert.deepEqual(read(`@${SLUG} autorepin libs#12`), { ref: { ...ref, owner: null }, branch: null });
     assert.deepEqual(read(`@${SLUG} autorepin OFF`), { ref: null, branch: null });
@@ -90,17 +90,17 @@ describe("the autorepin command", () => {
 
 describe("repinManifest", () => {
   test("moves every rev on the repository, in inline and section tables, and nothing else", () => {
-    const text = `[dependencies]\ncraft-ui = { git = "${LIBS}.git", rev = "${OLD}" } # ui\nother = { git = "https://github.com/storytold/elsewhere", rev = "2222222" }\n\n[dev-dependencies.craft-test]\ngit = "${LIBS}"\nrev = '${OLD}'\n`;
-    const r = repinManifest(text, "storytold/libs", SHA);
+    const text = `[dependencies]\ncraft-ui = { git = "${LIBS}.git", rev = "${OLD}" } # ui\nother = { git = "https://github.com/DanielPierre2023/elsewhere", rev = "2222222" }\n\n[dev-dependencies.craft-test]\ngit = "${LIBS}"\nrev = '${OLD}'\n`;
+    const r = repinManifest(text, "DanielPierre2023/libs", SHA);
     assert.ok(r.ok);
     assert.deepEqual(r.from, [OLD]);
     assert.equal(r.text, text.replace(`"${OLD}"`, `"${SHA}"`).replace(`'${OLD}'`, `"${SHA}"`));
   });
   test("a manifest already at the commit, or with no rev on the repository, comes back unchanged", () => {
     const at = MANIFEST.replace(OLD, SHA);
-    const same = repinManifest(at, "storytold/libs", SHA);
+    const same = repinManifest(at, "DanielPierre2023/libs", SHA);
     assert.ok(same.ok && same.text === at && same.from.length === 0 && same.pinned === 1);
-    const branch = repinManifest(`[dependencies]\ncraft-ui = { git = "${LIBS}", branch = "wip" }\n`, "storytold/libs", SHA);
+    const branch = repinManifest(`[dependencies]\ncraft-ui = { git = "${LIBS}", branch = "wip" }\n`, "DanielPierre2023/libs", SHA);
     assert.ok(branch.ok && branch.from.length === 0 && branch.pinned === 0 && branch.unpinned === 1);
   });
   test("a git and rev outside the dependency tables are not a dependency", () => {
@@ -117,20 +117,20 @@ craft-ui = { git = "${LIBS}", rev = "${OLD}" }
 [patch.crates-io]
 craft-io = { git = "${LIBS}", rev = "${OLD}" }
 `;
-    const r = repinManifest(text, "storytold/libs", SHA);
+    const r = repinManifest(text, "DanielPierre2023/libs", SHA);
     // Refused, not rewritten: the metadata's rev is the same text, so the edit cannot leave it alone.
     assert.ok(!r.ok);
-    const apart = repinManifest(text.replace(`rev = "${OLD}"`, 'rev = "2222222"'), "storytold/libs", SHA);
+    const apart = repinManifest(text.replace(`rev = "${OLD}"`, 'rev = "2222222"'), "DanielPierre2023/libs", SHA);
     assert.ok(apart.ok && apart.pinned === 2 && apart.text.includes('rev = "2222222"') && !apart.text.includes(OLD));
   });
   test("is refused when the rewrite would also change another repository's rev", () => {
-    const r = repinManifest(`[dependencies]\ncraft-ui = { git = "${LIBS}", rev = "${OLD}" }\nother = { git = "https://github.com/else/where", rev = "${OLD}" }\n`, "storytold/libs", SHA);
+    const r = repinManifest(`[dependencies]\ncraft-ui = { git = "${LIBS}", rev = "${OLD}" }\nother = { git = "https://github.com/else/where", rev = "${OLD}" }\n`, "DanielPierre2023/libs", SHA);
     assert.ok(!r.ok);
   });
 });
 
 describe("lockRefusal", () => {
-  const ok = (after: string) => lockRefusal(lockOf(OLD), after, "storytold/libs", SHA);
+  const ok = (after: string) => lockRefusal(lockOf(OLD), after, "DanielPierre2023/libs", SHA);
   test("accepts the dependency at the commit, with new crates.io packages", () => {
     assert.equal(ok(lockOf(SHA, `\n[[package]]\nname = "itoa"\nversion = "1.0.0"\n${CRATES}\nchecksum = "bb"\n`)), null);
   });
@@ -217,18 +217,18 @@ async function setup(o: { lock?: boolean; off?: Parameters<World["repo"]>[0] } =
     if (cmd === "gh") {
       if (args[0] === "api") return { code: 0, stdout: JSON.stringify({ login: "pipeline-bot", id: 42, node_id: "U42" }), stderr: "" };
       s.comments.push(String(opts.input ?? ""));
-      return { code: 0, stdout: "https://github.com/storytold/app/pull/1#issuecomment-9", stderr: "" };
+      return { code: 0, stdout: "https://github.com/DanielPierre2023/app/pull/1#issuecomment-9", stderr: "" };
     }
     if (args.includes("push")) s.pushes++;
     const net = args.some((a) => a.startsWith("https://github.com/"));
-    const local = args.map((a) => (a.startsWith("https://github.com/storytold/libs") ? LIBS_GIT : a.startsWith("https://github.com/") ? fork : a)).filter((a, i, all) => !(a === "-c" && all[i + 1] === "protocol.file.allow=never") && a !== "protocol.file.allow=never");
+    const local = args.map((a) => (a.startsWith("https://github.com/DanielPierre2023/libs") ? LIBS_GIT : a.startsWith("https://github.com/") ? fork : a)).filter((a, i, all) => !(a === "-c" && all[i + 1] === "protocol.file.allow=never") && a !== "protocol.file.allow=never");
     return exec("git", net ? local : args, { ...opts });
   };
   s.deps = { querier, exec: run, root: join(root, "cache"), permission: async () => "ok", mint: async () => "installation-token" };
   return s;
 }
 
-const set = (s: Setup, branch: string | null = null) => requestRepin(s.w.db, { login: OPERATOR, githubId: 101, role: "operator", canWrite: true, repo: "app", number: 1, pr: true, ref: { owner: "storytold", name: "libs", number: 12 }, branch });
+const set = (s: Setup, branch: string | null = null) => requestRepin(s.w.db, { login: OPERATOR, githubId: 101, role: "operator", canWrite: true, repo: "app", number: 1, pr: true, ref: { owner: "DanielPierre2023", name: "libs", number: 12 }, branch });
 const merged = async (s: Setup, state = "MERGED") => await s.w.db.run(s.w.db.k.updateTable("items").set({ state }).where("repo", "=", "libs").where("number", "=", 12));
 const row = async (s: Setup) => ({ ...await s.w.db.get(s.w.db.k.selectFrom("autorepins").select(["state", "tries", "to_head", "result", "notice"])) });
 const task = async (s: Setup) => await s.w.db.get(s.w.db.k.selectFrom("build_tasks").select(["id", "patch", "plan", "head_sha"]).where("step", "=", "autorepin").orderBy("id", "desc").limit(1));
@@ -245,7 +245,7 @@ async function locked(s: Setup, lock: string | null, state = "done"): Promise<vo
 /** Delivers a comment on app#1 holding `body` and carries it out; `now`: the comment's text when the runner reads it again. */
 async function comment(s: Setup, body: string, now = body): Promise<void> {
   const raw = Buffer.from(JSON.stringify({
-    action: "created", repository: { full_name: "storytold/app", name: "app" }, issue: { number: 1, pull_request: { url: "x" } },
+    action: "created", repository: { full_name: "DanielPierre2023/app", name: "app" }, issue: { number: 1, pull_request: { url: "x" } },
     comment: { id: 5000, body, created_at: new Date().toISOString(), user: { login: OPERATOR, id: 101, type: "User" } },
   }));
   await handleDelivery(s.w.db, "secret", { event: "issue_comment", signature: signatureOf("secret", raw) }, raw, safeEqual, SLUG);
@@ -259,9 +259,9 @@ async function comment(s: Setup, body: string, now = body): Promise<void> {
 describe("autorepin", () => {
   test("a comment sets it, and nothing happens while the dependency's pull request is open", async () => {
     const s = await setup();
-    await comment(s, `@${SLUG} autorepin storytold/libs#12`);
+    await comment(s, `@${SLUG} autorepin DanielPierre2023/libs#12`);
     assert.equal(s.comments.length, 1);
-    assert.match(s.comments[0]!, new RegExp(`@${OPERATOR} Repinning the Cargo dependencies of storytold/libs#12 when this merges`));
+    assert.match(s.comments[0]!, new RegExp(`@${OPERATOR} Repinning the Cargo dependencies of DanielPierre2023/libs#12 when this merges`));
     assert.equal((await row(s)).state, "waiting");
     assert.equal(await anyRepinDue(s.w.db), false);
     assert.equal(await drainRepins(s.w.db, s.deps), 0);
@@ -292,7 +292,7 @@ describe("autorepin", () => {
     assert.equal(s.at("Cargo.lock"), lockOf(SHA).trim());
     assert.deepEqual(git(s.fork, "diff-tree", "-r", "--name-only", s.head, r.to_head!).split("\n").sort(), ["Cargo.lock", "Cargo.toml"]);
     assert.equal(s.comments.length, 1);
-    assert.ok(s.comments[0]!.includes(`@${OPERATOR} Repinned storytold/libs`), s.comments[0]);
+    assert.ok(s.comments[0]!.includes(`@${OPERATOR} Repinned DanielPierre2023/libs`), s.comments[0]);
     assert.equal(await drainRepins(s.w.db, s.deps), 0, "done once");
     assert.equal(s.pushes, 1);
   });
@@ -337,7 +337,7 @@ describe("autorepin", () => {
     assert.equal((await row(s)).state, "failed");
     assert.equal(s.pushes, 0);
     assert.equal(s.branch(), s.head);
-    assert.match(s.comments[0]!, /Autorepin of storytold\/libs failed: .*evil/);
+    assert.match(s.comments[0]!, /Autorepin of DanielPierre2023\/libs failed: .*evil/);
   });
 
   test("a head that moved while the lockfile was written starts over instead of pushing", async () => {
@@ -402,8 +402,8 @@ describe("autorepin", () => {
   test("via a branch: waits, without counting tries, while the merge is only on the default branch, then pins to the commit that brought it in", async () => {
     const s = await setup();
     nextAt(NEXT_OLD);
-    await comment(s, `@${SLUG} autorepin storytold/libs#12 via next`);
-    assert.match(s.comments[0]!, /storytold\/libs#12 via next when this merges/);
+    await comment(s, `@${SLUG} autorepin DanielPierre2023/libs#12 via next`);
+    assert.match(s.comments[0]!, /DanielPierre2023\/libs#12 via next when this merges/);
     s.comments.length = 0;
     await merged(s);
     const t0 = Date.now();
@@ -431,13 +431,13 @@ describe("autorepin", () => {
     await drainRepins(s.w.db, later);
     assert.equal((await row(s)).state, "pushed");
     assert.equal(s.at("Cargo.toml"), MANIFEST.replace(OLD, SYNC).trim());
-    assert.match(s.comments[0]!, /the first next commit that contains storytold\/libs#12/);
+    assert.match(s.comments[0]!, /the first next commit that contains DanielPierre2023\/libs#12/);
   });
 
   test("via a branch that does not exist is refused and nothing is stored", async () => {
     const s = await setup();
     s.noBranch = "nope";
-    await assert.rejects(requestRepin(s.w.db, { login: OPERATOR, githubId: 101, role: "operator", canWrite: true, repo: "app", number: 1, pr: true, ref: { owner: "storytold", name: "libs", number: 12 }, branch: "nope", querier: s.deps.querier }), /storytold\/libs has no branch nope/);
+    await assert.rejects(requestRepin(s.w.db, { login: OPERATOR, githubId: 101, role: "operator", canWrite: true, repo: "app", number: 1, pr: true, ref: { owner: "DanielPierre2023", name: "libs", number: 12 }, branch: "nope", querier: s.deps.querier }), /DanielPierre2023\/libs has no branch nope/);
     assert.equal((await s.w.db.get(s.w.db.k.selectFrom("autorepins").select((eb) => eb.fn.countAll<number>().as("n"))))!.n, 0);
   });
 
@@ -450,7 +450,7 @@ describe("autorepin", () => {
     await drainRepins(s.w.db, s.deps);
     assert.equal((await row(s)).state, "failed");
     assert.equal(await task(s), undefined);
-    assert.match(s.comments[0]!, /has not reached storytold\/libs's next/);
+    assert.match(s.comments[0]!, /has not reached DanielPierre2023\/libs's next/);
   });
 
   test("via a branch, a pull request merged straight into it is pinned to its own merge commit", async () => {
@@ -505,8 +505,8 @@ describe("autorepin", () => {
     const s = await setup({ off: ["push"] });
     const ask = (o: Partial<Parameters<typeof requestRepin>[1]>) => requestRepin(s.w.db, { login: OPERATOR, githubId: 101, role: "operator", canWrite: true, repo: "app", number: 1, pr: true, ref: { owner: null, name: "libs", number: 12 }, ...o });
     await assert.rejects(ask({ pr: false }), /pull requests/);
-    await assert.rejects(ask({ ref: { owner: null, name: "nowhere", number: 1 } }), /not a repository AutoCraft tracks/);
-    await assert.rejects(ask({ ref: { owner: "someone-else", name: "libs", number: 12 } }), /not a repository AutoCraft tracks/);
+    await assert.rejects(ask({ ref: { owner: null, name: "nowhere", number: 1 } }), /not a repository ADD Auto tracks/);
+    await assert.rejects(ask({ ref: { owner: "someone-else", name: "libs", number: 12 } }), /not a repository ADD Auto tracks/);
     await assert.rejects(ask({ canWrite: false }), /write access/);
     await assert.rejects(ask({}), /not approved/);
     assert.equal((await s.w.db.get(s.w.db.k.selectFrom("autorepins").select((eb) => eb.fn.countAll<number>().as("n"))))!.n, 0);
@@ -515,7 +515,7 @@ describe("autorepin", () => {
   test("is refused while the repo is outside the pipeline's scope and the pull request is not fast-tracked, since no worker would take its task", async () => {
     const s = await setup();
     await s.w.db.run(s.w.db.k.updateTable("tracked_repos").set({ pipeline: 0 }).where("name", "=", "app"));
-    await assert.rejects(set(s), /pipeline is off for storytold\/app/);
+    await assert.rejects(set(s), /pipeline is off for DanielPierre2023\/app/);
     assert.equal((await s.w.db.get(s.w.db.k.selectFrom("autorepins").select((eb) => eb.fn.countAll<number>().as("n"))))!.n, 0);
   });
 
@@ -556,7 +556,7 @@ describe("autorepin", () => {
   test("a comment edited to name another pull request before it is carried out sets nothing", async () => {
     const s = await setup();
     await s.w.db.run(s.w.db.k.insertInto("items").values({ repo: "libs", number: 13, kind: "pr", state: "OPEN", title: "other change", created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z" }));
-    await comment(s, `@${SLUG} autorepin storytold/libs#12`, `@${SLUG} autorepin storytold/libs#13`);
+    await comment(s, `@${SLUG} autorepin DanielPierre2023/libs#12`, `@${SLUG} autorepin DanielPierre2023/libs#13`);
     assert.equal((await s.w.db.get(s.w.db.k.selectFrom("autorepins").select((eb) => eb.fn.countAll<number>().as("n"))))!.n, 0);
     assert.equal((await s.w.db.get(s.w.db.k.selectFrom("github_commands").select("state")))!.state, "ignored");
   });

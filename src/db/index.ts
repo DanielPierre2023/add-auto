@@ -4,7 +4,7 @@
  *
  * How callers get a handle:
  * - `await openDb()`: the process's handle on the configured database, memoized; `closeDb()` at exit. The database is
- *   `AUTOCRAFT_DB_URL` (a postgres:// URL) or else `AUTOCRAFT_DB` (a SQLite file); see `dbTarget()`.
+ *   `ADD_AUTO_DB_URL` (a postgres:// URL) or else `ADD_AUTO_DB` (a SQLite file); see `dbTarget()`.
  * - `await connectDb(target, { busyTimeoutMs, role })`: a handle of its own (tests, the dashboard's second handle, worker
  *   threads). `target` is a SQLite path or a postgres:// URL.
  * - `await dbFor(sync)`: the handle over a `DatabaseSync` that `connect()` (src/db.ts) returned, memoized per connection.

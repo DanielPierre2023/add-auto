@@ -146,7 +146,7 @@ export function implementationLines(c: Ctx, d: ImplementationData | null, line: 
     if (!c.staff || !run) return [];
     return [{ label: `${label} (${run.model})`, kind: "model", costUsd: run.cost_usd, runId: run.id, ...(run.user_login && { via: { login: run.user_login, harness: run.harness ?? "", model: run.reported_model ?? "" } }) }];
   };
-  const start = line(`impl:${impl.id}`, impl.createdAt, "harness", "AutoCraft", "fixup", `Implementation attempt ${impl.attempt} started${c.staff ? `, queued by ${impl.queuedBy}` : ""}`);
+  const start = line(`impl:${impl.id}`, impl.createdAt, "harness", "ADD Auto", "fixup", `Implementation attempt ${impl.attempt} started${c.staff ? `, queued by ${impl.queuedBy}` : ""}`);
   start.major = true;
   out.push(start);
   let checkRound = 0;
@@ -160,7 +160,7 @@ export function implementationLines(c: Ctx, d: ImplementationData | null, line: 
       out.push(t);
     } else if (r.kind === "question") {
       const q = r.result as Partial<QuestionRound> | null;
-      const t = line(id, r.at, "harness", "AutoCraft", "chat", q?.audience === "maintainer" ? "Asked a maintainer" : "Asked the issue's author");
+      const t = line(id, r.at, "harness", "ADD Auto", "chat", q?.audience === "maintainer" ? "Asked a maintainer" : "Asked the issue's author");
       t.major = true; t.tone = "warn";
       if (c.staff) t.body = q?.text ?? null;
       out.push(t);
@@ -188,47 +188,47 @@ export function implementationLines(c: Ctx, d: ImplementationData | null, line: 
       const x = r.result as CheckRound | null;
       if (!x) continue;
       checkRound++;
-      const t = line(id, r.at, "harness", "AutoCraft", "check", `Checks, round ${x.round ?? checkRound}: ${x.clean ? "clean" : x.needsDependency ? "a dependency is missing" : x.findings.length ? `${x.findings.length} findings` : "no verdict"} (${x.diffStat})`);
+      const t = line(id, r.at, "harness", "ADD Auto", "check", `Checks, round ${x.round ?? checkRound}: ${x.clean ? "clean" : x.needsDependency ? "a dependency is missing" : x.findings.length ? `${x.findings.length} findings` : "no verdict"} (${x.diffStat})`);
       t.tone = x.clean ? "ok" : "warn"; t.major = x.clean;
       if (c.staff) t.lines = [...x.findings.slice(0, 10).map((f) => `${f.check}: ${f.file}:${f.line} ${f.message}`), ...(x.notes ?? [])];
       out.push(t);
     } else if (r.kind === "refusal") {
       const x = r.result as { kind?: string; reason?: string; problems?: string[] } | null;
-      const t = line(id, r.at, "harness", "AutoCraft", "check", x?.kind === "push" ? "Opening the PR failed" : "The diff check refused the change");
+      const t = line(id, r.at, "harness", "ADD Auto", "check", x?.kind === "push" ? "Opening the PR failed" : "The diff check refused the change");
       t.tone = "bad"; t.major = true;
       if (c.staff) t.lines = [...(x?.reason ? [x.reason] : []), ...(x?.problems ?? [])];
       out.push(t);
     } else if (r.kind === "workspace") {
       const x = r.result as { reason?: string } | null;
-      const t = line(id, r.at, "harness", "AutoCraft", "job", "The workspace was made again");
+      const t = line(id, r.at, "harness", "ADD Auto", "job", "The workspace was made again");
       t.tone = "warn";
       if (c.staff && x?.reason) t.lines = [x.reason];
       out.push(t);
     } else if (r.kind === "retry") {
       const x = r.result as Partial<RetryRound> | null;
       if (x?.person) {
-        out.push(line(id, r.at, "harness", "AutoCraft", "job", "Tried again on a person's answer; the revision starts over on the change last pushed"));
+        out.push(line(id, r.at, "harness", "ADD Auto", "job", "Tried again on a person's answer; the revision starts over on the change last pushed"));
         continue;
       }
-      const t = line(id, r.at, "harness", "AutoCraft", "job", "Stopped on a failure of AutoCraft's own; it goes on by itself after a wait");
+      const t = line(id, r.at, "harness", "ADD Auto", "job", "Stopped on a failure of ADD Auto's own; it goes on by itself after a wait");
       t.tone = "warn";
       if (c.staff && x?.detail) t.lines = [x.detail];
       out.push(t);
     } else if (r.kind === "ask-failed") {
       const x = r.result as Partial<AskFailedRound> | null;
-      const t = line(id, r.at, "harness", "AutoCraft", "chat", "Asking the plan's questions failed");
+      const t = line(id, r.at, "harness", "ADD Auto", "chat", "Asking the plan's questions failed");
       t.tone = "bad";
       if (c.staff && x?.error) t.lines = [x.error];
       out.push(t);
     }
   }
   for (const w of d.starts) {
-    const t = line(`impl-ws:${w.id}:${w.at}`, w.at, "harness", "AutoCraft", "job", w.warm ? "The workspace started from the warm build" : "The workspace started without a warm build");
+    const t = line(`impl-ws:${w.id}:${w.at}`, w.at, "harness", "ADD Auto", "job", w.warm ? "The workspace started from the warm build" : "The workspace started without a warm build");
     if (c.staff) t.lines = [w.note];
     out.push(t);
   }
   if (impl.state === "stuck" || impl.state === "failed" || impl.state === "cancelled") {
-    const t = line(`impl:${impl.id}:end`, impl.updatedAt, "harness", "AutoCraft", "fixup", `Implementation ${impl.state}${impl.reason ? `: ${clip(c.staff ? impl.reason : causeOf(impl.reason), 140)}` : ""}`);
+    const t = line(`impl:${impl.id}:end`, impl.updatedAt, "harness", "ADD Auto", "fixup", `Implementation ${impl.state}${impl.reason ? `: ${clip(c.staff ? impl.reason : causeOf(impl.reason), 140)}` : ""}`);
     t.major = true; t.tone = impl.state === "cancelled" ? "warn" : "bad";
     out.push(t);
   }

@@ -2,7 +2,7 @@
 // snapshot, the repo's reference documentation, the `check` build tool and the workspace tools, each served only to a call
 // whose bundle lists its server. The first two and the tarball mounts read the runner's disk (the snapshot, the diff
 // cache, the reference index, the clones): the dashboard serves them itself when it shares that disk, and otherwise asks
-// the runner's worker API (AUTOCRAFT_RUNNER_URL, src/build/worker-api.ts /remote/), which checks the lease again. `check`
+// the runner's worker API (ADD_AUTO_RUNNER_URL, src/build/worker-api.ts /remote/), which checks the lease again. `check`
 // is relayed to the job process that holds the call's CheckTool, and the workspace tools to the job that owns the
 // workspace (src/build/workspace-relay.ts).
 import { spawn, type ChildProcess } from "node:child_process";
@@ -137,7 +137,7 @@ const ITEMS_CALL_TIMEOUT_MS = 50_000;
 const itemsThread = new ThreadCall<ItemsCall, ToolResult>(new URL("./items-worker.ts", import.meta.url), "item tools", undefined, { timeoutMs: ITEMS_CALL_TIMEOUT_MS });
 const items = (name: string, raw: unknown): Promise<ToolResult> => itemsThread.call({ file: snapshotFile(), diffs: diffCacheDir(), name, raw });
 
-/** The runner's worker API, for a dashboard that does not share the runner's disk (AUTOCRAFT_RUNNER_URL); null: the files are local. */
+/** The runner's worker API, for a dashboard that does not share the runner's disk (ADD_AUTO_RUNNER_URL); null: the files are local. */
 export const runnerUrl = (env: NodeJS.ProcessEnv = process.env): string | null => envVar("RUNNER_URL", env)?.replace(/\/+$/, "") || null;
 
 /** Tool calls the runner answers within this; the item and reference tools read files and an index, nothing slower. */

@@ -1,4 +1,4 @@
-// The wire format between the server and the Task Runner `autocraft` (`worker/autocraft.mjs`) in the
+// The wire format between the server and the Task Runner `add-auto` (`worker/add-auto.mjs`) in the
 // `user-local` inference mode: model calls run in a harness on a maintainer's own machine, under their
 // own subscription; everything else (planner, gates, GitHub writes, builds) stays on the server.
 // No Node imports: the helper keeps its own copy of these shapes and the dashboard build may import this file.
@@ -7,7 +7,7 @@
 export const PROTOCOL_VERSION = 5;
 /**
  * The protocol versions the server answers. 3 is a helper without long-polling claims (no `Claim.wait`); its claims are
- * answered at once. 4 is a helper that reads only the text of a `ToolReply`; `autocraft tool` of such a helper prints no
+ * answered at once. 4 is a helper that reads only the text of a `ToolReply`; `add-auto tool` of such a helper prints no
  * image (a harness on MCP reads the server's replies itself, whatever the helper's version).
  */
 export const ACCEPTED_PROTOCOLS: readonly number[] = [3, 4, 5];
@@ -42,9 +42,9 @@ export const ROUTES = {
   /** `Authorization: Bearer <the pending credential>`. Body `{}`, reply `LoginPollReply`, or 429 with `Retry-After` when polled too often. */
   loginPoll: "/api/remote/login/poll",
   /** The helper itself, a single file. */
-  helper: "/worker/autocraft.mjs",
+  helper: "/worker/add-auto.mjs",
   /** The helper's earlier path, which helpers up to 1.2.0 download in `update`. */
-  legacyHelper: "/worker/autocraft-task.mjs",
+  legacyHelper: "/worker/add-auto-task.mjs",
 } as const;
 
 export type Tier = "top" | "mid" | "small";

@@ -45,7 +45,7 @@ const spawned = (cmd: string, args: string[], opts: ExecOpts, env: NodeJS.Proces
 const MAX_FILE_BYTES = 1024 * 1024;
 
 export function fixupDir(): string {
-  return envVar("FIXUP_DIR") ?? join(homedir(), ".cache/autocraft/fixups");
+  return envVar("FIXUP_DIR") ?? join(homedir(), ".cache/add-auto/fixups");
 }
 
 /** The empty tree: attributes are read from it, never from a tree in the repository (in a bare repository git may otherwise read HEAD's). */

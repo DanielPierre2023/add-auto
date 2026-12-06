@@ -87,7 +87,7 @@ const emb = async (repo: string, number: number, vec: Uint8Array, at: string) =>
 
 before(async () => {
   await db.run(db.k.insertInto("tracked_repos").values([{ name: "photocraft" }, { name: "secret" }]).onConflict((oc) => oc.doNothing()));
-  await db.run(db.k.insertInto("repos").values([{ name: "photocraft", owner: "storytold", visibility: "public" }, { name: "secret", owner: "storytold", visibility: "private" }])
+  await db.run(db.k.insertInto("repos").values([{ name: "photocraft", owner: "DanielPierre2023", visibility: "public" }, { name: "secret", owner: "DanielPierre2023", visibility: "private" }])
     .onConflict((oc) => oc.column("name").doUpdateSet(excluded(["visibility"]))));
   await db.run(db.k.insertInto("discord_channels").values([
     { channel_id: "c1", guild_id: "g1", guild_name: "G", name: "dev", watched: 1, default_repo: "photocraft" },
@@ -103,11 +103,11 @@ before(async () => {
     ["secret", 1, "issue", "OPEN", null, null, "WebP export quality in a private repo"],
   ];
   for (const [repo, n, kind, state, reason, closed, title] of rows) {
-    await db.run(db.k.insertInto("items").values({ repo, number: n, kind, state, state_reason: reason, closed_at: closed, title, body: "", url: `https://github.com/storytold/${repo}/${kind === "pr" ? "pull" : "issues"}/${n}` }));
+    await db.run(db.k.insertInto("items").values({ repo, number: n, kind, state, state_reason: reason, closed_at: closed, title, body: "", url: `https://github.com/DanielPierre2023/${repo}/${kind === "pr" ? "pull" : "issues"}/${n}` }));
     await emb(repo, n, toBlob((await embedder.embed([title], "item"))[0]!), recent);
   }
   // A security-labelled issue of a public repo is never a candidate, however close it is.
-  await db.run(db.k.insertInto("items").values({ repo: "photocraft", number: 6, kind: "issue", state: "OPEN", title: "WebP export quality hole", body: "", url: "https://github.com/storytold/photocraft/issues/6", labels: '["Security"]' }));
+  await db.run(db.k.insertInto("items").values({ repo: "photocraft", number: 6, kind: "issue", state: "OPEN", title: "WebP export quality hole", body: "", url: "https://github.com/DanielPierre2023/photocraft/issues/6", labels: '["Security"]' }));
   await emb("photocraft", 6, toBlob((await embedder.embed(["WebP export quality hole"], "item"))[0]!), recent);
   await pings.dispatch("READY", { user: { id: "bot1" } });
 });
@@ -199,7 +199,7 @@ describe("commands", () => {
     ix.dispatch("GUILD_CREATE", { id: "g1" });
     await new Promise((r) => setTimeout(r, 20));
     assert.equal(rest.commands.length, 1);
-    assert.deepEqual(rest.commands[0]!.commands.map((c) => [c.name, c.type]), [["autocraft", 1], ["Find issue", 3]]);
+    assert.deepEqual(rest.commands[0]!.commands.map((c) => [c.name, c.type]), [["add-auto", 1], ["Find issue", 3]]);
     const seen = rest.edits.length;
     ix.dispatch("INTERACTION_CREATE", { id: "i1", token: "t", type: 2, application_id: "app1", channel_id: "c1", member: { user: { id: "u9" } }, data: { name: "Find issue", type: 3, target_id: "m1", resolved: { messages: { m1: { content: "dark mode layers" } } } } });
     const edit = await editAfter(seen);
@@ -207,13 +207,13 @@ describe("commands", () => {
     assert.match(v2text(edit), /photocraft#2 Dark mode for the layers panel/);
   });
 
-  test("/autocraft link, status, and stats: a code links the caller, hidden items are not found, repo choices are public repos", async () => {
+  test("/add-auto link, status, and stats: a code links the caller, hidden items are not found, repo choices are public repos", async () => {
     const ix = new Interactions(rest, (l) => assert.fail(l));
     installAccountCommands(ix, { db, keys });
     let seen = 0;
     const call = (id: string, sub: string, options: unknown[], user = "u50") => {
       seen = rest.edits.length;
-      ix.dispatch("INTERACTION_CREATE", { id, token: "t", type: 2, application_id: "app1", channel_id: "c1", member: { user: { id: user } }, data: { name: "autocraft", type: 1, options: [ACCOUNT.includes(sub) ? { name: "account", type: 1, options: [{ name: "action", type: 3, value: sub }, ...options] } : { name: sub, type: 1, options }] } });
+      ix.dispatch("INTERACTION_CREATE", { id, token: "t", type: 2, application_id: "app1", channel_id: "c1", member: { user: { id: user } }, data: { name: "add-auto", type: 1, options: [ACCOUNT.includes(sub) ? { name: "account", type: 1, options: [{ name: "action", type: 3, value: sub }, ...options] } : { name: sub, type: 1, options }] } });
     };
     const settle = () => editAfter(seen);
     const { code } = await createLinkCode(db, keys, "mira");
@@ -227,7 +227,7 @@ describe("commands", () => {
     call("i4", "status", [{ name: "item", type: 3, value: "photocraft#2" }]);
     await settle();
     assert.match(rest.edits.at(-1)!.content!, /photocraft#2 Dark mode for the layers panel\nNew/);
-    ix.dispatch("INTERACTION_CREATE", { id: "i5", token: "t", type: 4, application_id: "app1", data: { name: "autocraft", options: [{ name: "status", type: 1, options: [{ name: "repo", type: 3, value: "ph", focused: true }] }] } });
+    ix.dispatch("INTERACTION_CREATE", { id: "i5", token: "t", type: 4, application_id: "app1", data: { name: "add-auto", options: [{ name: "status", type: 1, options: [{ name: "repo", type: 3, value: "ph", focused: true }] }] } });
     await until(() => rest.callbacks.at(-1)?.type === 8);
     assert.deepEqual(rest.callbacks.at(-1), { type: 8, ephemeral: undefined, choices: [{ name: "photocraft", value: "photocraft" }] });
     call("i6", "unlink", []);
@@ -236,20 +236,20 @@ describe("commands", () => {
   });
 });
 
-describe("/autocraft do", () => {
+describe("/add-auto do", () => {
   test("an unlinked user and a linked user without write access are refused; write access runs it", async () => {
     const ix = new Interactions(rest, (l) => assert.fail(l));
     installAccountCommands(ix, { db, keys });
     const run = async (id: string, user: string, text: string) => {
       const seen = rest.edits.length;
-      ix.dispatch("INTERACTION_CREATE", { id, token: "t", type: 2, application_id: "app1", channel_id: "c1", member: { user: { id: user } }, data: { name: "autocraft", type: 1, options: [{ name: "do", type: 1, options: [{ name: "text", type: 3, value: text }] }] } });
+      ix.dispatch("INTERACTION_CREATE", { id, token: "t", type: 2, application_id: "app1", channel_id: "c1", member: { user: { id: user } }, data: { name: "add-auto", type: 1, options: [{ name: "do", type: 1, options: [{ name: "text", type: 3, value: text }] }] } });
       return (await editAfter(seen)).content!;
     };
     const workflows = async () => Number((await db.get(db.k.selectFrom("main.item_workflows").select((eb) => eb.fn.countAll<number>().as("n"))))!.n);
     assert.match(await run("d1", "u70", "review: photocraft#4"), /Link your account/);
     const { code } = await createLinkCode(db, keys, "nora");
     const linked = rest.edits.length;
-    ix.dispatch("INTERACTION_CREATE", { id: "d2", token: "t", type: 2, application_id: "app1", channel_id: "c1", member: { user: { id: "u70" } }, data: { name: "autocraft", type: 1, options: [{ name: "account", type: 1, options: [{ name: "action", type: 3, value: "link" }, { name: "code", type: 3, value: code }] }] } });
+    ix.dispatch("INTERACTION_CREATE", { id: "d2", token: "t", type: 2, application_id: "app1", channel_id: "c1", member: { user: { id: "u70" } }, data: { name: "add-auto", type: 1, options: [{ name: "account", type: 1, options: [{ name: "action", type: 3, value: "link" }, { name: "code", type: 3, value: code }] }] } });
     await editAfter(linked);
     await db.run(db.k.insertInto("main.access").values({ login: "nora", role: "maintainer" }).onConflict((oc) => oc.doNothing()));
     await db.run(db.k.insertInto("main.settings").values({ key: "github_identity", value: "app" }).onConflict((oc) => oc.column("key").doUpdateSet({ value: "app" })));
@@ -278,7 +278,7 @@ describe("account command limits", () => {
     let seen = 0;
     const status = (id: string, user: string) => {
       seen = rest.edits.length;
-      ix.dispatch("INTERACTION_CREATE", { id, token: "t", type: 2, application_id: "app1", channel_id: "c1", member: { user: { id: user } }, data: { name: "autocraft", type: 1, options: [{ name: "status", type: 1, options: [{ name: "item", type: 3, value: "photocraft#2" }] }] } });
+      ix.dispatch("INTERACTION_CREATE", { id, token: "t", type: 2, application_id: "app1", channel_id: "c1", member: { user: { id: user } }, data: { name: "add-auto", type: 1, options: [{ name: "status", type: 1, options: [{ name: "item", type: 3, value: "photocraft#2" }] }] } });
     };
     const settle = () => editAfter(seen);
     for (let i = 0; i < 10; i++) { status(`s${i}`, "u60"); await settle(); assert.match(rest.edits.at(-1)!.content!, /photocraft#2/); }
@@ -316,9 +316,9 @@ describe("rest", () => {
 describe("repo named in the question", () => {
   before(async () => {
     await db.run(db.k.insertInto("tracked_repos").values({ name: "vectorcraft" }).onConflict((oc) => oc.doNothing()));
-    await db.run(db.k.insertInto("repos").values({ name: "vectorcraft", owner: "storytold", visibility: "public" }).onConflict((oc) => oc.column("name").doUpdateSet(excluded(["visibility"]))));
+    await db.run(db.k.insertInto("repos").values({ name: "vectorcraft", owner: "DanielPierre2023", visibility: "public" }).onConflict((oc) => oc.column("name").doUpdateSet(excluded(["visibility"]))));
     const title = "Crash in layers";
-    await db.run(db.k.insertInto("items").values({ repo: "vectorcraft", number: 1, kind: "issue", state: "OPEN", title, body: "", url: "https://github.com/storytold/vectorcraft/issues/1" }));
+    await db.run(db.k.insertInto("items").values({ repo: "vectorcraft", number: 1, kind: "issue", state: "OPEN", title, body: "", url: "https://github.com/DanielPierre2023/vectorcraft/issues/1" }));
     await db.run(db.k.insertInto("item_embeddings").values({ repo: "vectorcraft", number: 1, model: "fake", hash: "h", vec: toBlob((await embedder.embed([title], "item"))[0]!), at: new Date().toISOString() }));
   });
   const repos = async (q: string, repo?: string) => [...new Set((await new Search({ db, embedder, index: new VectorIndex(embedder), log: () => {} }).candidates(q, repo)).map((c) => c.repo))].sort();
@@ -338,7 +338,7 @@ describe("pull requests", () => {
     const old = new Date(Date.now() - 20 * 86_400_000).toISOString();
     const vec = toBlob((await embedder.embed(["WebP export quality merged change"], "item"))[0]!);
     for (const [n, state, merged] of [[7, "MERGED", at], [8, "CLOSED", null], [9, "MERGED", old]] as const) {
-      await db.run(db.k.insertInto("items").values({ repo: "photocraft", number: n, kind: "pr", state, closed_at: merged ?? at, merged_at: merged, title: "WebP export quality merged change", body: "", url: `https://github.com/storytold/photocraft/pull/${n}` }));
+      await db.run(db.k.insertInto("items").values({ repo: "photocraft", number: n, kind: "pr", state, closed_at: merged ?? at, merged_at: merged, title: "WebP export quality merged change", body: "", url: `https://github.com/DanielPierre2023/photocraft/pull/${n}` }));
       await emb("photocraft", n, vec, at);
     }
     const fresh = new Search({ db, embedder, index: new VectorIndex(embedder), log: () => {} });
@@ -354,8 +354,8 @@ describe("pull requests", () => {
   });
 
   test("a rejected V2 reply is sent again with numbered lines and numbered buttons, and logged", async () => {
-    const m = { repo: "photocraft", number: 7, title: "WebP", url: "https://github.com/storytold/photocraft/issues/7", pr: false, merged: false, closed: false, reason: "" } as unknown as Parameters<typeof renderMatches>[1][number];
-    const r = await renderMatches(db, [m, { ...m, number: 8, url: "https://github.com/storytold/photocraft/issues/8" }], "q", undefined);
+    const m = { repo: "photocraft", number: 7, title: "WebP", url: "https://github.com/DanielPierre2023/photocraft/issues/7", pr: false, merged: false, closed: false, reason: "" } as unknown as Parameters<typeof renderMatches>[1][number];
+    const r = await renderMatches(db, [m, { ...m, number: 8, url: "https://github.com/DanielPierre2023/photocraft/issues/8" }], "q", undefined);
     const bodies: { content?: string; components: unknown[]; flags?: number }[] = [];
     const logs: string[] = [];
     await deliver(r, async (b) => { bodies.push(b); if (b.flags) throw new RestError(400, "invalid flag"); }, (l) => logs.push(l));
@@ -366,7 +366,7 @@ describe("pull requests", () => {
   });
 });
 
-test("/autocraft help fits Discord's limits with a long base URL, in both layouts, and keeps the privacy links", () => {
+test("/add-auto help fits Discord's limits with a long base URL, in both layouts, and keeps the privacy links", () => {
   const base = `https://${"a".repeat(380)}.example`;
   const r = helpReply(base);
   const texts = r.components.filter((c) => (c as { type: number }).type === 10).map((c) => (c as { content: string }).content);

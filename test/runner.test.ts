@@ -11,7 +11,7 @@ import { SCRATCH } from "./scratch.ts";
 import { connectDb } from "./helpers/raw-db.ts";
 import { rowid } from "../src/db/kx.ts";
 
-process.env.AUTOCRAFT_EXTRA_STEPS = fileURLToPath(new URL("./runner-steps.ts", import.meta.url));
+process.env.ADD_AUTO_EXTRA_STEPS = fileURLToPath(new URL("./runner-steps.ts", import.meta.url));
 
 const { connect } = await import("../src/db.ts");
 const { enqueue, getJob, jobDetail, requestCancel } = await import("../src/runner/jobs.ts");
@@ -72,17 +72,17 @@ describe("runner", () => {
     assert.ok(stored.includes("token in the log: [hidden]") && !stored.includes(FAKE_TOKEN), stored);
   });
 
-  test("with AUTOCRAFT_DB_URL set, a job process opens that Postgres database, not a SQLite file", async () => {
+  test("with ADD_AUTO_DB_URL set, a job process opens that Postgres database, not a SQLite file", async () => {
     // A stand-in server that records the startup packet a Postgres client sends first (it names the database), then hangs up.
     const seen: Buffer[] = [];
     const server = createServer((s) => s.on("data", (b: Buffer) => { seen.push(b); s.destroy(); }));
     await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
     const port = (server.address() as AddressInfo).port;
-    const saved = { url: process.env.AUTOCRAFT_DB_URL, db: process.env.AUTOCRAFT_DB };
+    const saved = { url: process.env.ADD_AUTO_DB_URL, db: process.env.ADD_AUTO_DB };
     const pgDir = mkdtempSync(join(dir, "pg-"));
     const pgDb = await connectDb(join(pgDir, "jobs.db"));
-    process.env.AUTOCRAFT_DB_URL = `postgres://autocraft@127.0.0.1:${port}/childjob`;
-    delete process.env.AUTOCRAFT_DB;
+    process.env.ADD_AUTO_DB_URL = `postgres://add-auto@127.0.0.1:${port}/childjob`;
+    delete process.env.ADD_AUTO_DB;
     const pgRunner = new Runner({ db: pgDb, logs: join(pgDir, "logs"), killAfterMs: 2000, log: () => {}, detect: async () => ({ proposals: [], logs: [] }) });
     try {
       const job = await enqueue(pgDb, "test-echo", { n: 1 }, "boss");
@@ -96,7 +96,7 @@ describe("runner", () => {
       await pgRunner.stop();
       await pgDb.close();
       await new Promise((r) => server.close(r));
-      for (const [k, v] of [["AUTOCRAFT_DB_URL", saved.url], ["AUTOCRAFT_DB", saved.db]] as const) {
+      for (const [k, v] of [["ADD_AUTO_DB_URL", saved.url], ["ADD_AUTO_DB", saved.db]] as const) {
         if (v === undefined) delete process.env[k];
         else process.env[k] = v;
       }
@@ -342,7 +342,7 @@ describe("runner", () => {
     setCallContext({ jobId: id, step: "test-echo", stage: 2, cancelled: async () => false });
     try {
       let posts = 0;
-      const exec = async () => { posts++; return { code: 0, stdout: `https://github.com/storytold/app/issues/3#issuecomment-${posts}\n`, stderr: "" }; };
+      const exec = async () => { posts++; return { code: 0, stdout: `https://github.com/DanielPierre2023/app/issues/3#issuecomment-${posts}\n`, stderr: "" }; };
       const g = { scope: "item", action: { kind: "act" }, repo: "app", number: 3, as: "app" } as unknown as GuardedItem;
       const comment = (text: string) => ghComment({ db, login: "act" }, g, exec, "act-comment", { repo: "app", number: 3, pr: false }, { by: "fixed" } as never, text);
       await comment("hello");
@@ -366,7 +366,7 @@ describe("runner", () => {
       const retry = (seen: string | null) => ghComment({ db, login: "act" }, g, on(seen), "act-comment", { repo: "app", number: 3, pr: false }, { by: "fixed" } as never, "hello");
       for (const state of ["started", "failed"] as const) {
         await outcome(state);
-        const r = await retry(`${JSON.stringify({ url: "https://github.com/storytold/app/issues/3#issuecomment-77", body: was.text, at: new Date().toISOString() })}\n`);
+        const r = await retry(`${JSON.stringify({ url: "https://github.com/DanielPierre2023/app/issues/3#issuecomment-77", body: was.text, at: new Date().toISOString() })}\n`);
         assert.match(r.stdout, /issuecomment-77/);
         assert.equal(posts, 2, "a comment GitHub already shows is not posted again");
       }
@@ -381,7 +381,7 @@ describe("runner", () => {
       const act = (text: string, e: Parameters<typeof ghComment>[2], o: { action?: number } = {}) => ghComment({ db, login: "act" }, g, e, "act-comment", { repo: "app", number: 3, pr: false }, { by: "fixed" } as never, text, o);
       assert.notEqual((await act("later", async () => ({ code: 1, stdout: "", stderr: "timeout" }))).code, 0);
       const lost = JSON.parse((await db.get(db.k.selectFrom("audit").select("details").where("action", "=", "act-comment").where("details", "like", "%later%")))!.details!) as { text: string };
-      const shown = `${JSON.stringify({ url: "https://github.com/storytold/app/issues/3#issuecomment-88", body: lost.text, at: new Date().toISOString() })}\n`;
+      const shown = `${JSON.stringify({ url: "https://github.com/DanielPierre2023/app/issues/3#issuecomment-88", body: lost.text, at: new Date().toISOString() })}\n`;
       assert.match((await act("later", on(shown))).stdout, /issuecomment-88/);
       assert.equal(posts, 3);
       await act("later", on(null));
@@ -394,7 +394,7 @@ describe("runner", () => {
       let send = (): void => {};
       let sending = (): void => {};
       const sent = new Promise<void>((r) => { sending = r; });
-      const slow = async () => { const answer = new Promise<void>((r) => { send = r; }); sending(); await answer; return { code: 0, stdout: "https://github.com/storytold/app/issues/3#issuecomment-9\n", stderr: "" }; };
+      const slow = async () => { const answer = new Promise<void>((r) => { send = r; }); sending(); await answer; return { code: 0, stdout: "https://github.com/DanielPierre2023/app/issues/3#issuecomment-9\n", stderr: "" }; };
       const inFlight = ghComment({ db, login: "act" }, g, slow, "act-comment", { repo: "app", number: 3, pr: false }, { by: "fixed" } as never, "in flight");
       // The stop comes once the write is on its way to GitHub: a write still being recorded when the stop comes is not made, and never settles.
       await sent;

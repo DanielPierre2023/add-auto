@@ -7,7 +7,7 @@
 //   image gets one queued task, unless one is already queued or running. A new head or a new toolchain image both count.
 // - At claim the queued task takes the newest head, so merges that land while it waits share one build (warmClaim).
 // - Builds of one repo start at least warm_min_interval_minutes apart (default 15): a burst of merges coalesces into one
-//   publish. A head whose warm build failed is not built again under the same AutoCraft version; the next head or a new version is.
+//   publish. A head whose warm build failed is not built again under the same ADD Auto version; the next head or a new version is.
 // - The warm store's gc runs in the producer pod at most once a day (takeGc, releaseGc).
 import type { TaskStep } from "../../web/src/api/types.ts";
 import { warmPlan } from "../worker/rust.ts";
@@ -95,12 +95,12 @@ export async function mainHead(db: Db, repo: string): Promise<string | null> {
  */
 export const WARM_PRODUCER_REV = 2;
 
-/** The AutoCraft version a warm task is queued under: the runner's image. A failure under another version may have been a bug since fixed. */
-export const autocraftVersion = (): string => envVar("IMAGE") ?? "unknown";
+/** The ADD Auto version a warm task is queued under: the runner's image. A failure under another version may have been a bug since fixed. */
+export const addAutoVersion = (): string => envVar("IMAGE") ?? "unknown";
 
-/** The warm facts of `repos` for the writer's toolchain `image`, under the current AutoCraft version and producer revision. */
+/** The warm facts of `repos` for the writer's toolchain `image`, under the current ADD Auto version and producer revision. */
 export const loadWarm = async (db: Db, repos: string[], image: string): Promise<Map<string, WarmFacts>> =>
-  await loadWarmFacts(db, repos, { version: autocraftVersion(), rev: WARM_PRODUCER_REV, image });
+  await loadWarmFacts(db, repos, { version: addAutoVersion(), rev: WARM_PRODUCER_REV, image });
 
 /** Queues the warm builds for `repos` whose gate says so, in one call; returns the task id per queued repo. A full queue queues none. */
 async function queueWarmFor(db: Db, repos: string[], s: KubeSettings, force: boolean): Promise<Map<string, number>> {
@@ -109,7 +109,7 @@ async function queueWarmFor(db: Db, repos: string[], s: KubeSettings, force: boo
   const facts = await loadWarm(db, repos, image);
   const rows = repos.flatMap((repo) => {
     const f = facts.get(repo);
-    return f && warmGate(f, Date.now(), force) === "queue" ? [{ repo, head: f.head!, image, plan: warmPlan({ mirror: !!s.crateMirror }), version: autocraftVersion(), rev: WARM_PRODUCER_REV, force, jobId: currentJobId() }] : [];
+    return f && warmGate(f, Date.now(), force) === "queue" ? [{ repo, head: f.head!, image, plan: warmPlan({ mirror: !!s.crateMirror }), version: addAutoVersion(), rev: WARM_PRODUCER_REV, force, jobId: currentJobId() }] : [];
   });
   try {
     return await queueWarmTasks(db, rows);

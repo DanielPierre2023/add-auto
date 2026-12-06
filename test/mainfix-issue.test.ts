@@ -20,7 +20,7 @@ async function world() {
     now: () => new Date(w.now),
     classify: async (_db, input) => input.checks.map((c) => ({ check: c.check, verdict: "infra" as const, reason: "a missing secret" })),
     gh: async (args) => {
-      if (args[1]?.includes("check-runs")) return JSON.stringify({ check_runs: [{ name: CHECK, status: "completed", conclusion: "failure", details_url: "https://github.com/storytold/app/actions/runs/11/job/1" }] });
+      if (args[1]?.includes("check-runs")) return JSON.stringify({ check_runs: [{ name: CHECK, status: "completed", conclusion: "failure", details_url: "https://github.com/DanielPierre2023/app/actions/runs/11/job/1" }] });
       if (args[0] === "run") return "deploy\tpush\tHTTP 403: missing secret\n";
       if (args.some((a) => a.includes("/issues?"))) { w.listed++; if (w.unreadable) throw new Error("no network"); return w.onGithub.map((i) => JSON.stringify(i)).join("\n"); }
       throw new Error(`unexpected call: ${args.join(" ")}`);
@@ -30,7 +30,7 @@ async function world() {
       if (w.create === "refused") return { code: 1, stdout: "", stderr: "HTTP 403: forbidden" };
       if (w.create === "limited") return { code: 1, stdout: "", stderr: "GraphQL: API rate limit already exceeded" };
       w.created++;
-      const url = `https://github.com/storytold/app/issues/${40 + w.created}`;
+      const url = `https://github.com/DanielPierre2023/app/issues/${40 + w.created}`;
       w.onGithub.push({ number: 40 + w.created, url, title: args[args.indexOf("--title") + 1]!, body: String(opts.input), at: new Date().toISOString() });
       return w.create === "lost" ? { code: 1, stdout: "", stderr: "timeout" } : { code: 0, stdout: `${url}\n`, stderr: "" };
     },

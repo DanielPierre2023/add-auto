@@ -9,9 +9,9 @@ import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import type { Job, JobDetail, JobList, PipelineOverview } from "../web/src/api/types.ts";
 import { SCRATCH } from "./scratch.ts";
-import { connectDb } from "./helpers/raw-db.ts";
+import { connectDb, trackUpstreamRepos } from "./helpers/raw-db.ts";
 
-process.env.AUTOCRAFT_EXTRA_STEPS = fileURLToPath(new URL("./runner-steps.ts", import.meta.url));
+process.env.ADD_AUTO_EXTRA_STEPS = fileURLToPath(new URL("./runner-steps.ts", import.meta.url));
 
 const { addLogin } = await import("../src/access.ts");
 const { connect } = await import("../src/db.ts");
@@ -29,6 +29,7 @@ const permsFile = join(dir, "perms.json");
 writeFileSync(permsFile, "{}");
 
 const db = await connectDb(dbFile);
+await trackUpstreamRepos(db);
 let base = "";
 let close: () => Promise<void>;
 
@@ -37,7 +38,7 @@ before(async () => {
   await addLogin(db, "cli", "viewer1", "viewer", null);
   await addLogin(db, "cli", "maint", "maintainer", null);
   await scopeToTracked(db);
-  const config = loadConfig({ AUTOCRAFT_DEV_AUTH: "1", AUTOCRAFT_LISTEN: "127.0.0.1:0", AUTOCRAFT_DB: dbFile, AUTOCRAFT_DEV_PERMS: permsFile });
+  const config = loadConfig({ ADD_AUTO_DEV_AUTH: "1", ADD_AUTO_LISTEN: "127.0.0.1:0", ADD_AUTO_DB: dbFile, ADD_AUTO_DEV_PERMS: permsFile });
   const s = await startServer({ config, db, provider: new FakeProvider(permsFile), routes: apiRoutes() });
   base = s.url;
   close = s.close;

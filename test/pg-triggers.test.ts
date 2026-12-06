@@ -1,6 +1,6 @@
 // Live topics and the planner's change log on Postgres: the same writes touch the same topics and log the same items as on
 // SQLite; counters move once per transaction at commit; a log row that commits after a later one is read once, by the next
-// pass. The Postgres tests need a server (AUTOCRAFT_TEST_PG_URL; `pnpm test:pg` starts one) and are skipped otherwise.
+// pass. The Postgres tests need a server (ADD_AUTO_TEST_PG_URL; `pnpm test:pg` starts one) and are skipped otherwise.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import "../src/trigger-sources.ts";
@@ -108,7 +108,7 @@ async function client(t: TestDatabase): Promise<{ q: (sql: string) => Promise<un
   const db = await t.open();
   // The test database's URL is not exposed; current_database() on its own pool names it.
   const name = (await db.prepare("SELECT current_database() AS d").get() as { d: string }).d;
-  const url = new URL(process.env.AUTOCRAFT_TEST_PG_URL!);
+  const url = new URL(process.env.ADD_AUTO_TEST_PG_URL!);
   url.pathname = `/${name}`;
   const c = new pg.Client({ connectionString: url.toString() });
   await c.connect();

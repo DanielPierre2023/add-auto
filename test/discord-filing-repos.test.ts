@@ -54,7 +54,7 @@ test("a filing-only repo is offered and filed into as the app under its owner, a
   assert.ok(minted.length > 0 && minted.every((m) => m === "example-studio/sketchpad"));
 
   const lost = { ...bot, mint: async (o: string) => { throw new AppNotInstalledError(o); } };
-  assert.deepEqual(await fileAsBot({ db, log: () => {} }, ask, lost), { status: "refused", reason: "AutoCraft can no longer file issues in this repo." });
+  assert.deepEqual(await fileAsBot({ db, log: () => {} }, ask, lost), { status: "refused", reason: "ADD Auto can no longer file issues in this repo." });
   const down = { ...bot, mint: async () => { throw new Error("HTTP 502"); } };
   assert.match((await fileAsBot({ db, log: () => {} }, ask, down) as { reason: string }).reason, /could not be reached/, "a failed mint is not lost access");
 

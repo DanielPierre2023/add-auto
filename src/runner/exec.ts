@@ -1,4 +1,4 @@
-// `autocraft-server runner exec <id>`: runs one claimed job in the runner's child
+// `add-auto-server runner exec <id>`: runs one claimed job in the runner's child
 // process. Writes progress, the summary or the error, and the job's model
 // usage; the runner sets the final state from the exit code.
 import type { JobUsage } from "../../web/src/api/types.ts";

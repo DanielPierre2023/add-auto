@@ -13,7 +13,7 @@
 // has taken, and one that changes no row means the epoch moved (`lost` aborts). When the connection fails, the next
 // renewal opens another; an expired lease that no other copy took is simply renewed again.
 //
-// Replicas (AUTOCRAFT_RUNNER_REPLICAS). With two or more, `lost` also aborts when no renewal has succeeded for LOSS_MS
+// Replicas (ADD_AUTO_RUNNER_REPLICAS). With two or more, `lost` also aborts when no renewal has succeeded for LOSS_MS
 // by the wall clock (an event-loop stall counts). LOSS_MS is below LEASE_MS, so a leader cut off from the database, or
 // frozen and thawed, has stopped before its lease expires and a standby can win. With one, no standby waits to take
 // over, so a slow or failed renewal never stops the leader: it keeps renewing. A copy that does win meanwhile (the new
@@ -51,7 +51,7 @@ export const BEAT_MS = 10_000;
 const STANDBY_KEEP_MS = 10 * 60_000;
 const CONNECT_MS = 5_000;
 
-/** Copies of the runner and periodic containers the install runs (AUTOCRAFT_RUNNER_REPLICAS, default 1). */
+/** Copies of the runner and periodic containers the install runs (ADD_AUTO_RUNNER_REPLICAS, default 1). */
 export function runnerReplicas(env: NodeJS.ProcessEnv = process.env): number {
   const n = Number(envVar("RUNNER_REPLICAS", env));
   return Number.isInteger(n) && n >= 1 ? n : 1;
@@ -64,7 +64,7 @@ export const standbyPrefix = (role: LeaderRole): string => `leader:${role}:stand
 
 /** What the server says of the lease connection: the keepalive settings in effect and the client address it sees. */
 export type ConnInfo = { keepalivesIdle: string | null; userTimeout: string | null; clientAddr: string | null };
-/** `replicas`: the copy's AUTOCRAFT_RUNNER_REPLICAS (absent in rows of older versions). */
+/** `replicas`: the copy's ADD_AUTO_RUNNER_REPLICAS (absent in rows of older versions). */
 export type LeaderStatus = { holder: string; epoch: number; since: string; at: string; replicas?: number; conn: ConnInfo | null };
 export type StandbyStatus = { holder: string; since: string; at: string; replicas?: number };
 
@@ -124,7 +124,7 @@ type LeaseConn = { client: Pg.Client; info: ConnInfo; run: <O>(q: Compilable<O>)
 /** The lease connection: errors and its end go to `onLost`, so a dropped connection never crashes the process. */
 async function leaseClient(pg: typeof Pg.default, db: QueryDb, url: string, role: LeaderRole, log: (l: string) => void, onLost: (c: Pg.Client, why: string) => void): Promise<LeaseConn> {
   const c = new pg.Client({
-    connectionString: pgConnectionString(url), application_name: `autocraft-leader-${role}`, keepAlive: true, keepAliveInitialDelayMillis: 5_000,
+    connectionString: pgConnectionString(url), application_name: `add-auto-leader-${role}`, keepAlive: true, keepAliveInitialDelayMillis: 5_000,
     connectionTimeoutMillis: CONNECT_MS,
   });
   c.on("error", (e) => onLost(c, e.message));
@@ -212,7 +212,7 @@ export async function elect(handle: Db, role: LeaderRole, o: ElectOptions = {}):
         announced = true;
         log(`leader: another copy leads the ${role}; waiting as a standby`);
         // Outside a deploy's brief overlap, a standby means a second replica runs without the watchdog it needs.
-        if (!watchdog) log(`leader: warning: AUTOCRAFT_RUNNER_REPLICAS is ${replicas}, but another copy of the ${role} runs; set it to the number of copies`);
+        if (!watchdog) log(`leader: warning: ADD_AUTO_RUNNER_REPLICAS is ${replicas}, but another copy of the ${role} runs; set it to the number of copies`);
         o.onStandby?.();
       }
       if (Date.now() - standbyBeat >= beatMs) {

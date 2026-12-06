@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { SCRATCH } from "./scratch.ts";
 import { connectDb } from "./helpers/raw-db.ts";
 
-process.env.AUTOCRAFT_EXTRA_STEPS = fileURLToPath(new URL("./runner-steps.ts", import.meta.url));
+process.env.ADD_AUTO_EXTRA_STEPS = fileURLToPath(new URL("./runner-steps.ts", import.meta.url));
 
 const { enqueue, getJob } = await import("../src/runner/jobs.ts");
 const { Runner } = await import("../src/runner/runner.ts");

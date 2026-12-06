@@ -1,4 +1,4 @@
-// CLI of the pre-merge review: `autocraft-server premerge --repo R [--number N] [--apply]`. Without --apply it lists the
+// CLI of the pre-merge review: `add-auto-server premerge --repo R [--number N] [--apply]`. Without --apply it lists the
 // candidates (PRs waiting in the merge queue for the review) and calls nothing. Operator only: the box's shell is the operator's.
 import { addAudit } from "../data/control/index.ts";
 import { isRunning } from "../data/jobs/index.ts";
@@ -13,9 +13,9 @@ export function parseArgs(args: string[]): { repo: string; number?: number; appl
     if (a === "--repo") repo = args[++i];
     else if (a === "--number") number = Number(args[++i]);
     else if (a === "--apply") apply = true;
-    else throw new Error(`unknown option ${a}; usage: autocraft ${USAGE}`);
+    else throw new Error(`unknown option ${a}; usage: add-auto ${USAGE}`);
   }
-  if (!repo) throw new Error(`usage: autocraft ${USAGE}`);
+  if (!repo) throw new Error(`usage: add-auto ${USAGE}`);
   if (number !== undefined && (!Number.isInteger(number) || number < 1)) throw new Error("--number needs a positive integer");
   return { repo, number, apply };
 }

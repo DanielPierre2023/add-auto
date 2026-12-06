@@ -63,7 +63,7 @@ export async function dropRetired(db: Db, o: { force?: boolean; target?: string;
     const target = o.target ?? dbTarget();
     if (!isPgUrl(target)) throw new Error("dropRetired: no Postgres URL");
     const pg = await loadPg();
-    const client = new pg.Client({ connectionString: pgConnectionString(target), application_name: "autocraft-migrate" });
+    const client = new pg.Client({ connectionString: pgConnectionString(target), application_name: "add-auto-migrate" });
     await client.connect();
     try {
       const cat = await readCatalog(client as PgClient);

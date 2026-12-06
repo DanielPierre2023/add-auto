@@ -1,5 +1,5 @@
 // Jev through Cloudflare Workers AI, for deployments without the `jev` command (containers).
-// Used for every Jev call when AUTOCRAFT_JEV_CLOUDFLARE_ACCOUNT and AUTOCRAFT_JEV_CLOUDFLARE_TOKEN_FILE are set.
+// Used for every Jev call when ADD_AUTO_JEV_CLOUDFLARE_ACCOUNT and ADD_AUTO_JEV_CLOUDFLARE_TOKEN_FILE are set.
 // The result has the shape of a finished `jev ask` process, so callers parse it as they parse the CLI's output:
 // stdout is `{"answers": ..., "usage": ...}`, and a failure prints `jev: API error status=<N> ...` on stderr (see jevFailure).
 import { readFileSync, statSync } from "node:fs";

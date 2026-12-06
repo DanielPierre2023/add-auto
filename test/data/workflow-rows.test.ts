@@ -1,4 +1,4 @@
-// workflow module, part a: workflow rows, events, planner facts, scores and scope loaders (SQLite; Postgres when AUTOCRAFT_TEST_PG_URL is set).
+// workflow module, part a: workflow rows, events, planner facts, scores and scope loaders (SQLite; Postgres when ADD_AUTO_TEST_PG_URL is set).
 import assert from "node:assert/strict";
 import type { Db } from "../../src/db/index.ts";
 import { queryDb } from "../../src/db/query-db.ts";

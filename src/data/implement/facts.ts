@@ -165,7 +165,7 @@ export async function loadImplementStamps(db: Db, keys: KeySource): Promise<Map<
 }
 
 /**
- * Per repo, the newest due time (ms) at or before `now` of AutoCraft's own retries of its live attempts: a retry after a stop of
+ * Per repo, the newest due time (ms) at or before `now` of ADD Auto's own retries of its live attempts: a retry after a stop of
  * our own (start-retry.ts ownRetryOf) or a new start after a workspace that did not start (startRetryOf). It moves when a retry
  * falls due, which the implement lane reads so a due retry runs although the lane's last job was idle. 1 statement.
  */

@@ -1,5 +1,5 @@
-// GET /api/items/:repo/:n/chat: an item's conversations with AutoCraft. What people said (from any surface) and AutoCraft's replies
-// come from the chat messages, the workflow events they produced and the Opus turns; the work AutoCraft did, the GitHub activity and the
+// GET /api/items/:repo/:n/chat: an item's conversations with ADD Auto. What people said (from any surface) and ADD Auto's replies
+// come from the chat messages, the workflow events they produced and the Opus turns; the work ADD Auto did, the GitHub activity and the
 // Discord mentions come from the item trace (trace.ts), GitHub and Discord folded into one line per run between two other entries.
 // Queued jobs and model calls about the item come with the one line that says what holds each back (src/runner/why-queued.ts), and
 // the reader's Task Runner with the take or release it may send (src/core/item-runner.ts).
@@ -40,7 +40,7 @@ import { canSeeInternals } from "./staff.ts";
 
 /** A folded GitHub line keeps this many of its events. */
 export const FOLD_KEEP = 5;
-/** Trace kinds that are AutoCraft's work in the chat; plans, jobs, commands and turns are told elsewhere or stay in Events. */
+/** Trace kinds that are ADD Auto's work in the chat; plans, jobs, commands and turns are told elsewhere or stay in Events. */
 const WORK_KINDS = new Set(["model-call", "check", "review", "write", "step"]);
 const WAITING = new Set(["pending", "answering"]);
 const MAIN = "main";
@@ -193,7 +193,7 @@ const str = (v: unknown): string | null => (typeof v === "string" && v ? v : nul
 const VIA: Record<string, ChatVia> = { dashboard: "dashboard", github: "github", discord: "discord", agent: "agent", cli: "cli" };
 
 /**
- * The entries of one conversation, oldest first. GitHub events not addressed to AutoCraft, and Discord mentions, between two other
+ * The entries of one conversation, oldest first. GitHub events not addressed to ADD Auto, and Discord mentions, between two other
  * entries fold into one line each; a GitHub line keeps its last FOLD_KEEP events and counts all of them.
  */
 export function entriesOf(c: Ctx, s: Sources): ChatEntry[] {
@@ -206,7 +206,7 @@ export function entriesOf(c: Ctx, s: Sources): ChatEntry[] {
 
   for (const m of s.messages) {
     const p = obj(m.payload);
-    if (m.kind === "said" && m.via !== "autocraft") {
+    if (m.kind === "said" && m.via !== "add-auto") {
       if (m.githubCommentId !== null) saidComments.add(String(m.githubCommentId));
       const hash = str(p.msgHash);
       if (hash) discordCommands.add(hash);
@@ -305,7 +305,7 @@ function workOf(c: Ctx, e: Ev, shots: ChatShot[] | undefined): ChatEntry {
   const model = e.call?.model ?? (e.actor.type === "model" ? e.actor.name : null);
   // A veiled reader keeps that work happened and when; the title comes from the prompt or the finding, the model says what ran.
   return {
-    t: "work", id: `work:${e.id}`, at: e.at, state, title: c.veiled ? t("AutoCraft work") : title, model: c.veiled ? null : model, seconds,
+    t: "work", id: `work:${e.id}`, at: e.at, state, title: c.veiled ? t("ADD Auto work") : title, model: c.veiled ? null : model, seconds,
     costUsd: c.veiled ? null : e.call?.costUsd ?? e.costUsd ?? null,
     outcome: c.veiled ? null : outcome,
     detail: c.veiled || !e.head ? [] : [[t("Commit"), e.head.slice(0, 7)]],
@@ -355,7 +355,7 @@ export async function postChat(db: Db, req: Req): Promise<{ chat: ItemChat; line
   if (typeof b.text !== "string" || !b.text.trim()) throw new HttpError(400, "text is required");
   if (b.text.length > TEXT_MAX) throw new HttpError(400, `text is over ${TEXT_MAX} characters`);
   const text = b.text;
-  if (!(await loadItems(db, [{ repo, number: n }], "ref")).has(`${repo}#${n}`)) throw new HttpError(404, `${repo}#${n} is not an item AutoCraft has read`);
+  if (!(await loadItems(db, [{ repo, number: n }], "ref")).has(`${repo}#${n}`)) throw new HttpError(404, `${repo}#${n} is not an item ADD Auto has read`);
   const mainId = await ensureMainConversation(db, repo, n, req.user.login);
   if (b.conversation !== MAIN && String(b.conversation) !== String(mainId)) throw new HttpError(404, "only the main conversation takes messages");
   const parsed = parse(text, { repo });

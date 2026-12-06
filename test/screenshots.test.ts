@@ -21,7 +21,7 @@ import { insertWorkflow } from "../src/workflow/store.ts";
 
 mkdirSync(SCRATCH, { recursive: true });
 const dir = mkdtempSync(join(SCRATCH, "shots-collect-"));
-process.env.AUTOCRAFT_ARTIFACT_DIR = join(dir, "artifacts");
+process.env.ADD_AUTO_ARTIFACT_DIR = join(dir, "artifacts");
 const T0 = "2026-01-01T00:00:00Z";
 const HEAD = "a".repeat(40);
 const BASE = "b".repeat(40);
@@ -40,7 +40,7 @@ const png = (tag: string, w = 10, h = 10): Buffer => {
 let planCalls = 0, compareCalls = 0;
 async function fresh(): Promise<Db> {
   const db = await connectDb(join(mkdtempSync(join(dir, "db-")), "t.db"));
-  process.env.AUTOCRAFT_DIFF_CACHE = mkdtempSync(join(dir, "diffs-"));
+  process.env.ADD_AUTO_DIFF_CACHE = mkdtempSync(join(dir, "diffs-"));
   planCalls = 0; compareCalls = 0;
   await db.run(db.k.insertInto("items").values({ repo: "app", number: 7, kind: "pr", state: "OPEN", title: "Show size", author: "someone", additions: 5, deletions: 0, head_oid: HEAD, created_at: T0, updated_at: T0 }));
   await db.run(db.k.insertInto("opus_reviews").values({ repo: "app", number: 7, head_oid: HEAD, run_id: "rv", at: T0, model: "m", verdict: "take", reason: "ok", fixes: "[]", sure: 1, mode: "full" }));

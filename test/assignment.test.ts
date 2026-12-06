@@ -1,4 +1,4 @@
-// The assignment rule: a stage assigns AutoCraft's account when its work starts; the planner unassigns it once the item is off
+// The assignment rule: a stage assigns ADD Auto's account when its work starts; the planner unassigns it once the item is off
 // the path to merge. Decision rows for PRs and issues, then the helper and the step against a fake GitHub.
 import assert from "node:assert/strict";
 import { test } from "node:test";

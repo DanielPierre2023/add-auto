@@ -15,7 +15,7 @@ import { connectDb } from "./helpers/raw-db.ts";
 mkdirSync(SCRATCH, { recursive: true });
 const dir = mkdtempSync(join(SCRATCH, "lost-writes-"));
 const note = { by: "fixed" } as const;
-const url = (n: number) => `https://github.com/storytold/app/pull/3#issuecomment-${n}`;
+const url = (n: number) => `https://github.com/DanielPierre2023/app/pull/3#issuecomment-${n}`;
 
 /** GitHub's comments on one PR: `lose` makes the next comment without answering, `drop` neither makes nor answers it. */
 function comments() {
@@ -62,12 +62,12 @@ test("a comment recorded as another write's is not taken for the one whose answe
 
 test("a lost issue is found by its title or body under our own name, reading no further than the time of the try", async () => {
   const day = (d: number) => new Date(Date.UTC(2026, 0, d)).toISOString();
-  const issue = (number: number, title: string, body: string, by: string, at: string) => ({ number, url: `https://github.com/storytold/app/issues/${number}`, title, body, by, at, pr: false });
+  const issue = (number: number, title: string, body: string, by: string, at: string) => ({ number, url: `https://github.com/DanielPierre2023/app/issues/${number}`, title, body, by, at, pr: false });
   let pages = 0;
   const find = (first: ReturnType<typeof issue>[]) => {
     pages = 0;
     return issueMade(async () => { pages++; return [...first, ...Array.from({ length: 100 - first.length }, (_, k) => issue(1 + k, "older", "older", "us", day(pages === 1 && k < 50 ? 12 : 8)))].map((r) => JSON.stringify(r)).join("\n"); },
-      { repo: "app", title: "Crash", body: "It crashes.", since: day(10), mine: (l) => l === "us", taken: new Set(["https://github.com/storytold/app/issues/95"]) });
+      { repo: "app", title: "Crash", body: "It crashes.", since: day(10), mine: (l) => l === "us", taken: new Set(["https://github.com/DanielPierre2023/app/issues/95"]) });
   };
   assert.equal((await find([issue(99, "Crash", "It crashes.", "someone", day(12)), issue(98, "Crash on open", "It crashes.", "us", day(12))]))?.number, 98);
   assert.equal((await find([issue(97, "Crash", "It crashes when opened.", "us", day(12)), issue(95, "Crash", "It crashes.", "us", day(12))]))?.number, 97);
@@ -80,7 +80,7 @@ test("a create whose audit row could not be finished may have made the issue; on
   const create = async (exec: Parameters<typeof createIssue>[2], db: Awaited<ReturnType<typeof connectDb>>) =>
     await createIssue({ db, login: "x" }, g, exec, { repo: "app", target: "app#3", title: "t", body: "b" }, note).then(() => null, (e: IssueError) => ({ clear: e.clear, later: e.later }));
   const gone = await connectDb(join(dir, "gone.db"));
-  assert.deepEqual(await create(async () => { await gone.close(); return { code: 0, stdout: "https://github.com/storytold/app/issues/4\n", stderr: "" }; }, gone), { clear: false, later: false });
+  assert.deepEqual(await create(async () => { await gone.close(); return { code: 0, stdout: "https://github.com/DanielPierre2023/app/issues/4\n", stderr: "" }; }, gone), { clear: false, later: false });
   const db = await connectDb(join(dir, "limit.db"));
   assert.deepEqual(await create(async () => ({ code: 1, stdout: "", stderr: "GraphQL: API rate limit already exceeded for user ID 1." }), db), { clear: true, later: true });
 });
@@ -99,7 +99,7 @@ test("a create that failed before its request sent nothing, unless an earlier tr
 test("comments that speak of abuse are not a rate limit of GitHub", async () => {
   const bin = (name: string, body: string) => { const d = mkdtempSync(join(dir, name)); writeFileSync(join(d, "gh"), `#!/bin/sh\ncat >/dev/null\n${body}\n`); chmodSync(join(d, "gh"), 0o755); return new Client(0, { PATH: `${d}:${process.env.PATH}` }); };
   const ok = bin("ok", `echo '{"data":{"node":{"comments":{"nodes":[{"body":"abuse of the secondary rate limit"}]}}}}'`);
-  assert.equal((await ok.query("query { node }", { owner: "storytold" })).node.comments.nodes.length, 1);
+  assert.equal((await ok.query("query { node }", { owner: "DanielPierre2023" })).node.comments.nodes.length, 1);
 });
 
 test("a lookup that failed because GitHub is failing stops the closes without counting a try", () => {

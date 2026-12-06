@@ -144,7 +144,7 @@ export async function workspacePod(db: Db, api: KubeApi, id: number): Promise<{ 
   return { ns, pod: row.pod, row };
 }
 
-/** Runs fixed argv in a workspace's pod, after the pod check. For AutoCraft's own commands; session input goes through execWs. */
+/** Runs fixed argv in a workspace's pod, after the pod check. For ADD Auto's own commands; session input goes through execWs. */
 export async function execInWorkspace(db: Db, api: KubeApi, id: number, argv: string[], opts: ExecOptions): Promise<ExecResult> {
   const { ns, pod } = await workspacePod(db, api, id);
   return await api.exec(ns, pod, WS_CONTAINER, argv, opts);

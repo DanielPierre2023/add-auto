@@ -16,7 +16,7 @@ const flag = (n) => argv.includes(`--${n}`);
 const which = argv.find((a) => !a.startsWith("--") && !argv[argv.indexOf(a) - 1]?.startsWith("--")) ?? "smoke";
 
 // Every user-local time window (leases, heartbeats, cool-offs) and every scenario timing is multiplied by the scale
-// (AUTOCRAFT_REMOTE_TIME_SCALE, test only); 1 runs the production windows. A scenario may name its own default scale; the
+// (ADD_AUTO_REMOTE_TIME_SCALE, test only); 1 runs the production windows. A scenario may name its own default scale; the
 // driver's server modules read the scale once per process, so `all` runs such a scenario in a process of its own.
 const SCALE_GIVEN = argv.includes("--time-scale");
 const TIME_SCALE = Number(opt("time-scale", 0.1));
@@ -55,7 +55,7 @@ async function run(key) {
   if (sp.longPoll) return runLongPoll(key);
   const scale = scaleOf(key);
   const spec = { ...sp, name: `scenario-${key}`, users: Number(opt("users", sp.users)), parallel: Number(opt("parallel", sp.parallel)), calls: Number(opt("calls", sp.calls)), timeFactor: Number(opt("time-factor", sp.timeFactor)) * scale, maxMin: Number(opt("max-minutes", sp.maxMin * Math.max(scale, 0.3))) };
-  const dir = opt("dir", join(tmpdir(), `autocraft-loadtest-${Date.now()}`));
+  const dir = opt("dir", join(tmpdir(), `add-auto-loadtest-${Date.now()}`));
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const rig = new Rig({ name: spec.name, dir, users: spec.users, parallel: spec.parallel, timeFactor: spec.timeFactor, timeScale: scale, dbFrom: opt("db"), faults: sp.faults });
   try {
@@ -118,7 +118,7 @@ async function runLongPoll(key) {
   const scale = scaleOf(key);
   const Sc = (ms) => Math.max(1, Math.round(ms * scale));
   const spec = { ...sp, name: `scenario-${key}`, users: Number(opt("users", sp.users)), calls: Number(opt("calls", sp.calls)) };
-  const dir = opt("dir", join(tmpdir(), `autocraft-loadtest-${Date.now()}`));
+  const dir = opt("dir", join(tmpdir(), `add-auto-loadtest-${Date.now()}`));
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const rig = new Rig({ name: spec.name, dir, users: spec.users, parallel: 1, timeFactor: 1, timeScale: scale, dbFrom: opt("db") });
   const lp = { claims: [], leases: new Map(), stop: false, abort: new AbortController(), t0: 0, end: 0, stopAt: 0, backAt: 0 };

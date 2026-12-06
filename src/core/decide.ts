@@ -179,7 +179,7 @@ export function queueEntry(f: PrFacts, merged: boolean, open: boolean): Entry {
   if (open && f.mergeable === "CONFLICTING" && f.conflict) e.conflictNote = conflictNote(f.conflict.bucket, f.conflict.base);
   // A rule-path PR without a clean pre-merge review keeps its own state: a batch must not land it.
   if (f.batch && BATCHABLE.includes(e.state) && (e.path !== "rule" || e.premerge === "clean")) e.state = f.batch;
-  // A red main fails every PR's CI: ready PRs wait for it, except the PRs AutoCraft opened to fix it.
+  // A red main fails every PR's CI: ready PRs wait for it, except the PRs ADD Auto opened to fix it.
   else if (open && f.repoFacts.mainRed && MAIN_RED_HELD.includes(e.state) && !f.mainFix) e.state = "waiting-main-ci";
   return e;
 }
@@ -252,9 +252,9 @@ export type Wait = Why<WaitCode>;
 const person = (code: WaitCode, text: string): Wait => ({ code, who: "person", text });
 const contributor = (code: WaitCode, text: string): Wait => ({ code, who: "contributor", text });
 const system = (code: WaitCode, text: string): Wait => ({ code, who: "system", text });
-/** The backoff of AutoCraft's own retry of a stopped implementation (src/implement/start-retry.ts). */
+/** The backoff of ADD Auto's own retry of a stopped implementation (src/implement/start-retry.ts). */
 export const ownRetryWait = (r: { n: number; dueAt: number }): Wait =>
-  system("implement-retry", `AutoCraft tries the implementation again at ${new Date(r.dueAt).toISOString().slice(11, 16)} UTC (retry ${r.n} of ${IMPLEMENT_RETRIES})`);
+  system("implement-retry", `ADD Auto tries the implementation again at ${new Date(r.dueAt).toISOString().slice(11, 16)} UTC (retry ${r.n} of ${IMPLEMENT_RETRIES})`);
 /** The wait as a plan holds it. */
 export const waitFields = (w: Wait | null): Pick<Plan, "wait" | "waitKind"> & { waitCode: WaitCode | null } => ({ wait: w?.text ?? null, waitKind: w?.who ?? null, waitCode: w?.code ?? null });
 
@@ -285,7 +285,7 @@ const WAITS: Partial<Record<QueueState, Wait>> = {
 /** The workflow's merge is approved and its leg works on it, or the next workflow pass starts the leg (or asks), and the PR is not handed over yet. */
 const legWorks = (f: PrFacts): boolean => f.may.workflow?.state === "running" && f.may.workflow.approvedBy !== null && !f.handOver;
 
-/** Runs that GitHub holds until someone approves them: AutoCraft does, unless the repo's approval is off or it tried or cannot. */
+/** Runs that GitHub holds until someone approves them: ADD Auto does, unless the repo's approval is off or it tried or cannot. */
 function runsWait(f: PrFacts): Wait {
   const text = "approval of CI runs";
   switch (f.runs?.blocked) {
@@ -303,7 +303,7 @@ function reviewHoldWait(h: NonNullable<PrFacts["reviewHold"]>): Wait {
 }
 
 /** The wait of started work while GitHub writes go out as the box account: nobody's started work counts then (data/access standing). */
-export const BOX_IDENTITY_WAIT = "an operator to switch AutoCraft to its GitHub App: started work runs as the person who started it only through the app";
+export const BOX_IDENTITY_WAIT = "an operator to switch ADD Auto to its GitHub App: started work runs as the person who started it only through the app";
 
 const goneWait = (login: unknown, repo: unknown): Wait => person("actor-gone", `a maintainer of ${repo} to answer, approve or start it again: ${login}, whom it runs for, does not settle there`);
 const unknownWait = (login: unknown, repo: unknown): Wait => system("actor-unknown", `GitHub's answer on ${login}'s access to ${repo}`);
@@ -436,7 +436,7 @@ export function ciFixIdle(f: PrFacts): string | null {
  */
 export type CifixBucket = "unreviewed" | "comment-wait" | "work" | "unapproved" | "cannot-push" | "formatting" | "linting" | "collect" | "rerun" | "rerun-wait" | "ci-running" | "read-wait" | "failed" | "capped" | "done";
 
-/** A person approved the PR's merge (or started it at the merge queue): its red CI is AutoCraft's to fix, and what the CI fix gives up on goes back to that person, never to the contributor. */
+/** A person approved the PR's merge (or started it at the merge queue): its red CI is ADD Auto's to fix, and what the CI fix gives up on goes back to that person, never to the contributor. */
 export const mergeOwned = (f: PrFacts): boolean => { const w = workflowOf(f); return !!w && (w.approved || w.entry === "merge"); };
 
 /** The CI fix may have the failed jobs rerun: the repo approves CI reruns, and a review read the head (none at a head the contributor pushed). */
@@ -522,7 +522,7 @@ export const unapprovedStop = (f: PrFacts): "conflict" | "ci" | null =>
 export type ConflictPath = "merge" | "contributor" | "person";
 /**
  * Whether the PR is wanted at its head, so the base branch may be merged into it: a merge entry, a take or take-fix review there, an
- * approved merge (AutoCraft makes the fixes a hold asks for itself), or a person's fix-up queued at the head. An approved merge waits while
+ * approved merge (ADD Auto makes the fixes a hold asks for itself), or a person's fix-up queued at the head. An approved merge waits while
  * the review of the head is stale: it is read again first, as before every other push of ours.
  */
 export function conflictWanted(f: PrFacts): boolean {
@@ -887,8 +887,8 @@ export function decidePr(f: PrFacts, pass: PassFacts = NO_PASS): Plan {
     // What no approval gets past; a started PR nobody approved is asked about as a whole.
     const w = workflowOf(f);
     if (st === "needs-decision" && (!w || w.approved || w.entry === "merge")) {
-      if (f.baseOffDefault) return person("base-off-default", "a person: its base is not the default branch, and AutoCraft merges only into that");
-      if (e?.noCi) return person("no-ci", "a person: the repo has no CI, and AutoCraft merges only on green CI");
+      if (f.baseOffDefault) return person("base-off-default", "a person: its base is not the default branch, and ADD Auto merges only into that");
+      if (e?.noCi) return person("no-ci", "a person: the repo has no CI, and ADD Auto merges only on green CI");
       if (f.screenshots) return person("screenshots", `a person: the screenshots show a regression${f.screenshots.summary ? ` (${excerpt(f.screenshots.summary)})` : ""}`);
     }
     // The leg of an approved merge carries these past a person's answer, which its hand-over makes good: until then they are no question.

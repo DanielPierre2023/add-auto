@@ -19,7 +19,7 @@ export async function serveHealth(req: IncomingMessage, res: ServerResponse, rea
   return true;
 }
 
-/** A listener that serves only the probes (AUTOCRAFT_HEALTH_LISTEN, host:port). */
+/** A listener that serves only the probes (ADD_AUTO_HEALTH_LISTEN, host:port). */
 export async function startHealthServer(listen: string, ready: () => Promise<boolean>, state?: () => string): Promise<{ url: string; close: () => Promise<void> }> {
   const { host, port } = parseListen(listen);
   const server: Server = createServer({ requestTimeout: 10_000, headersTimeout: 5_000, maxHeaderSize: 4 * 1024 }, (req, res) => {

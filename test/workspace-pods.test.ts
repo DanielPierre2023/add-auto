@@ -1,4 +1,4 @@
-// Workspace pods with a fake Kubernetes API: a requested workspace gets its volume and pod, is seeded from AutoCraft's
+// Workspace pods with a fake Kubernetes API: a requested workspace gets its volume and pod, is seeded from ADD Auto's
 // clone over exec stdin, parks after it sits idle (checkpoint stored, pod deleted, volume kept), and its parked volume
 // goes after the keep time while the checkpoint stays. The build-task launcher leaves workspace pods alone. A background
 // command keeps a workspace from parking; a parked one comes back for its bound call, on its volume or rebuilt from the
@@ -20,7 +20,7 @@ import { SCRATCH } from "./scratch.ts";
 
 mkdirSync(SCRATCH, { recursive: true });
 const dir = mkdtempSync(join(SCRATCH, "workspace-pods-"));
-process.env.AUTOCRAFT_FIXUP_DIR = join(dir, "fixups");
+process.env.ADD_AUTO_FIXUP_DIR = join(dir, "fixups");
 const db = await connectDb(join(dir, "ws.db"));
 await db.script("INSERT INTO tracked_repos (name, pipeline) VALUES ('open-app', 1); INSERT INTO repos (name, visibility) VALUES ('open-app', 'public')");
 after(async () => {
@@ -28,7 +28,7 @@ after(async () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-// AutoCraft's clone of the repo: a bare repository with one commit.
+// ADD Auto's clone of the repo: a bare repository with one commit.
 const git = (cwd: string, ...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8", env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null" } }).trim();
 const src = join(dir, "src");
 mkdirSync(src);
@@ -110,7 +110,7 @@ const pass = async () => {
   await state.idle();
 };
 
-await createEnv(db, { id: "pods", label: "Pods", kind: "kubernetes", slots: 2, settings: { image: "autocraft:test", toolchainImages: { "rust-stable": "rust-stable:test" } } }, "op");
+await createEnv(db, { id: "pods", label: "Pods", kind: "kubernetes", slots: 2, settings: { image: "add-auto:test", toolchainImages: { "rust-stable": "rust-stable:test" } } }, "op");
 
 test("a workspace starts, is seeded, parks when idle and keeps its checkpoint after its volume goes", async () => {
   const id = await createWorkspace(db, { repo: "open-app", baseSha: SHA, envId: "pods", owner: "cli" }, clock);
@@ -119,7 +119,7 @@ test("a workspace starts, is seeded, parks when idle and keeps its checkpoint af
   const pod = kube.pods.get(`ws-${id}`)!;
   assert.ok(pod && kube.pvcs.has(`ws-${id}`), "pod and volume created");
   const spec = pod.spec;
-  assert.equal(pod.metadata.labels!["app.kubernetes.io/name"], "autocraft-workspace");
+  assert.equal(pod.metadata.labels!["app.kubernetes.io/name"], "add-auto-workspace");
   assert.equal(pod.metadata.labels!["craft.build/network"], "none");
   assert.equal(spec.automountServiceAccountToken, false);
   assert.equal(spec.enableServiceLinks, false);

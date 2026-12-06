@@ -12,7 +12,7 @@ import { envVar } from "../env.ts";
 import type { EvalFinding } from "./prompt.ts";
 
 export type PublicNames = EvalNames & {
-  /** Repositories AutoCraft knows, with their owner and whether they are public. */
+  /** Repositories ADD Auto knows, with their owner and whether they are public. */
   repos: { name: string; owner: string | null; public: boolean }[];
 };
 export type Scrub = (text: string) => string;

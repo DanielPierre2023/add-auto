@@ -14,7 +14,7 @@ export function safeEqual(a: string, b: string): boolean {
 // AES-256-GCM with a key derived from the session key. The AAD binds a
 // ciphertext to one session row, so a token can't be moved to another session.
 // Values sealed under the earlier HKDF label are re-sealed once at startup (reseal.ts); `open` reads only the current key.
-const LABEL = "autocraft";
+const LABEL = "add-auto";
 const LEGACY_LABEL = "craft-automation";
 const deriveKey = (sessionKey: string, label: string): Buffer => Buffer.from(hkdfSync("sha256", sessionKey, label, "github-token", 32));
 

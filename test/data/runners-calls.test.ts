@@ -1,5 +1,5 @@
 // The runners module's call lifecycle: statement counts of the hot paths (queue, claim, poll) and the lease's compare-and-set. Each case runs on SQLite,
-// and on Postgres when AUTOCRAFT_TEST_PG_URL names a server.
+// and on Postgres when ADD_AUTO_TEST_PG_URL names a server.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Db, Dialect } from "../../src/db/index.ts";

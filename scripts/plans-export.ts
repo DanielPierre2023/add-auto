@@ -17,7 +17,7 @@ if (!src || !out) {
   console.error("usage: plans-export.ts <db-file> <out.jsonl>");
   process.exit(2);
 }
-const work = join(homedir(), ".cache/autocraft-compare/work");
+const work = join(homedir(), ".cache/add-auto-compare/work");
 mkdirSync(work, { recursive: true });
 const copy = join(work, `${basename(src)}.${Date.now()}`);
 for (const ext of ["", "-wal", "-shm"]) if (existsSync(src + ext)) copyFileSync(src + ext, copy + ext);

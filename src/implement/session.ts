@@ -153,13 +153,13 @@ async function hasCrateMirror(db: Db, envId: string | undefined): Promise<boolea
 
 const findingsJson = (f: SessionFinding[]): string => JSON.stringify(f, null, 1).replace(/</g, "\\u003c");
 
-/** The follow-up turn with the findings of AutoCraft's checks. Fixed text around the list, so the cache covers the rest. */
+/** The follow-up turn with the findings of ADD Auto's checks. Fixed text around the list, so the cache covers the rest. */
 export const findingsMessage = (findings: SessionFinding[]): string =>
-  `AutoCraft ran its own checks on the changes in /work/src: cargo fmt, clippy on the changed lines and the tests of the affected crates. They found the problems below. Fix them, run the checks again yourself, and reply with the JSON report as before.\n\n<findings>\n${findingsJson(findings)}\n</findings>`;
+  `ADD Auto ran its own checks on the changes in /work/src: cargo fmt, clippy on the changed lines and the tests of the affected crates. They found the problems below. Fix them, run the checks again yourself, and reply with the JSON report as before.\n\n<findings>\n${findingsJson(findings)}\n</findings>`;
 
 export const REPORT_MESSAGE = "Your last reply was not the JSON report. Do not use tools. Reply with only the JSON report object, as the instructions describe.";
-/** The report turn after a reply AutoCraft lost in a restart. */
-export const LOST_REPLY_MESSAGE = "AutoCraft did not receive your last reply. Do not use tools. Reply with only the JSON report object for the work so far, as the instructions describe.";
+/** The report turn after a reply ADD Auto lost in a restart. */
+export const LOST_REPLY_MESSAGE = "ADD Auto did not receive your last reply. Do not use tools. Reply with only the JSON report object for the work so far, as the instructions describe.";
 
 // ---- the report --------------------------------------------------------------------------------------------------
 
@@ -286,7 +286,7 @@ export async function queueTurn(db: Db, calls: CallDeps, t: TurnRequest): Promis
   });
 }
 
-/** The stdin of a session that goes again after its call failed: the task with AutoCraft's note on what the workspace kept. */
+/** The stdin of a session that goes again after its call failed: the task with ADD Auto's note on what the workspace kept. */
 export const retryStdin = async (db: Db, failedCallId: number, stdin: string): Promise<string> => await resumePrompt(db, failedCallId, stdin);
 
 const endSession = async (db: Db, callId: number, r: TurnRound): Promise<void> => {

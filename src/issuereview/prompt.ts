@@ -32,7 +32,7 @@ export type IssueReviewInput = {
   labels: string[];
   /** The discussion with the same inclusion rules as a pull request review's (src/review/discussion.ts discussionOf). */
   comments: DiscussionEntry[];
-  /** Items AutoCraft knows are related: duplicates its duplicate check found, and open pull requests that close or mention the issue. */
+  /** Items ADD Auto knows are related: duplicates its duplicate check found, and open pull requests that close or mention the issue. */
   related: { ref: string; kind: "issue" | "pull request"; state: string; title: string; relation: "duplicate" | "closes" | "mentions" }[];
   /** Where the call may read the repository at the default branch head; not part of the quoted JSON. */
   repo_dir?: string;
@@ -58,7 +58,7 @@ export type IssueReview = {
   question?: string;
 };
 
-export const ISSUE_REVIEW_FIELDS = "ref, title, body, author, author_association, labels, comments (the discussion: kind, author, time and text of each entry; the newest maintainers' entries are always kept) and related (items AutoCraft knows are related: ref, kind, state, title and relation: duplicate, closes or mentions)";
+export const ISSUE_REVIEW_FIELDS = "ref, title, body, author, author_association, labels, comments (the discussion: kind, author, time and text of each entry; the newest maintainers' entries are always kept) and related (items ADD Auto knows are related: ref, kind, state, title and relation: duplicate, closes or mentions)";
 
 export const ISSUE_REVIEW_TEMPLATE = `You review a GitHub issue for the repository's maintainers before anyone works on it. Read the issue, then the code, and tell the maintainer what the issue asks, whether it still holds, what a fix would take, and what to do next.
 

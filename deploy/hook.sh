@@ -3,28 +3,28 @@
 # with cwd = the bare repo and GIT_DIR set. Layout under the install root
 # (default: the parent of the bare repo):
 #
-#   repo.git/  releases/<commit>/  app -> releases/<commit>  data/  cache/  config/autocraft.env
+#   repo.git/  releases/<commit>/  app -> releases/<commit>  data/  cache/  config/add-auto.env
 #
-# Every path and name comes from config/autocraft.env (see the README section
+# Every path and name comes from config/add-auto.env (see the README section
 # "Production install") or from the variables below.
 #
-#   AUTOCRAFT_ROOT             install root (default: parent of the bare repo)
-#   AUTOCRAFT_ENV_FILE         default $AUTOCRAFT_ROOT/config/autocraft.env
-#   AUTOCRAFT_BRANCH           branch that deploys (default main)
-#   AUTOCRAFT_DEPLOY_SHA       the commit to deploy (deploy/post-receive passes the pushed one;
+#   ADD_AUTO_ROOT             install root (default: parent of the bare repo)
+#   ADD_AUTO_ENV_FILE         default $ADD_AUTO_ROOT/config/add-auto.env
+#   ADD_AUTO_BRANCH           branch that deploys (default main)
+#   ADD_AUTO_DEPLOY_SHA       the commit to deploy (deploy/post-receive passes the pushed one;
 #                              default: the branch's commit when the hook starts)
-#   AUTOCRAFT_UNITS            systemd units restarted after the build
-#                              (default "autocraft-dashboard autocraft-runner"; empty for none).
+#   ADD_AUTO_UNITS            systemd units restarted after the build
+#                              (default "add-auto-dashboard add-auto-runner"; empty for none).
 #                              Not restarted while the database file does not exist yet.
-#   AUTOCRAFT_RUNNER_UNIT      the unit that runs the pipeline (default autocraft-runner). It is
+#   ADD_AUTO_RUNNER_UNIT      the unit that runs the pipeline (default add-auto-runner). It is
 #                              restarted only when the code it runs changed since its release
 #                              (deploy/runner-changed.sh); otherwise it keeps that release, whose
-#                              commit is in $AUTOCRAFT_ROOT/.runner-release, and the release stays.
-#   AUTOCRAFT_SUDO             command prefix for the restart (default "sudo -n")
-#   AUTOCRAFT_WORKER_SSH       user@host of the sandbox worker's admin SSH command; when set
-#                              and $AUTOCRAFT_ROOT/.ssh/id_craftsandbox exists, the worker code
+#                              commit is in $ADD_AUTO_ROOT/.runner-release, and the release stays.
+#   ADD_AUTO_SUDO             command prefix for the restart (default "sudo -n")
+#   ADD_AUTO_WORKER_SSH       user@host of the sandbox worker's admin SSH command; when set
+#                              and $ADD_AUTO_ROOT/.ssh/id_craftsandbox exists, the worker code
 #                              is updated to this commit once the worker has no running tasks
-#   AUTOCRAFT_HEALTH_URL       URL polled after the restart (default: http://$AUTOCRAFT_LISTEN/)
+#   ADD_AUTO_HEALTH_URL       URL polled after the restart (default: http://$ADD_AUTO_LISTEN/)
 #
 # Order: snapshot the database, stop the sync timer, build the new release beside
 # the running one, switch the `app` symlink, restart, start the timer. A failure
@@ -32,17 +32,17 @@
 # After a failed deploy, pushing again does nothing (the branch already moved);
 # redeploy by running the bare repo's hook by hand (printed on failure).
 #
-#   AUTOCRAFT_TIMER            sync timer paused during the deploy (default autocraft-sync.timer)
-#   AUTOCRAFT_KEEP_RELEASES    releases kept besides the current one (default 2)
+#   ADD_AUTO_TIMER            sync timer paused during the deploy (default add-auto-sync.timer)
+#   ADD_AUTO_KEEP_RELEASES    releases kept besides the current one (default 2)
 set -euo pipefail
 
 GIT_DIR="$(cd "${GIT_DIR:-.}" && pwd)"
 export GIT_DIR
-ROOT="${AUTOCRAFT_ROOT:-$(dirname "$GIT_DIR")}"
-BRANCH="${AUTOCRAFT_BRANCH:-main}"
-ENV_FILE="${AUTOCRAFT_ENV_FILE:-$ROOT/config/autocraft.env}"
-SUDO="${AUTOCRAFT_SUDO:-sudo -n}"
-TIMER="${AUTOCRAFT_TIMER-autocraft-sync.timer}"
+ROOT="${ADD_AUTO_ROOT:-$(dirname "$GIT_DIR")}"
+BRANCH="${ADD_AUTO_BRANCH:-main}"
+ENV_FILE="${ADD_AUTO_ENV_FILE:-$ROOT/config/add-auto.env}"
+SUDO="${ADD_AUTO_SUDO:-sudo -n}"
+TIMER="${ADD_AUTO_TIMER-add-auto-sync.timer}"
 SYNC_UNIT="${TIMER%.timer}.service"
 
 export HOME="${HOME:-$ROOT}"
@@ -53,9 +53,9 @@ if [ -r "$ENV_FILE" ]; then
 	# shellcheck disable=SC1090
 	. "$ENV_FILE"
 	set +a
-	AUTOCRAFT_DB="${AUTOCRAFT_DB:-${CRAFT_AUTO_DB:-}}"
-	AUTOCRAFT_DB_URL="${AUTOCRAFT_DB_URL:-${CRAFT_AUTO_DB_URL:-}}"
-	AUTOCRAFT_LISTEN="${AUTOCRAFT_LISTEN:-${CRAFT_AUTO_LISTEN:-}}"
+	ADD_AUTO_DB="${ADD_AUTO_DB:-${CRAFT_AUTO_DB:-}}"
+	ADD_AUTO_DB_URL="${ADD_AUTO_DB_URL:-${CRAFT_AUTO_DB_URL:-}}"
+	ADD_AUTO_LISTEN="${ADD_AUTO_LISTEN:-${CRAFT_AUTO_LISTEN:-}}"
 else
 	echo "!! $ENV_FILE is missing; create it first (README, Production install)" >&2
 	exit 1
@@ -79,14 +79,14 @@ if ! flock -n "$lockfd"; then
 fi
 
 # Resolved once: everything below deploys this commit, even if the branch moves during the deploy.
-sha="$(git rev-parse --verify --quiet "${AUTOCRAFT_DEPLOY_SHA:-refs/heads/$BRANCH}^{commit}")" || { echo "!! ${AUTOCRAFT_DEPLOY_SHA:-$BRANCH} is not a commit" >&2; exit 1; }
+sha="$(git rev-parse --verify --quiet "${ADD_AUTO_DEPLOY_SHA:-refs/heads/$BRANCH}^{commit}")" || { echo "!! ${ADD_AUTO_DEPLOY_SHA:-$BRANCH} is not a commit" >&2; exit 1; }
 REL="$ROOT/releases/$sha"
 echo "-- Deploying ${sha:0:12} to $REL --"
 
 # Snapshot first: nothing of the new code has touched the database yet.
-if [ -n "${AUTOCRAFT_DB_URL:-}" ]; then
-	echo "-> No snapshot: AUTOCRAFT_DB_URL names a Postgres database, whose backups are the database provider's."
-elif [ -n "${AUTOCRAFT_DB:-}" ] && [ -f "$AUTOCRAFT_DB" ]; then
+if [ -n "${ADD_AUTO_DB_URL:-}" ]; then
+	echo "-> No snapshot: ADD_AUTO_DB_URL names a Postgres database, whose backups are the database provider's."
+elif [ -n "${ADD_AUTO_DB:-}" ] && [ -f "$ADD_AUTO_DB" ]; then
 	echo "-> Snapshotting the database..."
 	bash "$ROOT/app/deploy/backup.sh" predeploy 3 2>/dev/null || {
 		# First deploy of this layout has no app/ yet: use the checkout about to be built.
@@ -149,23 +149,23 @@ for c in dash runner sync; do
 	printf '%s\n' "$usage" | grep -Eq "^ +$c " || { echo "!! the CLI does not list '$c'; a module failed to load" >&2; exit 1; }
 done
 
-runner_unit="${AUTOCRAFT_RUNNER_UNIT:-autocraft-runner}"
+runner_unit="${ADD_AUTO_RUNNER_UNIT:-add-auto-runner}"
 # Before this file existed every deploy restarted the runner, so it runs the live release.
 runner_sha="$(cat "$ROOT/.runner-release" 2>/dev/null || cat "$ROOT/app/.source-commit" 2>/dev/null || true)"
 runner_changed="$(bash "$REL/deploy/runner-changed.sh" "${runner_sha:-none}" "$sha" "$REL")"
 
-if [ "$runner_changed" = yes ] && [ -n "${AUTOCRAFT_WORKER_SSH:-}" ] && [ -f "$ROOT/.ssh/id_craftsandbox" ]; then
+if [ "$runner_changed" = yes ] && [ -n "${ADD_AUTO_WORKER_SSH:-}" ] && [ -f "$ROOT/.ssh/id_craftsandbox" ]; then
 	# Records the update instead of running it while the worker has tasks; the runner applies it later.
-	node --no-warnings src/cli.ts worker update-code --sha "$sha" --ssh "$AUTOCRAFT_WORKER_SSH" --key "$ROOT/.ssh/id_craftsandbox" --git-dir "$GIT_DIR"
+	node --no-warnings src/cli.ts worker update-code --sha "$sha" --ssh "$ADD_AUTO_WORKER_SSH" --key "$ROOT/.ssh/id_craftsandbox" --git-dir "$GIT_DIR"
 fi
 
 echo "-> Switching app to ${sha:0:12}..."
 ln -sfn "releases/$sha" "$ROOT/app.new"
 mv -T "$ROOT/app.new" "$ROOT/app"
 
-units="${AUTOCRAFT_UNITS-autocraft-dashboard autocraft-runner}"
-if [ -n "$units" ] && [ -n "${AUTOCRAFT_DB:-}" ] && [ ! -f "$AUTOCRAFT_DB" ]; then
-	echo "-> No database at $AUTOCRAFT_DB yet; built, not restarting."
+units="${ADD_AUTO_UNITS-add-auto-dashboard add-auto-runner}"
+if [ -n "$units" ] && [ -n "${ADD_AUTO_DB:-}" ] && [ ! -f "$ADD_AUTO_DB" ]; then
+	echo "-> No database at $ADD_AUTO_DB yet; built, not restarting."
 	units=""
 fi
 if [ -n "$units" ] && [ "$runner_changed" = no ]; then
@@ -176,7 +176,7 @@ if [ -n "$units" ]; then
 	echo "-> Restarting: $units"
 	# shellcheck disable=SC2086
 	for u in $units; do $SUDO systemctl restart "$u.service"; done
-	url="${AUTOCRAFT_HEALTH_URL:-http://${AUTOCRAFT_LISTEN:-127.0.0.1:8993}/}"
+	url="${ADD_AUTO_HEALTH_URL:-http://${ADD_AUTO_LISTEN:-127.0.0.1:8993}/}"
 	up=0
 	for _ in $(seq 1 30); do
 		if curl -s -o /dev/null --max-time 2 "$url"; then up=1; break; fi
@@ -192,7 +192,7 @@ if [ -n "$units" ]; then
 fi
 
 # Keep the current release and the newest few others.
-keep="${AUTOCRAFT_KEEP_RELEASES:-2}"
+keep="${ADD_AUTO_KEEP_RELEASES:-2}"
 # The runner's release stays while the runner runs it.
 runner_keep="$(cat "$ROOT/.runner-release" 2>/dev/null || true)"
 ls -1t "$ROOT/releases" | { grep -vx -e "$sha" -e "${runner_keep:-$sha}" || true; } | tail -n +$((keep + 1)) | while read -r old; do rm -rf "$ROOT/releases/$old"; done

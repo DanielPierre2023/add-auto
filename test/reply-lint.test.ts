@@ -10,11 +10,11 @@ import { quotesReference, type SemanticDeps } from "../src/reference-lint.ts";
 
 mkdirSync(SCRATCH, { recursive: true });
 const dir = mkdtempSync(join(SCRATCH, "reply-lint-"));
-process.env.AUTOCRAFT_DB = join(dir, "data", "t.db");
-process.env.AUTOCRAFT_CLAUDE_BIN = "/bin/true";
-process.env.AUTOCRAFT_CHECKOUT_DIR = join(dir, "checkouts");
-process.env.AUTOCRAFT_CLAUDE_CWD = join(dir, "cwd");
-process.env.AUTOCRAFT_DIFF_CACHE = join(dir, "diffs");
+process.env.ADD_AUTO_DB = join(dir, "data", "t.db");
+process.env.ADD_AUTO_CLAUDE_BIN = "/bin/true";
+process.env.ADD_AUTO_CHECKOUT_DIR = join(dir, "checkouts");
+process.env.ADD_AUTO_CLAUDE_CWD = join(dir, "cwd");
+process.env.ADD_AUTO_DIFF_CACHE = join(dir, "diffs");
 mkdirSync(join(dir, "data", "reference", "app"), { recursive: true });
 const REFERENCE_TEXT = "To resize a picture hold the shift key while you drag any corner handle of the picture and release the mouse button when the preview shows the size you want";
 writeFileSync(join(dir, "data", "reference", "app", "p0001.txt"), `Chapter one\n${REFERENCE_TEXT}\nMore text here.\n`);

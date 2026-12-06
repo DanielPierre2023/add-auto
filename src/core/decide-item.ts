@@ -26,7 +26,7 @@ export const IMPLEMENT_ENDED_WAIT = "a person to queue the implementation again"
  * Implement feature and room among the repo's live implementations, and waits while an open PR closes the issue (a PR that only mentions
  * it holds nothing). A question is planned again when its answer may have
  * come: the issue text changed, a person commented after it, or the workflow's recommendation is answered. An attempt whose workspace
- * did not start before its plan call is planned again by AutoCraft after the retry's backoff (start-retry.ts).
+ * did not start before its plan call is planned again by ADD Auto after the retry's backoff (start-retry.ts).
  */
 export function implementStep(f: ItemFacts): { bucket: ImplementBucket } | { wait: Wait } | null {
   const im = f.implement, row = im.row;

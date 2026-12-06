@@ -5,7 +5,7 @@
 #   scripts/pg-test.sh start [--tcp]              prints "<container id> <url>" (--tcp: the loopback port)
 #   scripts/pg-test.sh stop <container id>        removes it
 #   scripts/pg-test.sh run [--latency MS] [test files...]
-#       starts one, runs the test files (default: the Postgres tests) with AUTOCRAFT_TEST_PG_URL set, removes it.
+#       starts one, runs the test files (default: the Postgres tests) with ADD_AUTO_TEST_PG_URL set, removes it.
 #       --latency routes the connections through scripts/latency-proxy.ts with MS each way (10 if no number follows).
 #   scripts/pg-test.sh suite [--concurrency N] [--slowest N] [--file-timeout MIN] [test files...]
 #       starts one and runs the test files (default: the whole suite, see scripts/test.ts) on it, with every connectDb on a
@@ -15,9 +15,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-IMAGE="${AUTOCRAFT_TEST_PG_IMAGE:-postgres:18}"
+IMAGE="${ADD_AUTO_TEST_PG_IMAGE:-postgres:18}"
 # Size limit of the tmpfs the data lives on. The suite's databases, 20 MB each, are dropped when their test file ends.
-TMPFS_SIZE="${AUTOCRAFT_TEST_PG_TMPFS:-12g}"
+TMPFS_SIZE="${ADD_AUTO_TEST_PG_TMPFS:-12g}"
 DEFAULT_TESTS=(test/pg-db.test.ts test/itemtools-pg.test.ts test/pg-copy.test.ts test/kx.test.ts test/portable.test.ts test/pg-upgrade.test.ts)
 
 # Rootless Docker listens on a per-user socket; use it when DOCKER_HOST is unset and it exists.
@@ -25,7 +25,7 @@ if [[ -z "${DOCKER_HOST:-}" && -S "/run/user/$(id -u)/docker.sock" ]]; then
   export DOCKER_HOST="unix:///run/user/$(id -u)/docker.sock"
 fi
 
-LABEL=autocraft.test.socket
+LABEL=add-auto.test.socket
 
 # Whether a Postgres answers on the Unix socket in directory $1.
 reachable() {
@@ -36,7 +36,7 @@ start() {
   local id hostport dir
   # The container's user is another one on the host: the directory inside is open to it, the one around it to this user only.
   # /tmp, not TMPDIR: a socket's path may not be longer than about 100 characters.
-  dir=$(mktemp -d /tmp/autocraft-pg-XXXXXX)
+  dir=$(mktemp -d /tmp/add-auto-pg-XXXXXX)
   mkdir "$dir/s"
   chmod 777 "$dir/s"
   # A test file opens pools of up to 8 connections plus those of the processes it spawns: about 10 to 15 at its peak. The data
@@ -103,7 +103,7 @@ run() {
     url="${url%%@*}@$(head -n 1 "$proxy_out")/postgres"
     echo "pg-test: ${latency} ms each way through $(head -n 1 "$proxy_out")" >&2
   fi
-  AUTOCRAFT_TEST_PG_URL="$url" node --test --no-warnings "${files[@]}"
+  ADD_AUTO_TEST_PG_URL="$url" node --test --no-warnings "${files[@]}"
 }
 
 suite() {
@@ -113,7 +113,7 @@ suite() {
   url=${out#* }
   trap 'stop "$id"' EXIT
   echo "pg-test: container ${id:0:12}" >&2
-  AUTOCRAFT_TEST_PG_URL="$url" node --no-warnings scripts/test.ts "$@"
+  ADD_AUTO_TEST_PG_URL="$url" node --no-warnings scripts/test.ts "$@"
 }
 
 case "${1:-}" in

@@ -1,4 +1,4 @@
-// Fake pipeline steps for the runner and API tests (AUTOCRAFT_EXTRA_STEPS).
+// Fake pipeline steps for the runner and API tests (ADD_AUTO_EXTRA_STEPS).
 // They call no model and touch nothing outside the test database.
 import { setTimeout as sleep } from "node:timers/promises";
 import { queryDb } from "../src/db/query-db.ts";
@@ -164,7 +164,7 @@ export const steps: StepDef[] = [
       // A job with model usage records it when it stops, as the pipeline's steps do.
       ctx.usageRun(`writes-${ctx.job.id}`);
       const g = { scope: "item", action: { kind: "act" }, repo: "app", number: 3, as: "app" } as never;
-      const exec = async () => { await sleep(300); return { code: 0, stdout: "https://github.com/storytold/app/issues/3#issuecomment-1\n", stderr: "" }; };
+      const exec = async () => { await sleep(300); return { code: 0, stdout: "https://github.com/DanielPierre2023/app/issues/3#issuecomment-1\n", stderr: "" }; };
       let failed = 0;
       // Two items at a time, the second starting a little later: a stop during the first's write comes before the second's.
       const post = async (k: number, after: number): Promise<void> => {

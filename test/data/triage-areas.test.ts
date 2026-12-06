@@ -1,4 +1,4 @@
-// triage module, part b: areas, item areas and proposals (SQLite; Postgres when AUTOCRAFT_TEST_PG_URL is set).
+// triage module, part b: areas, item areas and proposals (SQLite; Postgres when ADD_AUTO_TEST_PG_URL is set).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Db, Dialect } from "../../src/db/index.ts";

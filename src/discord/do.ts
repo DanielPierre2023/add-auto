@@ -1,7 +1,7 @@
-// A command written in Discord, run the same way from `/autocraft do` and from an @-command (src/discord/at-commands.ts): the workflow
+// A command written in Discord, run the same way from `/add-auto do` and from an @-command (src/discord/at-commands.ts): the workflow
 // parser, the model reading of text it cannot read with its refusal rules (src/workflow/read.ts runText), the sender's linked login
 // with their write permission (freshWrite: cached a minute, else asked through the GitHub App), and the questions the sender's alerts
-// showed. `/autocraft do` has no items of its own, so the text must name them; an @-command may have context items (the replied-to
+// showed. `/add-auto do` has no items of its own, so the text must name them; an @-command may have context items (the replied-to
 // message's, or its thread's), which a command naming none acts on.
 import * as access from "../data/access/index.ts";
 import { loadTrackedRepos } from "../data/control/index.ts";
@@ -72,7 +72,7 @@ function discordAsk(db: Db, keys: DiscordKeys, o: { login: string; own: readonly
   return async (question) => {
     if (o.own.length !== 1) return one(null, "refused", t("Ask about one item: reply to its message, or name it."));
     const item = { repo: o.own[0]!.repo.split("/").pop()!, number: o.own[0]!.number };
-    if (!(await loadTrackedRepos(db)).has(item.repo)) return one(item, "refused", t("AutoCraft does not track {repo}.", { repo: item.repo }));
+    if (!(await loadTrackedRepos(db)).has(item.repo)) return one(item, "refused", t("ADD Auto does not track {repo}.", { repo: item.repo }));
     const operator = (await access.loadAccess(db, [o.login])).get(o.login.toLowerCase())?.role === "operator";
     if (!operator && !await o.canWrite(item.repo).catch(() => false)) return one(item, "refused", t("Only operators, and maintainers with write access to the repository, ask Opus."));
     // The message is linked and the place kept with the turn, in one transaction: an answer always knows where to go.
@@ -94,7 +94,7 @@ export async function runDo(db: Db, keys: DiscordKeys, d: DoText, sender: { user
   const { login } = sender;
   const userHash = keys.hash("author", sender.userId);
   const shown = await loadShownQuestions(db, userHash);
-  // Text that names items is read as a list, as `/autocraft do` reads it; otherwise the context items are the message's own.
+  // Text that names items is read as a list, as `/add-auto do` reads it; otherwise the context items are the message's own.
   const byName = d.named.length > 0 || !d.context.length;
   const own = (byName ? d.named : d.context).slice(0, READ_OWN_MAX);
   const write = writeAccess(db, login, permission);

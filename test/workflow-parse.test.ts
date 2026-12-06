@@ -6,10 +6,10 @@ import { resolve, type ItemState } from "../src/workflow/resolve.ts";
 import { recommendationLine, replyLine } from "../src/workflow/status.ts";
 import type { ItemWorkflow, PlanPart, Recommendation } from "../src/workflow/types.ts";
 
-const SLUG = "autocraft-bot";
+const SLUG = "add-auto-bot";
 
 const started = (over: Partial<ItemWorkflow> = {}): ItemWorkflow => ({
-  id: 1, repo: "storytold/photocraft", number: 812, kind: "pr", entry: "review", weight: 5, state: "running", step: null,
+  id: 1, repo: "DanielPierre2023/photocraft", number: 812, kind: "pr", entry: "review", weight: 5, state: "running", step: null,
   startedBy: "mira", startedAt: "2026-11-24T09:02:00Z", startedVia: "github", baseHead: "abc", acceptedHead: null, version: 0,
   approvedBy: null, approvedAt: null, approvedVia: null, stoppedBy: null, stoppedAt: null, takenBy: null, closedWaits: null,
   blocker: null, blockerParams: null, rec: null, recAt: null, recHead: null, plan: [], prNumber: null, reviewAskedAt: null, legacyPreapprovalId: null,
@@ -42,12 +42,12 @@ describe("workflow commands", () => {
     for (const [text, want] of [
       ["merge it", "merge"], ["please merge this", "merge"], ["ok go ahead and merge", "merge"], ["merge it please", "merge"], ["yes merge it", "merge"],
       ["LGTM, merge", "merge"], ["sounds good, merge it now", "merge"], ["fix-up and merge it", "fix-up,merge"], ["drop 2 and merge the rest", "drop 2,merge"],
-      ["thanks, merge", "merge"], ["@autocraft-bot merge the PR", "merge"], ["go ahead", "yes"],
+      ["thanks, merge", "merge"], ["@add-auto-bot merge the PR", "merge"], ["go ahead", "yes"],
     ] as const) assert.equal(words(text), want, text);
     for (const text of ["don't merge it", "merge it but not yet", "no", "merge it later", "merge if CI is green", "yes?", "go ahead?", "merge it please soon"]) assert.equal(words(text), "ambiguous", text);
     const reply = (text: string, mention?: string) => { const r = resolve(parse(text), pr()); return r.kind === "ambiguous" ? replyLine(r, undefined, mention) : ""; };
-    assert.match(reply("merge it but soon", "autocraft-bot"), /couldn't read/);
-    assert.match(reply("let's review sometime", "autocraft-bot"), /I read this as `review`\. Reply `@autocraft-bot review`/);
+    assert.match(reply("merge it but soon", "add-auto-bot"), /couldn't read/);
+    assert.match(reply("let's review sometime", "add-auto-bot"), /I read this as `review`\. Reply `@add-auto-bot review`/);
     assert.match(reply("don't merge it"), /couldn't read.*Commands: review/);
   });
 
@@ -75,7 +75,7 @@ describe("workflow commands", () => {
   });
 
   test("combined commands and a weight word anywhere", () => {
-    const p = parse("@autocraft-bot fix-up and merge, urgent", { slug: SLUG });
+    const p = parse("@add-auto-bot fix-up and merge, urgent", { slug: SLUG });
     assert.deepEqual(p, { kind: "commands", items: [], parts: [{ word: "fix-up" }, { word: "merge" }, { word: "weight", weight: 10 }] });
     const r = resolve(p, pr());
     assert.ok(r.kind === "run" && r.run.start === "fixup" && r.run.approve && r.run.weight === 10);
@@ -90,10 +90,10 @@ describe("workflow commands", () => {
   });
 
   test("a list after a colon: a bare number takes the repo before it", () => {
-    const p = parseComment(`@${SLUG} merge:\nphotocraft#123\n#456 storytold/designcraft#7 8\n\nunrelated text`, SLUG);
+    const p = parseComment(`@${SLUG} merge:\nphotocraft#123\n#456 DanielPierre2023/designcraft#7 8\n\nunrelated text`, SLUG);
     assert.deepEqual(p?.kind === "commands" && p.items, [
       { repo: "photocraft", number: 123 }, { repo: "photocraft", number: 456 },
-      { repo: "storytold/designcraft", number: 7 }, { repo: "storytold/designcraft", number: 8 },
+      { repo: "DanielPierre2023/designcraft", number: 7 }, { repo: "DanielPierre2023/designcraft", number: 8 },
     ]);
     assert.equal(parse("merge: #12").kind, "ambiguous");
     assert.deepEqual((parse("merge: #12", { repo: "photocraft" }) as { items: unknown }).items, [{ repo: "photocraft", number: 12 }]);
@@ -113,7 +113,7 @@ describe("workflow commands", () => {
     assert.deepEqual(parse("merge #12", { repo: "photocraft" }), { kind: "commands", items: [pc12], parts: [{ word: "merge" }] });
     // In an item's context a number after fix or drop is still a part of the plan, and autorepin keeps its argument.
     assert.deepEqual(parse("fix 1 and #2, drop #3", { repo: "photocraft" }), { kind: "commands", items: [], parts: [{ word: "fix", part: 1 }, { word: "fix", part: 2 }, { word: "drop", part: 3 }] });
-    assert.deepEqual(parse("autorepin storytold/foo#3"), { kind: "commands", items: [], parts: [{ word: "autorepin", args: "storytold/foo#3" }] });
+    assert.deepEqual(parse("autorepin DanielPierre2023/foo#3"), { kind: "commands", items: [], parts: [{ word: "autorepin", args: "DanielPierre2023/foo#3" }] });
     assert.equal(parseComment(`> @${SLUG} merge photocraft#12`, SLUG), null);
   });
 
@@ -201,9 +201,9 @@ describe("workflow commands", () => {
   test("a close names its reason; the item it duplicates is no item of the command", () => {
     const of = (text: string, repo?: string) => { const p = parse(text, { slug: SLUG, ...(repo && { repo }) }); return p.kind === "commands" ? [describe_(p.parts, p.items)] : p.kind; };
     for (const [text, want] of [
-      ["close", "close"], ["close it as completed", "close as completed"], ["close not planned", "close as not planned"], ["@autocraft-bot close this as not planned.", "close as not planned"],
-      ["close duplicate of #12", "close as duplicate of #12"], ["close as a duplicate of storytold/deckcraft#3", "close as duplicate of storytold/deckcraft#3"],
-      ["close as duplicate of https://github.com/storytold/deckcraft/issues/3", "close as duplicate of storytold/deckcraft#3"],
+      ["close", "close"], ["close it as completed", "close as completed"], ["close not planned", "close as not planned"], ["@add-auto-bot close this as not planned.", "close as not planned"],
+      ["close duplicate of #12", "close as duplicate of #12"], ["close as a duplicate of DanielPierre2023/deckcraft#3", "close as duplicate of DanielPierre2023/deckcraft#3"],
+      ["close as duplicate of https://github.com/DanielPierre2023/deckcraft/issues/3", "close as duplicate of DanielPierre2023/deckcraft#3"],
       ["close photocraft#15 as duplicate of #12", "close as duplicate of #12: photocraft#15"], ["close as duplicate of #12: #15 #16", "close as duplicate of #12: photocraft#15 photocraft#16"],
     ] as const) {
       assert.deepEqual(of(text, "photocraft"), [want], text);

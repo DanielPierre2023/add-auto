@@ -21,7 +21,7 @@ export type CommandDef = {
   short: string;
   /** What it does, for Help. */
   does: string;
-  /** When AutoCraft comes back to a person afterwards. */
+  /** When ADD Auto comes back to a person afterwards. */
   back: string;
   /** The example every surface shows. */
   example: string;
@@ -54,7 +54,7 @@ export const COMMANDS: readonly CommandDef[] = [
   {
     word: "merge", usage: "merge", aliases: ["merge queue", "merge-queue", "mergequeue", "land", "ship"], entry: "merge",
     short: tk("Approve the merge once the fixes are done; on a pull request nobody started, the merge queue."),
-    does: tk("Approves the merge once any outstanding fixes or implementation are done, with no full review; review and merge approves it if the full review finds no blocker, once its recommended fixes are done. AutoCraft makes the fixes and merges on green CI. On a started item the steps stay the same and end in a merge; on an open recommendation, it runs the recommendation, then merges. A pull request nobody started goes straight to the merge queue, with no review."),
+    does: tk("Approves the merge once any outstanding fixes or implementation are done, with no full review; review and merge approves it if the full review finds no blocker, once its recommended fixes are done. ADD Auto makes the fixes and merges on green CI. On a started item the steps stay the same and end in a merge; on an open recommendation, it runs the recommendation, then merges. A pull request nobody started goes straight to the merge queue, with no review."),
     back: tk("Only at a blocker."),
     example: "merge",
   },
@@ -75,7 +75,7 @@ export const COMMANDS: readonly CommandDef[] = [
   {
     word: "ask-author", usage: "ask author [<your words for the author>]", aliases: ["ask the author"], entry: null,
     short: tk("Ask the pull request's author to finish or fix it, and wait for their push."),
-    does: tk("Posts one comment to the author with what the review found and the fixes it lists, and your own words when you add them. AutoCraft runs nothing on the pull request until the author pushes; it then reviews the new commits. A comment by the author without a push keeps it waiting. Any command replaces the wait."),
+    does: tk("Posts one comment to the author with what the review found and the fixes it lists, and your own words when you add them. ADD Auto runs nothing on the pull request until the author pushes; it then reviews the new commits. A comment by the author without a push keeps it waiting. Any command replaces the wait."),
     back: tk("When the review of the author's new commits is done, with one recommendation. If the merge is approved: only at a blocker."),
     example: "ask author to wire the group editor into the tab bar",
   },
@@ -96,14 +96,14 @@ export const COMMANDS: readonly CommandDef[] = [
   {
     word: "hold", usage: "hold", aliases: ["stop", "pause", "wait", "halt", "hold on", "hold off", "on hold", "not yet", "not now", "don't merge yet", "dont merge yet", "do not merge yet"], entry: null,
     short: tk("End all work on the item, and keep off it until someone resumes it."),
-    does: tk("Ends every step at once and takes the item out of its batch. AutoCraft keeps off it, whether anyone started it or not, and shows who holds it. stop, pause, wait and not yet mean the same."),
+    does: tk("Ends every step at once and takes the item out of its batch. ADD Auto keeps off it, whether anyone started it or not, and shows who holds it. stop, pause, wait and not yet mean the same."),
     back: tk("Never; resume or yes goes on, and any other command starts again."),
     example: "hold",
   },
   {
     word: "resume", usage: "resume", aliases: ["carry on", "unpause"], entry: null,
     short: tk("Go on with a held item."),
-    does: tk("Goes on with a held item where it was, with its merge approval, now in your name. yes and continue do the same. If the author pushed commits meanwhile, AutoCraft reviews them first. An item nobody started goes back to how it was."),
+    does: tk("Goes on with a held item where it was, with its merge approval, now in your name. yes and continue do the same. If the author pushed commits meanwhile, ADD Auto reviews them first. An item nobody started goes back to how it was."),
     back: tk("As the plan said before the hold."),
     example: "resume",
   },

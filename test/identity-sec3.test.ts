@@ -21,8 +21,8 @@ const fresh = async () => {
   return await connectDb(join(mkdtempSync(join(SCRATCH, "identity-")), "m.db"));
 };
 const issue = (number: number, login: string, id: number) => ({
-  __typename: "Issue", number, state: "OPEN", title: "t", body: "", url: `https://github.com/storytold/r/issues/${number}`,
-  author: { __typename: "User", login, databaseId: id }, authorAssociation: "NONE", createdAt: T0, updatedAt: T0, closedAt: null, stateReason: null, repository: { name: "r", owner: { login: "storytold" } },
+  __typename: "Issue", number, state: "OPEN", title: "t", body: "", url: `https://github.com/DanielPierre2023/r/issues/${number}`,
+  author: { __typename: "User", login, databaseId: id }, authorAssociation: "NONE", createdAt: T0, updatedAt: T0, closedAt: null, stateReason: null, repository: { name: "r", owner: { login: "DanielPierre2023" } },
 });
 
 test("history and an allow count only for their own account, and the pipeline's own PR only at a head it pushed", async () => {

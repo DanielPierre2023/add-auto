@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { autocraftText, mainFixClock, mainFixDueRepos, runMainFix, setMainFixApproval, type MainFixDeps } from "../src/mainfix/index.ts";
+import { addAutoText, mainFixClock, mainFixDueRepos, runMainFix, setMainFixApproval, type MainFixDeps } from "../src/mainfix/index.ts";
 import { POLL_EVERY_MS } from "../src/mainci/index.ts";
 import { SCRATCH } from "./scratch.ts";
 import { connectDb } from "./helpers/raw-db.ts";
@@ -23,7 +23,7 @@ test("an unread failure log is read again after the main CI poll, then hourly, c
     now: () => new Date(w.now),
     classify: async (_db, input) => { w.classified++; if (!w.usable) return null; return input.checks.map((c) => ({ check: c.check, verdict: "code" as const, reason: "a test fails" })); },
     gh: async (args) => {
-      if (args[1]?.includes("check-runs")) return JSON.stringify({ check_runs: [{ name: "gate / test", status: "completed", conclusion: "failure", details_url: "https://github.com/storytold/app/actions/runs/11/job/1" }] });
+      if (args[1]?.includes("check-runs")) return JSON.stringify({ check_runs: [{ name: "gate / test", status: "completed", conclusion: "failure", details_url: "https://github.com/DanielPierre2023/app/actions/runs/11/job/1" }] });
       if (args[0] === "run") { if (w.gone) throw new Error("HTTP 410: Gone"); if (!w.readable) throw new Error("HTTP 404: Not Found"); return "test\tcargo test\tassertion failed\n"; }
       throw new Error(`unexpected call: ${args.join(" ")}`);
     },
@@ -80,7 +80,7 @@ test("an unread failure log is read again after the main CI poll, then hourly, c
   await head("a4", 130);
   await run(131);
   assert.deepEqual([await rows("a4"), (await due(135)).due], [["unreadable"], false], "a log GitHub no longer has ends the head");
-  assert.match(await autocraftText(db, "app", "a4", "red") ?? "", /^needs a person: the failure log cannot be read/);
+  assert.match(await addAutoText(db, "app", "a4", "red") ?? "", /^needs a person: the failure log cannot be read/);
 });
 
 test("a classification call that ended without a reply is no try: the head stays unclassified and the lane's clock moves when it is asked again", async () => {
@@ -92,7 +92,7 @@ test("a classification call that ended without a reply is no try: the head stays
     now: () => new Date(w.now),
     classify: async (_db, input) => (w.lost ? { lost: "the classification call ended without a reply" } : input.checks.map((c) => ({ check: c.check, verdict: "code" as const, reason: "a test fails" }))),
     gh: async (args) => {
-      if (args[1]?.includes("check-runs")) return JSON.stringify({ check_runs: [{ name: "gate / test", status: "completed", conclusion: "failure", details_url: "https://github.com/storytold/app/actions/runs/11/job/1" }] });
+      if (args[1]?.includes("check-runs")) return JSON.stringify({ check_runs: [{ name: "gate / test", status: "completed", conclusion: "failure", details_url: "https://github.com/DanielPierre2023/app/actions/runs/11/job/1" }] });
       if (args[0] === "run") return "test\tcargo test\tassertion failed\n";
       throw new Error(`unexpected call: ${args.join(" ")}`);
     },

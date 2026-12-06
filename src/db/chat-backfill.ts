@@ -141,7 +141,7 @@ function* steps(m: string): Steps {
       const rec = json<Recommendation | null>(r.rec, null);
       if (!rec) return [];
       const msg = recommendedMessage({ id: Number(r.cursor), startedBy: String(r.started_by), approvedBy: str(r.approved_by), plan: json<PlanPart[]>(r.plan, []) }, rec);
-      return [{ ...said(r.conv, CHAT_AUTHOR, "autocraft", msg.body, r.rec_at ?? r.updated_at), kind: "recommended", payload: JSON.stringify(msg.payload), workflow_id: Number(r.cursor) }];
+      return [{ ...said(r.conv, CHAT_AUTHOR, "add-auto", msg.body, r.rec_at ?? r.updated_at), kind: "recommended", payload: JSON.stringify(msg.payload), workflow_id: Number(r.cursor) }];
     }));
 }
 

@@ -2,7 +2,7 @@ import type { RefKey } from "../mirror/types.ts";
 
 export type Ref = RefKey;
 
-export type ChatVia = "dashboard" | "github" | "discord" | "agent" | "cli" | "autocraft";
+export type ChatVia = "dashboard" | "github" | "discord" | "agent" | "cli" | "add-auto";
 export type ChatKind = "said" | "recommended" | "finished" | "notice";
 
 /** A conversation; `repo` and `number` are null for one about no item. `main`: the item's main conversation. */

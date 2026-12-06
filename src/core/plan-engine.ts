@@ -5,7 +5,7 @@
 //
 // The shadow check (setting `plan_shadow` = "on") also runs a full load in the same read transaction every incremental
 // pass and records each difference in `plan_shadow_diffs`; on a difference the pass plans from the full load and keeps its
-// facts. AUTOCRAFT_PLAN_SHADOW (on, off, throw) overrides the setting; "throw" fails the pass on a difference (tests).
+// facts. ADD_AUTO_PLAN_SHADOW (on, off, throw) overrides the setting; "throw" fails the pass on a difference (tests).
 // Pass counts, durations and statement counts per kind and hour are recorded with the next difference, full load or minute (data/planner recordPass).
 import { embedderId, modelName } from "../embed/model.ts";
 import { appSlug } from "../github/identity.ts";
@@ -58,7 +58,7 @@ export type PlanPass = {
 
 /** The shadow mode: the environment's (tests, harnesses), else the setting. */
 export function shadowMode(db: Db): ShadowMode {
-  const env = process.env.AUTOCRAFT_PLAN_SHADOW;
+  const env = process.env.ADD_AUTO_PLAN_SHADOW;
   if (env === "on" || env === "off" || env === "throw") return env;
   return config(db).planShadow === "on" ? "on" : "off";
 }

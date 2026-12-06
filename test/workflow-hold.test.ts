@@ -1,4 +1,4 @@
-// `hold` ends all work on an item, started or not, and keeps AutoCraft off it; `resume` (or a yes) by any maintainer goes on with what it
+// `hold` ends all work on an item, started or not, and keeps ADD Auto off it; `resume` (or a yes) by any maintainer goes on with what it
 // had, in their name, and accepts no commits that came meanwhile.
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
@@ -135,7 +135,7 @@ test("a fix-up that was asked for is asked for again by the resume, as the perso
   }
 });
 
-test("hold keeps AutoCraft off a PR nobody started; resume puts it back as it was", async () => {
+test("hold keeps ADD Auto off a PR nobody started; resume puts it back as it was", async () => {
   const w = await fresh();
   await w.review(1);
   assert.ok((await w.prPlan(1)).state !== "out-of-scope");

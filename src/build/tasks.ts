@@ -15,7 +15,7 @@ import { BuildError, envSettings } from "./envs.ts";
 import { toolchainImage } from "./pods.ts";
 import { chooseTasks, claimConfigKeys, satisfies, type ClaimFit } from "./choose.ts";
 import { slugOf } from "../owners.ts";
-import { autocraftVersion, warmMinInterval, WARM_PRODUCER_REV } from "./warm-queue.ts";
+import { addAutoVersion, warmMinInterval, WARM_PRODUCER_REV } from "./warm-queue.ts";
 import type { Db } from "../db/index.ts";
 
 export {
@@ -163,7 +163,7 @@ export async function pickTasks(
     // A warm writer's claim reads the warm facts of its toolchain image.
     const env = (await loadEnvs(db, { ids: [envId] }))[0];
     const s = env?.kind === "kubernetes" ? envSettings(env) : null;
-    if (s?.warmWriter) warm = { version: autocraftVersion(), rev: WARM_PRODUCER_REV, image: toolchainImage(s, ["rust-stable"]) };
+    if (s?.warmWriter) warm = { version: addAutoVersion(), rev: WARM_PRODUCER_REV, image: toolchainImage(s, ["rust-stable"]) };
   }
   const read = o.inputs ?? await loadClaimInputs(db, envId, nowMs, warm);
   const config = o.config ?? await readConfig(db, claimConfigKeys(read));

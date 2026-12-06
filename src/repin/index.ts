@@ -1,8 +1,8 @@
 // Autorepin: a pull request that depends on an unmerged pull request of another tracked repository (a craft-libs change,
 // say) pins that repository's crates to a commit of its branch. Someone who may queue items on the repo comments
 //
-//   @<app-slug> autorepin storytold/craft-libs#12        (also `craft-libs#12`, the pull request's URL, or `off`)
-//   @<app-slug> autorepin storytold/craft-libs#12 via next
+//   @<app-slug> autorepin DanielPierre2023/craft-libs#12        (also `craft-libs#12`, the pull request's URL, or `off`)
+//   @<app-slug> autorepin DanielPierre2023/craft-libs#12 via next
 //
 // and once that pull request is merged into its default branch, this one gets a commit that sets the `rev` of every Cargo
 // git dependency on that repository to the merge commit, with Cargo.lock updated to match. With `via <branch>` the pin is
@@ -54,7 +54,7 @@ const MAX_MANIFESTS = 500;
 const LOCK = "Cargo.lock";
 const AUDIT_LOGIN = "autorepin";
 /** The reason given on GitHub for an attempt that ended on an error this module did not word. */
-const UNEXPECTED = "an unexpected error stopped it (the AutoCraft log has the details)";
+const UNEXPECTED = "an unexpected error stopped it (the ADD Auto log has the details)";
 
 /**
  * The lockfile step: the manifests arrive repinned (the task's patch), Cargo brings Cargo.lock in line with them, changing
@@ -98,7 +98,7 @@ const itemsOf = async (db: Db, refs: { repo: string; number: number }[]): Promis
 /** Why no build worker would take the pull request's lockfile task (taskInScope), or null. */
 async function outOfBuildScope(db: Db, repo: string, number: number): Promise<string | null> {
   const [tracked, started] = await db.together(() => Promise.all([loadTrackedRepos(db, [repo]), loadStartedRefs(db, { refs: [{ repo, number }] })]));
-  return taskInScope(tracked.get(repo), [`${repo}#${number}`], started) ? null : `AutoCraft's pipeline is off for ${slugOf(repo)}, so no build worker would write its lockfile`;
+  return taskInScope(tracked.get(repo), [`${repo}#${number}`], started) ? null : `ADD Auto's pipeline is off for ${slugOf(repo)}, so no build worker would write its lockfile`;
 }
 
 /** Cancels a lockfile task that is no longer wanted; one that already ended is left as it is. */
@@ -147,11 +147,11 @@ export async function requestRepin(db: Db, o: { login: string; githubId: number;
   if (off !== undefined && off > at) throw refused("a later autorepin off on this pull request stands");
   const want = ref.name.toLowerCase();
   const dep = [...tracked.keys()].find((n) => n.toLowerCase() === want);
-  if (!dep || (ref.owner !== null && ref.owner.toLowerCase() !== ownerOf(dep).toLowerCase())) throw refused(`${ref.owner ? `${ref.owner}/` : ""}${ref.name} is not a repository AutoCraft tracks`);
+  if (!dep || (ref.owner !== null && ref.owner.toLowerCase() !== ownerOf(dep).toLowerCase())) throw refused(`${ref.owner ? `${ref.owner}/` : ""}${ref.name} is not a repository ADD Auto tracks`);
   const depRef = `${slugOf(dep)}#${ref.number}`;
   if (dep === o.repo) throw refused("the pull request to wait for must be in another repository");
   const other = (await itemsOf(db, [{ repo: dep, number: ref.number }])).get(`${dep}#${ref.number}`);
-  if (other?.kind !== "pr") throw refused(`${depRef} is not a pull request AutoCraft has read`);
+  if (other?.kind !== "pr") throw refused(`${depRef} is not a pull request ADD Auto has read`);
   if (other.state === "CLOSED") throw refused(`${depRef} was closed without merging`);
   const g = await guardRepo(db, o.repo, "push", { operator: o.login }, o.login);
   if ("refused" in g) throw refused(g.refused);
@@ -264,7 +264,7 @@ async function step(db: Db, r: RepinRow, d: RepinDeps): Promise<void> {
   const me = items.get(refOf(r));
   if (me?.kind !== "pr" || me.state !== "OPEN") throw new Ended("cancelled", null, { notice: "none" });
   const other = items.get(`${r.ref_repo}#${r.ref_number}`);
-  if (!other) throw failed(`AutoCraft no longer has ${depRef}`);
+  if (!other) throw failed(`ADD Auto no longer has ${depRef}`);
   if (other.state === "CLOSED") throw new Ended("cancelled", `${depRef} was closed without merging, so nothing was repinned`);
 
   // The merge commit, from GitHub: it must be on the default branch, where the dependency's revs are to come from, or with
@@ -326,7 +326,7 @@ async function step(db: Db, r: RepinRow, d: RepinDeps): Promise<void> {
   const p = await permission(q, r.repo, r.login).catch(() => "transient" as const);
   if (p === "transient") throw new Retry(`GitHub could not tell ${r.login}'s access to ${slugOf(r.repo)}`);
   const access = await boundAccess(db, r);
-  if (!access) throw failed(`${r.login} no longer has an AutoCraft login bound to the GitHub account that asked`);
+  if (!access) throw failed(`${r.login} no longer has an ADD Auto login bound to the GitHub account that asked`);
   if (access.role !== "operator" && (await loadQuiet(db, [`${r.repo}#${r.number}`])).size > 0) throw failed("the pull request is quiet until its fix is published");
   const refusal = await actRefusalText(db, r.login, p === "ok", r.repo, `repins on ${r.repo}`);
   if (refusal) throw failed(refusal);
@@ -343,7 +343,7 @@ async function step(db: Db, r: RepinRow, d: RepinDeps): Promise<void> {
   const writes = headRepo ? await ensureAuthorWrites(db, r.repo, r.number, headRepo, d.authorPermission) : "no";
   if (writes === "unknown") throw new Retry("the author's permission could not be read yet");
   if (!headRepo || !pushable(headRepo, r.repo, pr.maintainerCanModify, pr.headRefName, await longLivedOf(db, r.repo), !!pr.headRef?.branchProtectionRule, writes === "yes")) {
-    throw failed("AutoCraft cannot push to this pull request's branch (a fork that does not allow maintainer edits, or a protected or shared branch)");
+    throw failed("ADD Auto cannot push to this pull request's branch (a fork that does not allow maintainer edits, or a protected or shared branch)");
   }
 
   const git = new Git(run, root, r.repo);

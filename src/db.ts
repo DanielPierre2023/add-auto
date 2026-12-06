@@ -29,16 +29,16 @@ import { backfillRunTokensSqlite } from "./db/run-tokens.ts";
 import { chatBackfillSqlite } from "./db/chat-backfill.ts";
 import { ACTIVE_LEG_INDEX, ACTIVE_LEG_STATES, builtAfterCopy, copyStateSqlite, oneActiveLegSqlite } from "./db/state-copy.ts";
 
-export const DEFAULT_DB = join(homedir(), ".local/share/autocraft/mirror.db");
+export const DEFAULT_DB = join(homedir(), ".local/share/add-auto/mirror.db");
 
-/** The SQLite file: `AUTOCRAFT_DB`, else mirror.db in `AUTOCRAFT_DATA_DIR`, else the default under the home. */
+/** The SQLite file: `ADD_AUTO_DB`, else mirror.db in `ADD_AUTO_DATA_DIR`, else the default under the home. */
 export function dbPath(env: NodeJS.ProcessEnv = process.env): string {
   const dir = envVar("DATA_DIR", env);
   return envVar("DB", env) ?? (dir ? join(dir, "mirror.db") : DEFAULT_DB);
 }
 
 /**
- * The instance's data directory (reference documents, artifacts, the item snapshot): `AUTOCRAFT_DATA_DIR`, else the
+ * The instance's data directory (reference documents, artifacts, the item snapshot): `ADD_AUTO_DATA_DIR`, else the
  * SQLite file's directory. A Postgres instance keeps its files here too.
  */
 export function dataDir(env: NodeJS.ProcessEnv = process.env): string {
@@ -62,7 +62,7 @@ const BASE_COLUMNS: [table: string, column: string, type: string][] = [
   ["user_token_revocations", "kind", "TEXT NOT NULL DEFAULT 'grant'"],
   ["user_token_revocations", "aad", "TEXT"],
   ["user_token_revocations", "attempts", "INTEGER NOT NULL DEFAULT 0"],
-  ["repos", "owner", "TEXT NOT NULL DEFAULT 'storytold'"],
+  ["repos", "owner", "TEXT NOT NULL DEFAULT 'DanielPierre2023'"],
   ["security_calls", "agent_run_id", "INTEGER"],
   ["security_calls", "resumed", "INTEGER NOT NULL DEFAULT 0"],
   ["security_findings", "fix_patch", "TEXT"],
@@ -189,7 +189,7 @@ const BASE_COLUMNS: [table: string, column: string, type: string][] = [
   ["build_tasks", "sandbox_env", "TEXT"],
   // The toolchain image a warm task was queued with (src/build/warm-queue.ts): a failed task counts as attempted for that image only.
   ["build_tasks", "warm_image", "TEXT"],
-  // The AutoCraft version (runner image) a warm task was queued under: a failed task blocks a retry only under the same version.
+  // The ADD Auto version (runner image) a warm task was queued under: a failed task blocks a retry only under the same version.
   ["build_tasks", "warm_version", "TEXT"],
   // The producer revision (WARM_PRODUCER_REV, src/build/warm-queue.ts) a warm task was queued under; NULL on older rows.
   ["build_tasks", "warm_rev", "INTEGER"],
@@ -256,7 +256,7 @@ const BASE_COLUMNS: [table: string, column: string, type: string][] = [
   ["opus_review_history", "job_id", "INTEGER"],
   ["security_findings", "fix_attempts", "INTEGER NOT NULL DEFAULT 0"],
   ["security_findings", "last_failure", "TEXT"],
-  // Permalink of the comment or review on GitHub; joins AutoCraft's audit rows to the comment they wrote.
+  // Permalink of the comment or review on GitHub; joins ADD Auto's audit rows to the comment they wrote.
   ["comments", "url", "TEXT"],
   // First line of the commit message.
   ["pr_commits", "message", "TEXT"],
@@ -478,7 +478,7 @@ const STATE_COLUMNS: [table: string, column: string, type: string][] = [
   ["remote_helpers", "idle_tiers", "TEXT"],
   ["remote_helpers", "idle_repos", "TEXT"],
   ["remote_helpers", "machine", "TEXT"],
-  // A statement that is never a memory candidate: AutoCraft's own post.
+  // A statement that is never a memory candidate: ADD Auto's own post.
   ["owner_statements", "ignored", "INTEGER NOT NULL DEFAULT 0"],
   // A workflow alert's workflow and recommendation time (decision_id `wf:<workflow_id>:<rec_at>`).
   ["discord_alert_msgs", "workflow_id", "INTEGER"],

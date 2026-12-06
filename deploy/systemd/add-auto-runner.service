@@ -1,8 +1,8 @@
 # Replace @ROOT@ (install root) and @USER@ (app user), copy to /etc/systemd/system/, then
 # systemctl daemon-reload && systemctl enable --now <unit>. All settings come from
-# @ROOT@/config/autocraft.env, which the unit loads as the app user (README, "Production install").
+# @ROOT@/config/add-auto.env, which the unit loads as the app user (README, "Production install").
 [Unit]
-Description=AutoCraft pipeline runner (also serves the worker API)
+Description=ADD Auto pipeline runner (also serves the worker API)
 After=network-online.target
 Wants=network-online.target
 
@@ -11,7 +11,7 @@ User=@USER@
 WorkingDirectory=@ROOT@/app
 Environment=DISABLE_AUTOUPDATER=1
 Environment=PATH=@ROOT@/.local/bin:/usr/local/bin:/usr/bin:/bin
-ExecStart=/usr/bin/bash -c 'set -a; . @ROOT@/config/autocraft.env; set +a; exec /usr/bin/node --no-warnings @ROOT@/app/src/cli.ts runner serve'
+ExecStart=/usr/bin/bash -c 'set -a; . @ROOT@/config/add-auto.env; set +a; exec /usr/bin/node --no-warnings @ROOT@/app/src/cli.ts runner serve'
 Restart=on-failure
 RestartSec=10
 # SIGTERM stops the jobs (10 s each to end); the rest is killed after the stop timeout.

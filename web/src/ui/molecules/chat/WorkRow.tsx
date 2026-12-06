@@ -17,7 +17,7 @@ const LOOK = {
 
 const seconds = (s: number) => (s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`);
 
-/** Something AutoCraft did, as a tool-call row: state, title, model, time, cost and outcome. Opens to its detail and to the event. */
+/** Something ADD Auto did, as a tool-call row: state, title, model, time, cost and outcome. Opens to its detail and to the event. */
 export function WorkRow({ e, onEvent }: { e: Work; onEvent: (id: string) => void }) {
   const [open, setOpen] = useState(false);
   const [Icon, tone, word] = LOOK[e.state];

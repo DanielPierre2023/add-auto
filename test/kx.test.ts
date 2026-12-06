@@ -1,5 +1,5 @@
 // src/db/kx.ts and the Kysely features the conversion guide relies on: each case runs on SQLite, and on Postgres when
-// AUTOCRAFT_TEST_PG_URL names a server (`pnpm test:pg test/kx.test.ts`), where its rows must equal SQLite's.
+// ADD_AUTO_TEST_PG_URL names a server (`pnpm test:pg test/kx.test.ts`), where its rows must equal SQLite's.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Generated } from "kysely";

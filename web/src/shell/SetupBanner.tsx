@@ -29,7 +29,7 @@ export function SetupBanner({ user }: { user: User }) {
   const [error, setError] = useState<string | null>(null);
   const open = user.role !== "viewer" && !!checks && done < checks.length && !dismissed && !hidden;
   const count = checks ? t("{done} of {all} done", { done, all: checks.length }) : "";
-  const line = t("Finish setting up AutoCraft · {count}", { count });
+  const line = t("Finish setting up ADD Auto · {count}", { count });
   const shown = open && pathname !== TUTORIAL_PATH;
 
   useEffect(() => {
@@ -61,7 +61,7 @@ export function SetupBanner({ user }: { user: User }) {
         <section aria-label={t("Setup")} className="flex min-h-10 shrink-0 items-center gap-x-3 border-b border-line bg-accent/10 pl-4 pr-1.5 text-sm max-md:pl-3 max-md:pr-0">
           <RocketLaunchIcon aria-hidden className="shrink-0 text-accent-ink" />
           <p className="min-w-0 flex-1 py-1.5">
-            {t("Finish setting up AutoCraft")} · <span className="whitespace-nowrap">{count}</span>
+            {t("Finish setting up ADD Auto")} · <span className="whitespace-nowrap">{count}</span>
             {error && <span className="block text-bad">{error}</span>}
           </p>
           <TextLink to={TUTORIAL_PATH} className="inline-flex h-8 shrink-0 items-center rounded px-1.5 font-medium max-md:h-11">

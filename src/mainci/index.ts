@@ -9,7 +9,7 @@ import { loadTrips, resumeTripsIf, tripMergeBreakers } from "../data/control/ind
 import type { TripRow } from "../data/control/types.ts";
 import { tripKey } from "../core/push-outcome.ts";
 import { loadMergedInfo } from "../data/merge/index.ts";
-import { autocraftTexts } from "../mainfix/status.ts";
+import { addAutoTexts } from "../mainfix/status.ts";
 import { classify, derive, type Culprit, type HeadRow, type MainCheck, type MainCiState } from "./classify.ts";
 import { ownerOf } from "../owners.ts";
 import type { HiddenRepos } from "../hidden-sql.ts";
@@ -18,8 +18,8 @@ import type { Db } from "../db/index.ts";
 import { openDb } from "../db/open.ts";
 import { warmPass } from "../build/warm-queue.ts";
 
-/** Branch prefix of the PRs AutoCraft opens to fix a red main; the merge queue does not hold them while main is red. */
-export const MAIN_FIX_BRANCH_PREFIX = "autocraft/main-ci-";
+/** Branch prefix of the PRs ADD Auto opens to fix a red main; the merge queue does not hold them while main is red. */
+export const MAIN_FIX_BRANCH_PREFIX = "add-auto/main-ci-";
 
 /**
  * Repos whose default branch counts as red (derive()), also while its newest head's checks run after a red result, each with
@@ -184,15 +184,15 @@ export async function pollMainCiIfDue(db: Db, client: Querier, now = Date.now())
 export type MainCiRepoRow = {
   repo: string; state: MainCiState; headState: MainCiState; branch: string; headSha: string; headline: string | null; committedAt: string | null;
   failing: { name: string; url: string | null }[]; redSince: string | null; lastGreenSha: string | null; culprit: Culprit | null; updatedAt: string;
-  /** What AutoCraft is doing about the red head (src/mainfix); null when nothing. */
-  autocraft: string | null;
+  /** What ADD Auto is doing about the red head (src/mainfix); null when nothing. */
+  add_auto: string | null;
 };
 
 /** One entry per repo with stored heads, red first, then by name. `hidden` repos are left out. */
 export async function mainCiRepos(db: Db, hidden: HiddenRepos = [], nowMs: number = Date.now()): Promise<MainCiRepoRow[]> {
   const by = await loadDecidingHeads(db, hidden);
   const out: MainCiRepoRow[] = [];
-  /** The head each row's state comes from: what AutoCraft does about a red branch is recorded at its red head. */
+  /** The head each row's state comes from: what ADD Auto does about a red branch is recorded at its red head. */
   const from = new Map<string, MainHeadSummary>();
   for (const [repo, heads] of by) {
     const at = currentHead(heads, nowMs);
@@ -201,10 +201,10 @@ export async function mainCiRepos(db: Db, hidden: HiddenRepos = [], nowMs: numbe
     let failing: { name: string; url: string | null }[] = [];
     try { failing = JSON.parse(settled.failing) as typeof failing; } catch { /* malformed: none shown */ }
     from.set(repo, settled);
-    out.push({ repo, state: d.state, headState: cur.state as MainCiState, branch: cur.branch, headSha: cur.head_sha, headline: cur.headline, committedAt: cur.committed_at, failing, redSince: d.redSince, lastGreenSha: d.lastGreenSha, culprit: d.culprit, updatedAt: cur.updated_at, autocraft: null });
+    out.push({ repo, state: d.state, headState: cur.state as MainCiState, branch: cur.branch, headSha: cur.head_sha, headline: cur.headline, committedAt: cur.committed_at, failing, redSince: d.redSince, lastGreenSha: d.lastGreenSha, culprit: d.culprit, updatedAt: cur.updated_at, add_auto: null });
   }
-  const texts = await autocraftTexts(db, out.map((r) => ({ repo: r.repo, headSha: from.get(r.repo)!.head_sha, state: from.get(r.repo)!.state })));
-  for (const r of out) r.autocraft = texts.get(`${r.repo}\0${from.get(r.repo)!.head_sha}`) ?? null;
+  const texts = await addAutoTexts(db, out.map((r) => ({ repo: r.repo, headSha: from.get(r.repo)!.head_sha, state: from.get(r.repo)!.state })));
+  for (const r of out) r.add_auto = texts.get(`${r.repo}\0${from.get(r.repo)!.head_sha}`) ?? null;
   const weight: Record<MainCiState, number> = { red: 0, optional: 1, running: 2, none: 3, green: 4 };
   return out.sort((a, b) => weight[a.state] - weight[b.state] || a.repo.localeCompare(b.repo));
 }

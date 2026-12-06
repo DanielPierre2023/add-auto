@@ -21,7 +21,7 @@ const ROLE: Record<StageId, { pr: Role; issue: Role }> = {
 
 /** The stage an item's phase is in when no job says otherwise. */
 const PHASE_STAGE: Partial<Record<ItemStatus["phase"], StageId>> = { Review: "review", Fixing: "fixup", Verifying: "verify", "In queue": "merge", "Waiting for a person": "decide" };
-/** Phases in which AutoCraft has nothing ahead for the item. */
+/** Phases in which ADD Auto has nothing ahead for the item. */
 const INACTIVE: ItemStatus["phase"][] = ["Pipeline off", "Held", "Out of scope", "Merged", "Closed"];
 
 /** A failure outside the stage the item is in still heads the bar for this long (phases without a stage: always). */
@@ -45,7 +45,7 @@ export interface Evidence { stage: StageId; state: "done" | "failed"; at: string
 export function deriveSteps(i: {
   kind: ItemKind; state: ItemState; current: StageId | null; running: boolean; evidence: Evidence[]; costs: Map<StageId, number>;
   /** Stages ahead show: the repo's pipeline is on and the phase is active. */
-  ahead: boolean; /** The post-merge review: still to come (AutoCraft merged it a short while ago), or none because it merged as a person approved it. */ postmerge: "next" | "not-needed" | null;
+  ahead: boolean; /** The post-merge review: still to come (ADD Auto merged it a short while ago), or none because it merged as a person approved it. */ postmerge: "next" | "not-needed" | null;
 }): ItemBarStep[] {
   const latest = new Map<StageId, Evidence>();
   for (const e of i.evidence) {

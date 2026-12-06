@@ -37,13 +37,13 @@ function findings(): FindingView[] {
   return [
     f(1, {
       timeline: [call("model", 9 * 1440 - 70, 0.82), call("area", 9 * 1440 - 20, 1.34), call("verify", 9 * 1440 - 40, 0.61), call("test", 9 * 1440 - 43, 0.38)],
-      ...withTest({ state: "confirmed", detail: "The test failed on the pinned commit.", path: "crates/doc-io/tests/autocraft_regression_5d0c9a41e2.rs", source: TEST_SOURCE }),
+      ...withTest({ state: "confirmed", detail: "The test failed on the pinned commit.", path: "crates/doc-io/tests/add_auto_regression_5d0c9a41e2.rs", source: TEST_SOURCE }),
       title: "Chunk length in document files is trusted when copying into the read buffer", severity: "critical", urgent: true, state: "new", area: "doc-io",
       refs: [{ path: "crates/doc-io/src/open.rs", line: 212, claim: "Length is read from the chunk header" }, { path: "crates/doc-io/src/chunk.rs", line: 57, claim: "Passed to the allocator unchecked" }, { path: "crates/doc-io/src/open.rs", line: 218, claim: "Copied into the buffer" }],
       verification: { kind: "test", result: "A failing test reproduces it", notes: "The reader aborts on a 4 GiB chunk length.", score: 10, proposedTest: "#[test]\nfn open_rejects_oversize_chunk() {\n    let doc = doc_with_chunk_len(u32::MAX);\n    assert!(open(&doc).is_err());\n}" },
     }),
-    f(2, { ...withTest({ state: "not-shown", detail: "The proposed test passes on the current code.", path: "crates/plugins/tests/autocraft_regression_71ab03c9d4.rs", source: TEST_SOURCE }), title: "Plugin loader runs scripts from a document's embedded folder", severity: "high", state: "new", area: "plugins", refs: [{ path: "crates/plugins/src/load.rs", line: 88, claim: "" }], reach: "A document can ship a plugins folder. The loader scans it on open and runs every script it finds.", impact: "Opening a document runs code from it with the user's rights." }),
-    f(3, { ...withTest({ state: "building", detail: null, path: "crates/fonts/tests/autocraft_regression_0e9b3f6a17.rs", source: TEST_SOURCE }), title: "Font parser accepts table offsets past the end of the file", severity: "high", state: "fixing", area: "fonts", decidedBy: "kiri-n", refs: [{ path: "crates/fonts/src/sfnt.rs", line: 143, claim: "" }] }),
+    f(2, { ...withTest({ state: "not-shown", detail: "The proposed test passes on the current code.", path: "crates/plugins/tests/add_auto_regression_71ab03c9d4.rs", source: TEST_SOURCE }), title: "Plugin loader runs scripts from a document's embedded folder", severity: "high", state: "new", area: "plugins", refs: [{ path: "crates/plugins/src/load.rs", line: 88, claim: "" }], reach: "A document can ship a plugins folder. The loader scans it on open and runs every script it finds.", impact: "Opening a document runs code from it with the user's rights." }),
+    f(3, { ...withTest({ state: "building", detail: null, path: "crates/fonts/tests/add_auto_regression_0e9b3f6a17.rs", source: TEST_SOURCE }), title: "Font parser accepts table offsets past the end of the file", severity: "high", state: "fixing", area: "fonts", decidedBy: "kiri-n", refs: [{ path: "crates/fonts/src/sfnt.rs", line: 143, claim: "" }] }),
     f(4, {
       title: "Update check follows redirects to any host", severity: "medium", state: "ready", area: "updater", decidedBy: "kiri-n", refs: [{ path: "crates/updater/src/check.rs", line: 61, claim: "" }],
       fixDiff: "--- a/crates/updater/src/check.rs\n+++ b/crates/updater/src/check.rs\n@@ -58,4 +58,6 @@\n-    let client = Client::new();\n+    let client = Client::builder()\n+        .redirect(Policy::none())\n+        .build()?;\n",
@@ -51,24 +51,24 @@ function findings(): FindingView[] {
     }),
     f(5, { title: "Image decoder copies palette entries without a count check", severity: "medium", state: "backlog", area: "images", decidedBy: "ana-p", refs: [{ path: "crates/images/src/png.rs", line: 301, claim: "" }] }),
     f(6, { title: "Deep link handler passes the path query to the file opener", severity: "low", state: "dismissed", area: "ipc", reason: "Needs a local attacker who can already write to the user's files.", decidedBy: "kiri-n", refs: [{ path: "crates/ipc/src/deeplink.rs", line: 39, claim: "" }] }),
-    f(7, { title: "Release workflow checks out pull request code with write token", severity: "high", state: "advisory", area: "ci", decidedBy: "kiri-n", ghsaId: "GHSA-xxxx-xxxx-xxxx", advisoryUrl: "https://github.com/storytold/designcraft/security/advisories/GHSA-xxxx-xxxx-xxxx", fixPr: 2418, fixPrUrl: "https://github.com/storytold/designcraft-ghsa-xxxx-xxxx-xxxx/pull/2", refs: [{ path: ".github/workflows/release.yml", line: 14, claim: "" }] }),
+    f(7, { title: "Release workflow checks out pull request code with write token", severity: "high", state: "advisory", area: "ci", decidedBy: "kiri-n", ghsaId: "GHSA-xxxx-xxxx-xxxx", advisoryUrl: "https://github.com/DanielPierre2023/designcraft/security/advisories/GHSA-xxxx-xxxx-xxxx", fixPr: 2418, fixPrUrl: "https://github.com/DanielPierre2023/designcraft-ghsa-xxxx-xxxx-xxxx/pull/2", refs: [{ path: ".github/workflows/release.yml", line: 14, claim: "" }] }),
     f(9, {
       title: "Archive extractor writes entries outside the target folder", severity: "critical", urgent: true, state: "awaiting-admin", area: "bundles", decidedBy: "kiri-n", ghsaId: "GHSA-9f2q-7mrc-h4xw",
-      advisoryUrl: "https://github.com/storytold/designcraft/security/advisories/GHSA-9f2q-7mrc-h4xw", fixPr: 3, fixPrUrl: "https://github.com/storytold/designcraft-ghsa-9f2q-7mrc-h4xw/pull/3",
+      advisoryUrl: "https://github.com/DanielPierre2023/designcraft/security/advisories/GHSA-9f2q-7mrc-h4xw", fixPr: 3, fixPrUrl: "https://github.com/DanielPierre2023/designcraft-ghsa-9f2q-7mrc-h4xw/pull/3",
       note: "A repository admin merges the fix pull request on the advisory page.", refs: [{ path: "crates/bundle/src/unpack.rs", line: 77, claim: "" }],
       fixDiff: "--- a/crates/bundle/src/unpack.rs\n+++ b/crates/bundle/src/unpack.rs\n@@ -75,3 +75,6 @@\n-    let out = target.join(entry.name());\n+    let out = target.join(entry.name());\n+    if !out.starts_with(target) {\n+        return Err(Error::OutsideTarget);\n+    }\n",
     }),
     f(10, {
-      title: "Template importer reads referenced files from any folder", severity: "high", state: "landing", note: "Waiting for the pull request's checks.", area: "templates", decidedBy: "kiri-n", fixPr: 2431, fixPrUrl: "https://github.com/storytold/designcraft/pull/2431",
+      title: "Template importer reads referenced files from any folder", severity: "high", state: "landing", note: "Waiting for the pull request's checks.", area: "templates", decidedBy: "kiri-n", fixPr: 2431, fixPrUrl: "https://github.com/DanielPierre2023/designcraft/pull/2431",
       refs: [{ path: "crates/templates/src/import.rs", line: 54, claim: "" }],
       fixDiff: "--- a/crates/templates/src/import.rs\n+++ b/crates/templates/src/import.rs\n@@ -52,3 +52,5 @@\n-    let data = fs::read(base.join(rel))?;\n+    let path = base.join(rel).canonicalize()?;\n+    let data = fs::read(path)?;\n",
     }),
     f(11, {
-      ...withTest({ state: "could-not-build", detail: "the build step failed before the test ran", path: "crates/ipc/tests/autocraft_regression_c2f84a60b9.rs", source: TEST_SOURCE }),
+      ...withTest({ state: "could-not-build", detail: "the build step failed before the test ran", path: "crates/ipc/tests/add_auto_regression_c2f84a60b9.rs", source: TEST_SOURCE }),
       title: "Recent-files list opens paths without checking the file type", severity: "high", state: "new", area: "ipc", refs: [{ path: "crates/ipc/src/recent.rs", line: 33, claim: "" }],
       note: "Round 3 failed: the regression test passes without the fix, so it does not show the defect.",
     }),
-    f(8, { title: "Cloud sync client does not verify the server certificate chain length", severity: "low", state: "landed", area: "cloud", decidedBy: "kiri-n", fixPr: 2402, fixPrUrl: "https://github.com/storytold/designcraft/pull/2402", refs: [{ path: "crates/cloud/src/tls.rs", line: 120, claim: "" }] }),
+    f(8, { title: "Cloud sync client does not verify the server certificate chain length", severity: "low", state: "landed", area: "cloud", decidedBy: "kiri-n", fixPr: 2402, fixPrUrl: "https://github.com/DanielPierre2023/designcraft/pull/2402", refs: [{ path: "crates/cloud/src/tls.rs", line: 120, claim: "" }] }),
   ];
 }
 
@@ -187,8 +187,8 @@ export function createSecurityMock(me: User, changed: () => void): Pick<Api, "se
         const f = find(repo, n);
         f.state = NEXT[action]!;
         f.note = null;
-        if (action === "land") Object.assign(f, { state: "landing", fixPr: 2440, fixPrUrl: "https://github.com/storytold/designcraft/pull/2440" });
-        if (action === "advisory") Object.assign(f, { ghsaId: "GHSA-4c8m-2xvp-q7hj", advisoryUrl: "https://github.com/storytold/designcraft/security/advisories/GHSA-4c8m-2xvp-q7hj", fixPr: 1, fixPrUrl: "https://github.com/storytold/designcraft-ghsa-4c8m-2xvp-q7hj/pull/1", note: "A repository admin merges the fix pull request on the advisory page." });
+        if (action === "land") Object.assign(f, { state: "landing", fixPr: 2440, fixPrUrl: "https://github.com/DanielPierre2023/designcraft/pull/2440" });
+        if (action === "advisory") Object.assign(f, { ghsaId: "GHSA-4c8m-2xvp-q7hj", advisoryUrl: "https://github.com/DanielPierre2023/designcraft/security/advisories/GHSA-4c8m-2xvp-q7hj", fixPr: 1, fixPrUrl: "https://github.com/DanielPierre2023/designcraft-ghsa-4c8m-2xvp-q7hj/pull/1", note: "A repository admin merges the fix pull request on the advisory page." });
         f.reason = action === "dismiss" ? (reason ?? null) : null;
         f.decidedBy = me.login;
         f.updatedAt = new Date(NOW).toISOString();

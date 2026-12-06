@@ -24,7 +24,7 @@ import type { ItemWorkflow } from "./types.ts";
 function closeWait(a: WorkflowAction | undefined): string | null {
   switch (a?.state) {
     case "pending": return t("Closing as {login}", { login: a.by });
-    case "waiting-token": return t("Waiting for {login} to sign in to AutoCraft, so the close runs as them", { login: a.by });
+    case "waiting-token": return t("Waiting for {login} to sign in to ADD Auto, so the close runs as them", { login: a.by });
     case "waiting-permission": return t("Not closed: {login} has no write access here", { login: a.by });
     case "failed": case "skipped": case "stopped": return t("Not closed: {why}", { why: a.reason ?? a.state });
     default: return null;
@@ -50,7 +50,7 @@ export async function legWaits(db: Db, wfs: readonly Waiter[], nowMs: number = D
   const out = await legLines(db, wfs, nowMs, o.shown ?? true), failing = wfs.length ? await loadWorkflowFailures(db) : [];
   // A workflow whose check keeps failing stands still whatever else it waits for (src/workflow/advance.ts FAILING_SHOWN); the error is in the health checks.
   const ids = new Set(wfs.map((w) => w.id));
-  for (const f of failing) if (ids.has(f.id)) out.set(f.id, t("AutoCraft has failed to check this item since {time} UTC and keeps trying", { time: f.since.slice(11, 16) }));
+  for (const f of failing) if (ids.has(f.id)) out.set(f.id, t("ADD Auto has failed to check this item since {time} UTC and keeps trying", { time: f.since.slice(11, 16) }));
   return out;
 }
 
@@ -90,10 +90,10 @@ async function legLines(db: Db, wfs: readonly Waiter[], nowMs: number, shown: bo
   for (const w of moving) {
     const pr = prOf(w);
     const p = pr === null ? undefined : legs.get(`${w.repo}#${pr}`)?.find((l) => l.workflow_id === w.id);
-    if (identity !== "app" && (p || w.kind === "issue")) { add(w.id, t("Waiting for an operator to switch AutoCraft to its GitHub App: started work acts as the person, which only the app does")); continue; }
+    if (identity !== "app" && (p || w.kind === "issue")) { add(w.id, t("Waiting for an operator to switch ADD Auto to its GitHub App: started work acts as the person, which only the app does")); continue; }
     if (pr === null || !p?.head || (p.state !== "ci" && p.state !== "queued")) continue;
     const merge = actionsOf.get(w.id)?.find((a) => a.kind === "merge" && a.number === pr && a.head === p.head && a.state === "waiting-token");
-    if (merge) add(w.id, t("Waiting for {login} to sign in to AutoCraft, so the merge runs as them", { login: merge.by }));
+    if (merge) add(w.id, t("Waiting for {login} to sign in to ADD Auto, so the merge runs as them", { login: merge.by }));
     else if (p.state === "ci" && !out.has(w.id)) inCi.push({ w, pr, head: p.head });
   }
   const premerge = await loadPremerge(db, inCi.map((x) => ({ repo: x.w.repo, number: x.pr, head: x.head })));
@@ -146,7 +146,7 @@ async function followUpLines(db: Db, done: readonly Waiter[]): Promise<Map<numbe
   return out;
 }
 
-/** The state line of an item that waits, with no question open, for someone outside AutoCraft. */
+/** The state line of an item that waits, with no question open, for someone outside ADD Auto. */
 const BY_OTHERS: Partial<Record<WaitCode, string>> = {
   "ci-contributor": tk("Waiting for the contributor to fix CI"),
   "fix-contributor": tk("Waiting for the contributor's fixes"),
@@ -161,7 +161,7 @@ const BY_OTHERS: Partial<Record<WaitCode, string>> = {
   "author-ask": tk("Waiting for the author's push"),
 };
 
-/** The state line of an item whose merge waits for a step of AutoCraft's own that the plan names by its wait code. */
+/** The state line of an item whose merge waits for a step of ADD Auto's own that the plan names by its wait code. */
 const OWN_STEPS: Partial<Record<WaitCode, string>> = { followups: tk("Filing follow-ups before the merge") };
 
 const HOLD_WORD: Record<RunnerHold, string> = { offline: tk("offline"), "usage-limit": tk("usage limit"), "cooling-off": tk("cooling off"), "not-ready": tk("not ready") };
@@ -171,7 +171,7 @@ const NOT_POSTED: Partial<Record<RefusalCode, string>> = {
   "repo-approval": tk("comments in {repo} are not approved, and the automatic merge rule started this item"),
   "actor-gone": tk("the person this item acts for can no longer act on {repo}"),
   "actor-unknown": tk("GitHub has not answered on the access of the person this item acts for"),
-  "box-identity": tk("AutoCraft writes as its own account; an operator switches it to its GitHub App"),
+  "box-identity": tk("ADD Auto writes as its own account; an operator switches it to its GitHub App"),
 };
 
 /**

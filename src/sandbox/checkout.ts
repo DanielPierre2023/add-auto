@@ -17,7 +17,7 @@ export type CheckoutCaps = { maxFiles: number; maxBytes: number; maxFileBytes: n
 export const DEFAULT_CAPS: CheckoutCaps = { maxFiles: 20_000, maxBytes: 150 * 1024 * 1024, maxFileBytes: 2 * 1024 * 1024 };
 
 export function checkoutRoot(): string {
-  return envVar("CHECKOUT_DIR") ?? join(homedir(), ".cache/autocraft/checkouts-v2");
+  return envVar("CHECKOUT_DIR") ?? join(homedir(), ".cache/add-auto/checkouts-v2");
 }
 
 /** Lists the tree of `sha`, killing git as soon as the listing alone shows more than `maxFiles` records or `maxBytes` of file sizes. */
@@ -232,7 +232,7 @@ function sizeOf(dir: string): number {
   return n;
 }
 
-/** Most bytes the finished checkouts under one root keep (AUTOCRAFT_CHECKOUT_MAX_GB, default 10); the least recently used go first. */
+/** Most bytes the finished checkouts under one root keep (ADD_AUTO_CHECKOUT_MAX_GB, default 10); the least recently used go first. */
 export function checkoutCapBytes(): number {
   const gb = Number(envVar("CHECKOUT_MAX_GB"));
   return (Number.isFinite(gb) && gb > 0 ? gb : 10) * 1024 ** 3;

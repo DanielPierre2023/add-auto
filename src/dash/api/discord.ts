@@ -25,7 +25,7 @@ import { interactiveTakers } from "../../health-checks.ts";
 const PRIVACY_PATH = DISCORD_PRIVACY_PATH;
 
 let cached: { file: string; keys: DiscordKeys } | null = null;
-/** The key file's keys, when this process has AUTOCRAFT_DISCORD_KEY_FILE and the file is sound; message links need them. */
+/** The key file's keys, when this process has ADD_AUTO_DISCORD_KEY_FILE and the file is sound; message links need them. */
 export function discordKeys(): DiscordKeys | null {
   const file = envVar("DISCORD_KEY_FILE");
   if (!file) return null;
@@ -226,7 +226,7 @@ export const account = async (db: Db, req: Req): Promise<DiscordAccount> => {
   return { linked: at !== null, at, configured: discordKeys() !== null };
 };
 
-/** A single-use code, valid for 10 minutes, that links a Discord account to the signed-in login when typed into the bot's `/autocraft account action:link`. */
+/** A single-use code, valid for 10 minutes, that links a Discord account to the signed-in login when typed into the bot's `/add-auto account action:link`. */
 export async function linkCode(db: Db, req: Req): Promise<DiscordLinkCode> {
   const keys = discordKeys();
   if (!keys) throw new HttpError(503, "Discord is not set up on this server");

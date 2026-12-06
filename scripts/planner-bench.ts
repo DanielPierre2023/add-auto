@@ -2,7 +2,7 @@
 // the latency proxy: a full pass, quiet passes, passes over changed items, the due check, and queueing the proposals. Dev only;
 // it never reads a real database.
 //
-//   AUTOCRAFT_TEST_PG_URL=<postgres admin url> node --no-warnings --import ./test/suite-preload.ts scripts/planner-bench.ts
+//   ADD_AUTO_TEST_PG_URL=<postgres admin url> node --no-warnings --import ./test/suite-preload.ts scripts/planner-bench.ts
 //       [--delay MS] [--only NAME] [--sites N] [--sql] [--trace] [--unfused] [--width N] [--dump FILE] [--large] [--passes]
 //
 // --sites N lists the N call sites with the most statements of each unit, --sql its statements, --trace its statements in order; --dump FILE freezes the clock and
@@ -42,8 +42,8 @@ const dump = flag("--dump", "");
 const statements = args.includes("--sql");
 const trace = args.includes("--trace");
 const width = Number(flag("--width", "200"));
-if (!process.env.AUTOCRAFT_TEST_PG_URL) {
-  console.error("AUTOCRAFT_TEST_PG_URL names the throwaway server (scripts/pg-test.sh start)");
+if (!process.env.ADD_AUTO_TEST_PG_URL) {
+  console.error("ADD_AUTO_TEST_PG_URL names the throwaway server (scripts/pg-test.sh start)");
   process.exit(2);
 }
 
@@ -115,7 +115,7 @@ await direct.script("ANALYZE");
 const name = ((await direct.prepare("SELECT current_database() AS n").get()) as { n: string }).n;
 
 // ---- the handle under test, through the proxy ----
-const url = new URL(process.env.AUTOCRAFT_TEST_PG_URL);
+const url = new URL(process.env.ADD_AUTO_TEST_PG_URL);
 const proxy = await startLatencyProxy({ host: url.hostname, port: Number(url.port || 5432) }, { delayMs });
 url.host = `127.0.0.1:${proxy.port}`;
 url.pathname = `/${name}`;
@@ -131,7 +131,7 @@ const idle = spawn(process.execPath, ["--input-type=module", "-e", `
     const { rows } = await c.query("SELECT extract(epoch FROM clock_timestamp() - state_change) * 1000 AS ms, left(regexp_replace(query, '\\s+', ' ', 'g'), 120) AS q FROM pg_stat_activity WHERE datname = $1 AND state = 'idle in transaction'", [process.argv[2]]);
     for (const r of rows) if (Number(r.ms) > max) { max = Number(r.ms); at = r.q; }
     await new Promise((r) => setTimeout(r, 20));
-  }`, process.env.AUTOCRAFT_TEST_PG_URL, name], { stdio: "inherit", cwd: process.cwd() });
+  }`, process.env.ADD_AUTO_TEST_PG_URL, name], { stdio: "inherit", cwd: process.cwd() });
 
 // --unfused sends every read by itself, so the trace shows what each costs on the server.
 if (args.includes("--unfused")) (db as { together: Db["together"] }).together = (fn) => fn();

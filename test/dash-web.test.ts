@@ -94,7 +94,7 @@ test("an item's History shows a command once, and an archived answer as its auth
   ]);
 });
 
-test("the list of merged pull requests is AutoCraft's merges, newest merge first, however late the items changed", async () => {
+test("the list of merged pull requests is ADD Auto's merges, newest merge first, however late the items changed", async () => {
   const db = await fresh();
   const merged = async (number: number, at: string, o: { path?: string; batch?: boolean; ours?: boolean } = {}) => {
     await db.run(db.k.insertInto("items").values({ repo: "app", number, kind: "pr", state: "MERGED", title: `PR ${number}`, author: "dev", head_oid: H, created_at: T(0), merged_at: at, closed_at: at, updated_at: T(59 - number) }));

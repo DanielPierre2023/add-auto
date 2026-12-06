@@ -1,4 +1,4 @@
-// @AutoCraft commands in a channel: a reply to a message that names items acts on all of them or on the one named, answers in a
+// @ADD Auto commands in a channel: a reply to a message that names items acts on all of them or on the one named, answers in a
 // thread, a sender with no linked login runs nothing, and `ask <question>` is answered by Opus on the asker's own Task Runner as a
 // reply to the question.
 import assert from "node:assert/strict";
@@ -58,10 +58,10 @@ const started = async (): Promise<string[]> =>
 
 before(async () => {
   await db.run(db.k.insertInto("tracked_repos").values([{ name: "photocraft" }]).onConflict((oc) => oc.doNothing()));
-  await db.run(db.k.insertInto("repos").values([{ name: "photocraft", owner: "storytold", visibility: "public" }]).onConflict((oc) => oc.doNothing()));
+  await db.run(db.k.insertInto("repos").values([{ name: "photocraft", owner: "DanielPierre2023", visibility: "public" }]).onConflict((oc) => oc.doNothing()));
   await db.run(db.k.insertInto("discord_channels").values([{ channel_id: "c1", guild_id: "g1", guild_name: "G", name: "dev", watched: 1 }]));
   for (const n of [4, 7]) {
-    await db.run(db.k.insertInto("items").values({ repo: "photocraft", number: n, kind: "pr", state: "OPEN", title: `Fix ${n}`, body: "", url: `https://github.com/storytold/photocraft/pull/${n}` }));
+    await db.run(db.k.insertInto("items").values({ repo: "photocraft", number: n, kind: "pr", state: "OPEN", title: `Fix ${n}`, body: "", url: `https://github.com/DanielPierre2023/photocraft/pull/${n}` }));
   }
   await db.run(db.k.insertInto("main.access").values({ login: "nora", role: "maintainer" }).onConflict((oc) => oc.doNothing()));
   await db.run(db.k.insertInto("main.settings").values({ key: "github_identity", value: "app" }).onConflict((oc) => oc.column("key").doUpdateSet({ value: "app" })));
@@ -106,13 +106,13 @@ test("a sender with no linked login gets one short reply and nothing runs", asyn
   await say("u-2", "u99", "<@100> merge photocraft#4");
   assert.deepEqual(await started(), before);
   assert.equal(rest.sent.length, sent + 1);
-  assert.match(rest.sent.at(-1)!.body.content!, /\/autocraft account action:link/);
+  assert.match(rest.sent.at(-1)!.body.content!, /\/add-auto account action:link/);
 });
 
 test("an item of a private repo shows a status line and its link, never the recommendation", async () => {
   await db.run(db.k.insertInto("tracked_repos").values([{ name: "hidden" }]).onConflict((oc) => oc.doNothing()));
-  await db.run(db.k.insertInto("repos").values([{ name: "hidden", owner: "storytold", visibility: "private" }]).onConflict((oc) => oc.doNothing()));
-  await db.run(db.k.insertInto("items").values({ repo: "hidden", number: 3, kind: "pr", state: "OPEN", title: "Fix 3", body: "", url: "https://github.com/storytold/hidden/pull/3" }));
+  await db.run(db.k.insertInto("repos").values([{ name: "hidden", owner: "DanielPierre2023", visibility: "private" }]).onConflict((oc) => oc.doNothing()));
+  await db.run(db.k.insertInto("items").values({ repo: "hidden", number: 3, kind: "pr", state: "OPEN", title: "Fix 3", body: "", url: "https://github.com/DanielPierre2023/hidden/pull/3" }));
   await db.run(db.k.insertInto("main.repo_permissions").values({ login: "nora", repo: "hidden", permission: "write", checked_at: new Date().toISOString() }));
   const at = new Date().toISOString();
   const rec = JSON.stringify({ text: "SECRETPLAN rewrite the vault code.", parts: { fix: [1], drop: [] }, merges: false });
@@ -121,7 +121,7 @@ test("an item of a private repo shows a status line and its link, never the reco
   await say("p-1", "u70", "<@100> merge hidden#3");
   const posted = rest.sent.slice(sent).map((s) => s.body.content ?? "").join("\n");
   assert.ok(posted.includes("hidden#3"), posted);
-  assert.ok(posted.includes("https://github.com/storytold/hidden/pull/3"), posted);
+  assert.ok(posted.includes("https://github.com/DanielPierre2023/hidden/pull/3"), posted);
   assert.ok(!posted.includes("SECRETPLAN"), posted);
 });
 
@@ -135,7 +135,7 @@ test("text that starts with a command word but reads as ambiguous goes to search
   await own.dispatch("MESSAGE_CREATE", m);
   await own.idle();
   assert.equal(searched.length, 1);
-  assert.ok(!rest.sent.slice(sent).some((s) => /\/autocraft account action:link/.test(s.body.content ?? "")));
+  assert.ok(!rest.sent.slice(sent).some((s) => /\/add-auto account action:link/.test(s.body.content ?? "")));
 });
 
 test("a replayed message runs its command once", async () => {
@@ -149,9 +149,9 @@ test("a replayed message runs its command once", async () => {
 
 test("a write permission cached over a minute ago is read again through the GitHub App, which decides", async () => {
   await db.run(db.k.insertInto("tracked_repos").values([{ name: "texturecraft" }]).onConflict((oc) => oc.doNothing()));
-  await db.run(db.k.insertInto("repos").values([{ name: "texturecraft", owner: "storytold", visibility: "public" }]).onConflict((oc) => oc.doNothing()));
+  await db.run(db.k.insertInto("repos").values([{ name: "texturecraft", owner: "DanielPierre2023", visibility: "public" }]).onConflict((oc) => oc.doNothing()));
   for (const n of [1, 2]) {
-    await db.run(db.k.insertInto("items").values({ repo: "texturecraft", number: n, kind: "pr", state: "OPEN", title: `Fix ${n}`, body: "", url: `https://github.com/storytold/texturecraft/pull/${n}` }));
+    await db.run(db.k.insertInto("items").values({ repo: "texturecraft", number: n, kind: "pr", state: "OPEN", title: `Fix ${n}`, body: "", url: `https://github.com/DanielPierre2023/texturecraft/pull/${n}` }));
   }
   await db.run(db.k.insertInto("main.repo_permissions").values({ login: "nora", repo: "texturecraft", permission: "admin", checked_at: new Date(Date.now() - 2 * 3_600_000).toISOString() }));
   let answer = "admin";
@@ -177,14 +177,14 @@ test("a write permission cached over a minute ago is read again through the GitH
 
 test("`status` in reply to a message that links a pull request answers with that pull request only, not search results", async () => {
   await db.run(db.k.insertInto("tracked_repos").values([{ name: "texturecraft" }]).onConflict((oc) => oc.doNothing()));
-  await db.run(db.k.insertInto("repos").values([{ name: "texturecraft", owner: "storytold", visibility: "public" }]).onConflict((oc) => oc.doNothing()));
+  await db.run(db.k.insertInto("repos").values([{ name: "texturecraft", owner: "DanielPierre2023", visibility: "public" }]).onConflict((oc) => oc.doNothing()));
   for (const n of [763, 764, 765, 775]) {
-    await db.run(db.k.insertInto("items").values({ repo: "texturecraft", number: n, kind: "pr", state: n === 775 ? "OPEN" : "MERGED", title: `Change ${n}`, body: "", url: `https://github.com/storytold/texturecraft/pull/${n}` }));
+    await db.run(db.k.insertInto("items").values({ repo: "texturecraft", number: n, kind: "pr", state: n === 775 ? "OPEN" : "MERGED", title: `Change ${n}`, body: "", url: `https://github.com/DanielPierre2023/texturecraft/pull/${n}` }));
   }
-  const merged = [763, 764, 765].map((n) => ({ repo: "texturecraft", number: n, title: `Change ${n}`, url: `https://github.com/storytold/texturecraft/pull/${n}`, closed: true, pr: true, merged: true }));
+  const merged = [763, 764, 765].map((n) => ({ repo: "texturecraft", number: n, title: `Change ${n}`, url: `https://github.com/DanielPierre2023/texturecraft/pull/${n}`, closed: true, pr: true, merged: true }));
   const own = new Pings({ db, keys, rest, search: { allow: () => true, find: async () => ({ matches: merged }) } as unknown as Search, log: (l) => assert.fail(l), commands: new AtCommands({ db, keys, rest, log: (l) => assert.fail(l) }) });
   await own.dispatch("READY", { user: { id: "100" } });
-  const quoted = { id: "tx-q", channel_id: "c1", guild_id: "g1", type: 0, author: { id: "u2" }, content: "…I pushed the coderabbit response, needs your final merge. https://github.com/storytold/texturecraft/pull/775" };
+  const quoted = { id: "tx-q", channel_id: "c1", guild_id: "g1", type: 0, author: { id: "u2" }, content: "…I pushed the coderabbit response, needs your final merge. https://github.com/DanielPierre2023/texturecraft/pull/775" };
   await handleDispatch(db, keys, "MESSAGE_CREATE", quoted);
   const m = { id: "tx-s", channel_id: "c1", guild_id: "g1", type: 19, author: { id: "u5" }, content: "<@100> status", message_reference: { message_id: quoted.id }, referenced_message: { author: quoted.author, content: quoted.content } };
   await handleDispatch(db, keys, "MESSAGE_CREATE", m);
@@ -200,9 +200,9 @@ test("`status` in reply to a message that links a pull request answers with that
 
 test("`fix and merge <item>` to the bot's role starts the fix-up with the merge approved, as it does to the bot", async () => {
   await db.run(db.k.insertInto("tracked_repos").values([{ name: "texturecraft" }]).onConflict((oc) => oc.doNothing()));
-  await db.run(db.k.insertInto("repos").values([{ name: "texturecraft", owner: "storytold", visibility: "public" }]).onConflict((oc) => oc.doNothing()));
+  await db.run(db.k.insertInto("repos").values([{ name: "texturecraft", owner: "DanielPierre2023", visibility: "public" }]).onConflict((oc) => oc.doNothing()));
   for (const n of [850, 851]) {
-    await db.run(db.k.insertInto("items").values({ repo: "texturecraft", number: n, kind: "pr", state: "OPEN", title: `Change ${n}`, body: "", head_oid: `sha${n}`, url: `https://github.com/storytold/texturecraft/pull/${n}` }));
+    await db.run(db.k.insertInto("items").values({ repo: "texturecraft", number: n, kind: "pr", state: "OPEN", title: `Change ${n}`, body: "", head_oid: `sha${n}`, url: `https://github.com/DanielPierre2023/texturecraft/pull/${n}` }));
   }
   // No Task Runner reads the text: the parser alone must read it.
   const own = new Pings({ db, keys, rest, search: {} as Search, log: (l) => assert.fail(l), commands: new AtCommands({ db, keys, rest, log: (l) => assert.fail(l), read: { translate: async () => null }, permission: async () => ({ kind: "ok", permission: "write" }) }) });
@@ -223,7 +223,7 @@ test("`fix and merge <item>` to the bot's role starts the fix-up with the merge 
   assert.equal(outcome[1], outcome[0]);
 });
 
-test("a maintainer's @AutoCraft ask queues an Interactive call bound to their Task Runner and the answer replies to the question", async () => {
+test("a maintainer's @ADD Auto ask queues an Interactive call bound to their Task Runner and the answer replies to the question", async () => {
   await setEnabled(db, true, "test");
   await setUserInteractiveSlots(db, "nora", "maintainer", 1);
   const ANSWER = "The preview encoder converts to RGB before it writes the PNG.";

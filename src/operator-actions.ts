@@ -94,7 +94,7 @@ export const commands = {
       const [sub, repo, num] = args;
       const by = args[args.indexOf("--by") + 1];
       if (sub !== "batch-again" || !repo || !/^\d+$/.test(num ?? "") || !args.includes("--by") || !by) {
-        console.error("usage: autocraft-server item batch-again <repo> <number> --by <login>");
+        console.error("usage: add-auto-server item batch-again <repo> <number> --by <login>");
         process.exit(2);
       }
       const db = await openDb();

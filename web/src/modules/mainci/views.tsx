@@ -24,8 +24,8 @@ const Out = ({ url, label }: { url: string; label: string }) => (
   </a>
 );
 
-/** What AutoCraft does about a red main. A single cell so the server data can fill it in. */
-export function AutoCraftCell({ text }: { text?: string }) {
+/** What ADD Auto does about a red main. A single cell so the server data can fill it in. */
+export function AddAutoCell({ text }: { text?: string }) {
   return <span className={text ? "text-ink/80" : "text-ink/40"}>{text ?? "–"}</span>;
 }
 
@@ -96,7 +96,7 @@ function Table({ rows }: { rows: MainCiRepo[] }) {
             <th className="px-3 font-medium">Culprit</th>
             <th className="px-3 font-medium">Head</th>
             <th className="px-3 font-medium">Updated</th>
-            <th className="px-3 font-medium">AutoCraft</th>
+            <th className="px-3 font-medium">ADD Auto</th>
           </tr>
         </thead>
         <tbody>
@@ -122,7 +122,7 @@ function Table({ rows }: { rows: MainCiRepo[] }) {
                 <TimeAgo iso={r.updatedAt} />
               </td>
               <td className="px-3 py-2 text-xs">
-                <AutoCraftCell text={r.autocraft ?? undefined} />
+                <AddAutoCell text={r.add_auto ?? undefined} />
               </td>
             </tr>
           ))}
@@ -155,7 +155,7 @@ function Cards({ rows }: { rows: MainCiRepo[] }) {
           <div className="text-xs">
             <Commit sha={r.headSha} headline={r.headline} repo={r.repo} />
           </div>
-          {r.autocraft && <div className="text-xs text-ink/70">AutoCraft: {r.autocraft}</div>}
+          {r.add_auto && <div className="text-xs text-ink/70">ADD Auto: {r.add_auto}</div>}
         </li>
       ))}
     </ul>

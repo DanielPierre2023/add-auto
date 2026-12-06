@@ -1,9 +1,9 @@
-// autocraft-server inference jev [N | on | off]
+// add-auto-server inference jev [N | on | off]
 import { jevEnabled, jevOutage, setJevEnabled } from "./jev.ts";
 import { loadLiveConfig, saveSettings } from "../data/control/index.ts";
 import { openDb } from "../db/open.ts";
 
-const USAGE = `usage: autocraft-server inference jev [<N> | on | off]   Jev calls at once (1 to 100), or switch Jev on or off; shows the setting and whether Jev is in use`;
+const USAGE = `usage: add-auto-server inference jev [<N> | on | off]   Jev calls at once (1 to 100), or switch Jev on or off; shows the setting and whether Jev is in use`;
 
 function die(msg: string): never {
   console.error(msg);

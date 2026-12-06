@@ -18,17 +18,18 @@ import { prepareTranscript } from "../src/transcripts/prepare.ts";
 import { PROTOCOL_VERSION, ROUTES, type TaskBundle } from "../src/remote/protocol.ts";
 import type { AgentRunDetail, TranscriptView } from "../web/src/api/types.ts";
 import { SCRATCH } from "./scratch.ts";
-import { connectDb } from "./helpers/raw-db.ts";
+import { connectDb, trackUpstreamRepos } from "./helpers/raw-db.ts";
 
 mkdirSync(SCRATCH, { recursive: true });
 const dir = mkdtempSync(join(SCRATCH, "transcripts-"));
 const dbFile = join(dir, "t.db");
 const permsFile = join(dir, "perms.json");
 const store = join(dir, "transcripts");
-process.env.AUTOCRAFT_DB = dbFile;
+process.env.ADD_AUTO_DB = dbFile;
 writeFileSync(permsFile, JSON.stringify({ bob: { photocraft: "write" }, carol: { photocraft: "read" } }));
 
 const db = await connectDb(dbFile);
+await trackUpstreamRepos(db);
 let base = "", close: () => Promise<void> = async () => {};
 
 async function signIn(login: string) {
@@ -47,7 +48,7 @@ async function signIn(login: string) {
 let runId = 0;
 before(async () => {
   const now = new Date().toISOString();
-  await db.run(db.k.insertInto("repos").values({ name: "photocraft", owner: "storytold", visibility: "public" }));
+  await db.run(db.k.insertInto("repos").values({ name: "photocraft", owner: "DanielPierre2023", visibility: "public" }));
   await db.run(db.k.insertInto("items").values({ repo: "photocraft", number: 7, kind: "issue", state: "OPEN", title: "Export loses quality", body: "b", author: "alice", created_at: now, updated_at: now }));
   await addLogin(db, "cli", "bob", "maintainer", null);
   await addLogin(db, "cli", "carol", "viewer", null);
@@ -65,7 +66,7 @@ before(async () => {
     { type: "result", subtype: "success", num_turns: 2, result: "{\"verdict\": \"ok\"}" },
   ];
   const transcript = gzipSync(events.map((event) => JSON.stringify({ at, event })).join("\n")).toString("base64");
-  const config = loadConfig({ AUTOCRAFT_DEV_AUTH: "1", AUTOCRAFT_LISTEN: "127.0.0.1:0", AUTOCRAFT_DB: dbFile, AUTOCRAFT_DEV_PERMS: permsFile });
+  const config = loadConfig({ ADD_AUTO_DEV_AUTH: "1", ADD_AUTO_LISTEN: "127.0.0.1:0", ADD_AUTO_DB: dbFile, ADD_AUTO_DEV_PERMS: permsFile });
   const s = await startServer({ config, db, provider: new FakeProvider(permsFile), routes: apiRoutes() });
   base = s.url;
   close = s.close;

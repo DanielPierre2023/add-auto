@@ -146,7 +146,7 @@ export interface Item extends ItemRef {
   fixups: ItemFixup[];
   /** PRs the pipeline merged: the post-merge review; null or absent when there is none. */
   postmerge?: ItemPostmerge | null;
-  /** AutoCraft merged it as a person approved it, so there is no post-merge review to come. */
+  /** ADD Auto merged it as a person approved it, so there is no post-merge review to come. */
   mergedAsApproved?: boolean;
   /** PRs: the pre-merge review of every reviewed head, newest first; absent in mocks without one. */
   premerge?: ItemPremerge[];
@@ -458,8 +458,8 @@ export interface MainCiRepo {
   /** The first red head after the last green one, with the PR its message names. */
   culprit: { sha: string; headline: string | null; pr: number | null } | null;
   updatedAt: string;
-  /** What AutoCraft is doing about the red head ("rerunning failed jobs", "asked an operator", "needs a fix", ...); null when nothing. */
-  autocraft: string | null;
+  /** What ADD Auto is doing about the red head ("rerunning failed jobs", "asked an operator", "needs a fix", ...); null when nothing. */
+  add_auto: string | null;
 }
 /** GET /api/main-ci: red first, then optional, running, none, green; each group by name. */
 export interface MainCi {
@@ -1074,7 +1074,7 @@ export interface CommentTemplate {
  * needs-decision (outside the rule and not approved: waits for a maintainer), merged, held-backlog (sent to the backlog),
  * batch-checking (in an integration batch whose combined tree is being checked), in-batch (the batch PR is open),
  * batch-failed (failed alone in a batch: on hold until a new head), changes-requested (a maintainer's
- * changes-requested review stands), waiting-main-ci (ready, but the repo's main CI is red; AutoCraft's main-fix PRs are not held).
+ * changes-requested review stands), waiting-main-ci (ready, but the repo's main CI is red; ADD Auto's main-fix PRs are not held).
  */
 export type QueueState =
   | "ready"
@@ -1116,7 +1116,7 @@ export interface QueueBatch {
   prs: QueueRow[];
   /** The members' areas, each once, in batch order; the first is the area the batch was filled around. Absent in older mocks. */
   areas?: string[];
-  /** The batch's own PR on the storytold repo, once opened. */
+  /** The batch's own PR on the DanielPierre2023 repo, once opened. */
   prNumber: number | null;
   prUrl: string | null;
   /** Why it failed or was replaced; the failure summary of a held PR. */
@@ -1489,7 +1489,7 @@ export type BuildEnv = {
 /** A kubernetes environment: where and how the runner starts a task's build pods (src/build/pods.ts). */
 export type KubeSettings = {
   namespace: string;
-  /** The AutoCraft image for the task, source and upload pods; null: the runner's own (AUTOCRAFT_IMAGE). */
+  /** The ADD Auto image for the task, source and upload pods; null: the runner's own (ADD_AUTO_IMAGE). */
   image: string | null;
   /** Toolchain name → image the steps run in. Empty until a toolchain image is published; the environment then takes no task that names a toolchain. */
   toolchainImages: Record<string, string>;
@@ -1689,7 +1689,7 @@ export interface QueuePendingRow {
   author: string;
   size: "S" | "M" | "L" | "XL" | null;
   step: "fixup" | "review" | "ci" | "build" | "pr" | "next" | "implement";
-  /** An issue AutoCraft implements: the attempt's state, what it does in words, and what it waits for. */
+  /** An issue ADD Auto implements: the attempt's state, what it does in words, and what it waits for. */
   implement?: { state: ImplementationStateName; text: string; wait: string | null };
   added: QueueOrigin;
   /** An issue: the open PRs that close it. */
@@ -1919,19 +1919,19 @@ export type ItemTraceHeader = {
   /** The plan's due actions in order. */
   next: { kind: string; head: string | null }[];
   who: {
-    assignees: string[]; autocraftAssigned: boolean;
+    assignees: string[]; addAutoAssigned: boolean;
     holds: { by: string; at: string }[];
   };
 };
 export type ItemTrace = { header: ItemTraceHeader; events: TraceEvent[]; nextCursor: string | null; stamp: string };
 /** The answer to `since=<stamp>` when nothing the first page or the header shows has changed. */
 export type ItemTraceUnchanged = { unchanged: true; stamp: string };
-export type ItemTraceQuery = { kinds?: TraceKind[]; autocraftOnly?: boolean; cursor?: string; limit?: number; since?: string };
+export type ItemTraceQuery = { kinds?: TraceKind[]; addAutoOnly?: boolean; cursor?: string; limit?: number; since?: string };
 /** The item an activity event belongs to, for an ItemRef; null fields when the mirror lacks the item. */
 export type ActivityItem = { repo: string; number: number; kind: ItemKind | null; state: ItemState | null; title: string | null };
 export type ActivityEvent = TraceEvent & { item: ActivityItem };
 export type ActivityPage = { events: ActivityEvent[]; nextCursor: string | null; stamp: string };
-export type ActivityQuery = { kinds?: TraceKind[]; repo?: string; autocraftOnly?: boolean; cursor?: string; limit?: number; since?: string };
+export type ActivityQuery = { kinds?: TraceKind[]; repo?: string; addAutoOnly?: boolean; cursor?: string; limit?: number; since?: string };
 export type ItemTraceDetail = { id: string; kind: TraceKind; at: string; summary: string; fields: Record<string, unknown> };
 
 // ---- Next page -------------------------------------------------------------------
@@ -2330,17 +2330,17 @@ export interface GithubEvent {
   at: string;
   actor: string;
   body: string | null;
-  /** Set for AutoCraft's own writes: the identity it wrote as and the history row that made it. */
-  autocraft: { as: string; historyId: string } | null;
+  /** Set for ADD Auto's own writes: the identity it wrote as and the history row that made it. */
+  add_auto: { as: string; historyId: string } | null;
 }
 export interface GithubSide {
   description: string;
   events: GithubEvent[];
   checks: { name: string; state: CiState }[];
-  commits: { sha: string; message: string; author: string; at: string; byAutoCraft: boolean }[];
+  commits: { sha: string; message: string; author: string; at: string; byAddAuto: boolean }[];
   files: { path: string; additions: number; deletions: number }[];
   url: string;
-  /** When AutoCraft last read the item from GitHub. */
+  /** When ADD Auto last read the item from GitHub. */
   syncedAt: string | null;
 }
 
@@ -2348,7 +2348,7 @@ export interface GithubSide {
 export interface ItemPageHeader {
   labels: string[];
   assignees: string[];
-  autocraftAssigned: boolean;
+  addAutoAssigned: boolean;
   pipelineOn: boolean;
   discord: DiscordInfo | null;
   queue: QueueSlot | null;
@@ -2401,7 +2401,7 @@ export interface TimelineEntry {
   id: string;
   at: string;
   kind: "person" | "opus" | "harness";
-  /** A login, "Opus" or "AutoCraft". */
+  /** A login, "Opus" or "ADD Auto". */
   actor: string;
   icon: TimelineIcon;
   text: string;
@@ -2466,7 +2466,7 @@ export interface ImplementationCall {
   via?: RemoteVia;
 }
 export interface ImplementationCheckPart { ran: boolean; exit: number | null; findings: number; noVerdict: boolean; note: string | null }
-/** One round of AutoCraft's own checks in the workspace. */
+/** One round of ADD Auto's own checks in the workspace. */
 export interface ImplementationCheckRound {
   at: string;
   round: number;
@@ -2522,7 +2522,7 @@ export interface ItemImplementation {
   checks: ImplementationCheckRound[];
   diffStat: string | null;
   pr: (ItemRef & ItemShown & { url: string | null }) | null;
-  /** Screenshots the session took, copied out by AutoCraft. */
+  /** Screenshots the session took, copied out by ADD Auto. */
   shots: { n: number; what: string; url: string; width: number; height: number }[];
   costUsd: number;
 }
@@ -2551,7 +2551,7 @@ export interface ItemPageData {
   prBuild?: ItemPrBuild | null;
   /** The latest head's screenshot run, for operators and maintainers; empty otherwise. */
   screenshots: ScreenshotRun[];
-  /** Issues: the implementation attempt AutoCraft works or worked on; null or absent when there is none. */
+  /** Issues: the implementation attempt ADD Auto works or worked on; null or absent when there is none. */
   implementation?: ItemImplementation | null;
 }
 /** The answer to `since=<stamp>` when nothing on the item page has changed. */
@@ -2722,7 +2722,7 @@ export interface MaintainRow {
   last?: { by: string; text: string; question: boolean };
 }
 
-/** Where a person's message to AutoCraft was written. */
+/** Where a person's message to ADD Auto was written. */
 export type ChatVia = "dashboard" | "github" | "discord" | "agent" | "cli";
 export interface ChatFinding { n: number; title: string; file: string | null; major: boolean }
 /** One Discord mention of the item: the link opens the message in Discord; `channel` is null for a channel the bot cannot name. */
@@ -2730,8 +2730,8 @@ export interface ChatDiscordLink { url: string; at: string; channel: string | nu
 /** One picture of a screenshot run: a build task's artifact, served at /api/tasks/:taskId/artifacts/:name. */
 export interface ChatShot { label: string; taskId: number; name: string }
 /**
- * One entry of an item conversation, oldest first. `work` is something AutoCraft did; `github` stands for GitHub activity not addressed
- * to AutoCraft between two other entries (`count` events in all; `lines` and `eventIds` keep the last 5); `discord` for mentions of the
+ * One entry of an item conversation, oldest first. `work` is something ADD Auto did; `github` stands for GitHub activity not addressed
+ * to ADD Auto between two other entries (`count` events in all; `lines` and `eventIds` keep the last 5); `discord` for mentions of the
  * item on Discord, folded the same way. On a quiet pull request a viewer gets who and when, without bodies, findings or outcomes.
  */
 export type ChatEntry =
@@ -2749,7 +2749,7 @@ export interface ItemConversation {
   /** The open question: who it asks. */
   open: { to: string[]; question: string } | null;
   canReply: boolean;
-  /** AutoCraft is working: the running step's line. */
+  /** ADD Auto is working: the running step's line. */
   working: string | null;
   /** Work about the item that is queued, oldest first (the main conversation only). */
   queued: ChatQueued[];
@@ -2763,7 +2763,7 @@ export interface ItemConversation {
 export interface ChatRunner { action: "take" | "release" | null; on: string[] }
 /** A queued job or model call about the item: `why` is the one line that says what holds it back, null when nothing known does. */
 export interface ChatQueued { id: string; title: string; since: string; why: string | null }
-/** Where AutoCraft is with an item, for the item header. */
+/** Where ADD Auto is with an item, for the item header. */
 export type ItemChatState = "running" | "waiting" | "held" | "done" | "idle";
 /** `status` is the one line the item header shows; `next` is what follows (null when nothing does). `stamp` as for `ItemTrace`. */
 export interface ItemChat { repo: RepoName; number: number; stamp: string; status: string; state: ItemChatState; next: string | null; conversations: ItemConversation[] }
@@ -2827,11 +2827,11 @@ export interface MaintainStats {
 
 /**
  * Which list an item is in: `started` (a live workflow, or an unclear last answer), `automatic`
- * (AutoCraft works it without anyone picking it: review, fix, verify or merge queue), `rest` (open, nothing running), `backlog`
+ * (ADD Auto works it without anyone picking it: review, fix, verify or merge queue), `rest` (open, nothing running), `backlog`
  * (open, nothing planned) and `done` (merged or closed).
  */
 export type MaintainItemGroup = "started" | "automatic" | "rest" | "backlog" | "done";
-/** `merged`: the pull requests AutoCraft merged (its merge step or a merged batch), newest merge first. */
+/** `merged`: the pull requests ADD Auto merged (its merge step or a merged batch), newest merge first. */
 export type MaintainItemsShow = "open" | "backlog" | "closed" | "merged";
 /** `security` and `stuck` are for operators and maintainers. */
 export type MaintainItemsFilter = "security" | "outside" | "stuck" | "duplicates" | "mine";
@@ -2865,7 +2865,7 @@ export interface MaintainItemRow {
   /** The reader may send commands on its repo. */
   may: boolean;
   updatedAt: string;
-  /** When and how AutoCraft merged it: by the merge rule, on a person's approval, or with an integration batch. In the `merged` list only. */
+  /** When and how ADD Auto merged it: by the merge rule, on a person's approval, or with an integration batch. In the `merged` list only. */
   merged?: { at: string; how: "rule" | "approval" | "batch" };
 }
 
@@ -2887,9 +2887,9 @@ export interface MaintainItems {
   counts: Record<MaintainItemGroup, number>;
 }
 
-/** AutoCraft's part in an item, in one word: working on it, waiting for a person, held, in the Backlog, done, or never started. */
+/** ADD Auto's part in an item, in one word: working on it, waiting for a person, held, in the Backlog, done, or never started. */
 /** `stopped`: only the automatic merge rule started it and it stopped; it asks nobody until a maintainer takes it over. */
-export type BrowseAutocraft = "running" | "waiting" | "author" | "stopped" | "held" | "backlog" | "done" | "none";
+export type BrowseAddAuto = "running" | "waiting" | "author" | "stopped" | "held" | "backlog" | "done" | "none";
 /**
  * How a live workflow stands at its step: `running`, `waiting` (on something that moves by itself, such as CI), `answer` (back with its
  * question or recommendation), `stopped` (at a blocker, or the automatic merge rule stopped it and asks nobody).
@@ -2924,7 +2924,7 @@ export interface BrowseRow {
   /** A PR's first closing issue, or the lowest-numbered open or merged PR that closes an issue. */
   linked: number | null;
   ci: "green" | "red" | "pending" | null;
-  autocraft: BrowseAutocraft;
+  add_auto: BrowseAddAuto;
   /** The step its live workflow is at (a `step:` value of src/core/item-query.ts) and how it stands there; null with no live workflow. */
   step: { name: StepValue; state: BrowseStepState } | null;
   /** The open question of its workflow is addressed to the reader. */
@@ -2971,7 +2971,7 @@ export interface MaintainCommandResult {
 export interface MaintainStep { label: string; state: "done" | "running" | "waiting" | "stopped" | "next" }
 /** A numbered part of the item's plan: a review finding, a separate change, or a piece of an implementation. */
 export interface MaintainPart { n: number; title: string; source: "review" | "change" | "implement"; file: string | null; major: boolean; state: "planned" | "dropped" | "fixed" }
-/** A workflow event, oldest first: who sent what, where, and the line AutoCraft answered. */
+/** A workflow event, oldest first: who sent what, where, and the line ADD Auto answered. */
 export interface MaintainEvent { id: number; at: string; login: string; via: "github" | "discord" | "agent" | "dashboard" | "cli"; kind: string; line: string | null }
 
 /** Where a started item stands (src/workflow/status.ts builds every line). */
@@ -2996,7 +2996,7 @@ export interface MaintainItemStatus {
   asked: string | null;
   /** Who the open question goes to: the item's starter and approver. Empty when none is open, and for an item only the automatic merge rule started, which asks nobody. */
   to: string[];
-  /** The last answer was unclear: who wrote it and what AutoCraft replied. */
+  /** The last answer was unclear: who wrote it and what ADD Auto replied. */
   unclear: { by: string; at: string; line: string } | null;
   /** The confirmation line of the last accepted command. */
   confirm: string | null;
@@ -3011,7 +3011,7 @@ export interface MaintainDuplicate { repo: RepoName; number: number; kind: "pr" 
 /** A question set aside when the repo moved to the maintainer workflow; its findings stay readable. Operators and maintainers only. */
 
 /**
- * The item page's AutoCraft side (GET /api/maintain/items/:repo/:n). `canAct`: the reader may send commands and controls here (operators, and
+ * The item page's ADD Auto side (GET /api/maintain/items/:repo/:n). `canAct`: the reader may send commands and controls here (operators, and
  * maintainers with GitHub write on the repo). Viewers get no security findings.
  */
 export interface MaintainItem {

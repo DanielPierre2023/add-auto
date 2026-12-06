@@ -1,7 +1,7 @@
 // Stage 6, Integrate (first part): merges the queued PRs that may merge, one at a time, through the configured
 // merge command. No model calls.
 //
-//   autocraft-server merge --repo R [--limit N] [--apply]
+//   add-auto-server merge --repo R [--limit N] [--apply]
 //
 // Without --apply it is a dry run: it reads the local tables only, calls nothing and writes nothing.
 import { baseRefusal, recordLiveBase } from "./base.ts";
@@ -40,7 +40,7 @@ import { loadActions, loadPrWorkflows, loadWorkScores, queueActions, saveActions
 import type { Db } from "../db/index.ts";
 import { openDb } from "../db/open.ts";
 
-/** Name of the built-in guarded merge (`autocraft-server safe-merge`); any other `$AUTOCRAFT_MERGE_CMD` is run as an external command that must accept `--head <sha>` and refuse when the PR head differs. */
+/** Name of the built-in guarded merge (`add-auto-server safe-merge`); any other `$ADD_AUTO_MERGE_CMD` is run as an external command that must accept `--head <sha>` and refuse when the PR head differs. */
 export const DEFAULT_MERGE_COMMAND = "safe-merge";
 
 /** `--allow-failed` for each optional check of the repo, only for the built-in command (another command may not know the flag). */
@@ -58,7 +58,7 @@ export type MergeDeps = {
   now: () => Date;
   /** The user lane's token source and transports; default: the secrets file's app. */
   lane?: LaneDeps;
-  /** `$AUTOCRAFT_MERGE_CMD`, default the built-in `safe-merge`. */
+  /** `$ADD_AUTO_MERGE_CMD`, default the built-in `safe-merge`. */
   mergeCommand: string;
 };
 
@@ -100,7 +100,7 @@ export async function spawnRun(cmd: string, args: string[], env?: Record<string,
   });
 }
 
-/** Runs the merge command; the built-in name runs `autocraft-server safe-merge` from this checkout. */
+/** Runs the merge command; the built-in name runs `add-auto-server safe-merge` from this checkout. */
 export function mergeRun(cmd: string, args: string[], env?: Record<string, string>): Promise<CommandResult> {
   // With `env` (a user's token set) the child gets exactly that environment: no box token is left in it.
   return cmd === DEFAULT_MERGE_COMMAND ? spawnRun(process.execPath, ["--no-warnings", CLI, "safe-merge", ...args], { ...env, [MERGE_RECORDED_ENV]: "1" }, !!env) : spawnRun(cmd, args, env, !!env);

@@ -21,7 +21,7 @@ import { createLink, openLinks, revokeLink } from "./github-setup.ts";
 import { ackRemovals, allowedOwners, AllowedOwnerError, allowOwner, keptOwners, removeOwner, rowFor } from "../../github/allowed-owners.ts";
 import type { Db } from "../../db/index.ts";
 
-export const DEFAULT_APP_NAME = "AutoCraft";
+export const DEFAULT_APP_NAME = "ADD Auto";
 const STATE_TTL_MS = 3_600_000;   // GitHub's one-time code lives an hour
 const ORG = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 
@@ -80,7 +80,7 @@ export function githubAppRoutes(config: Config, deps: AppDeps, mint?: (owner: st
       return made ? { json: { link: made.link, url: `${config.baseUrl ?? ""}${made.path}` } } : { status: 400, json: { error: "That is not a GitHub organization name." } };
     },
   }, {
-    // The allowed owners list: GitHub has no install allowlist for a public app, so AutoCraft removes installations elsewhere.
+    // The allowed owners list: GitHub has no install allowlist for a public app, so ADD Auto removes installations elsewhere.
     method: "POST", pattern: "/api/admin/github-app/owners", operator: true,
     handler: async (db, r): Promise<Res> => {
       try {

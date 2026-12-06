@@ -13,7 +13,7 @@ export const RECHECK_MAX_MS = 2 * 60_000;
 /** The wait after `failures` failed runs in a row of a check the runner makes itself: none after the first, then 1 minute, then 2. */
 export const recheckDelayMs = (failures: number): number => (failures < 2 ? 0 : Math.min(RECHECK_MAX_MS, failureDelayMs(failures - 1)));
 
-/** Retries AutoCraft makes itself of an implementation whose workspace did not start before its plan call; the next failure asks a person. */
+/** Retries ADD Auto makes itself of an implementation whose workspace did not start before its plan call; the next failure asks a person. */
 export const IMPLEMENT_START_RETRIES = 3;
 
 /** Issue review calls without a valid review before its maintainer is asked whether to try again (src/issuereview). */
@@ -28,7 +28,7 @@ const IMPLEMENT_START_DELAYS_MIN = [5, 15, 30] as const;
 export const implementStartDelayMs = (failures: number): number => IMPLEMENT_START_DELAYS_MIN[Math.min(Math.max(failures, 1), IMPLEMENT_START_DELAYS_MIN.length) - 1]! * 60_000;
 
 /**
- * Retries AutoCraft makes itself of an implementation that stopped on a failure of its own (src/implement/stuck.ts OWN), counted
+ * Retries ADD Auto makes itself of an implementation that stopped on a failure of its own (src/implement/stuck.ts OWN), counted
  * apart for Task Runner losses and for every other failure; the next stop of that kind asks a person.
  */
 export const IMPLEMENT_RETRIES = 3;
@@ -37,7 +37,7 @@ const IMPLEMENT_RETRY_DELAYS_MIN = [15, 60, 180] as const;
 export const implementRetryDelayMs = (n: number): number => IMPLEMENT_RETRY_DELAYS_MIN[Math.min(Math.max(n, 1), IMPLEMENT_RETRY_DELAYS_MIN.length) - 1]! * 60_000;
 
 /**
- * How long the repo's Implement breaker stays tripped by failures of AutoCraft's own before it lifts by itself
+ * How long the repo's Implement breaker stays tripped by failures of ADD Auto's own before it lifts by itself
  * (src/implement/stuck.ts): 3 hours after the trip, the longest wait of an implementation's own retries.
  */
 export const IMPLEMENT_OWN_TRIP_LIFT_MS = 3 * 3600_000;

@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const WORKER = new URL("../worker/autocraft.mjs", import.meta.url).pathname;
+const WORKER = new URL("../worker/add-auto.mjs", import.meta.url).pathname;
 
 const TOOLS = [
   { name: "get_item", description: "One item.\nMore text.", inputSchema: { type: "object", required: ["item"], properties: { item: { type: "string" } } } },
@@ -56,9 +56,9 @@ async function cli(url: string | null, args: string[]) {
   const dir = mkdtempSync(join(tmpdir(), "ac-tools-"));
   try {
     if (url) {
-      mkdirSync(join(dir, "autocraft-runner"), { recursive: true });
-      writeFileSync(join(dir, "autocraft-runner", "credentials.json"), JSON.stringify({ server: url, credential: "acrun_test", state: "approved", label: "t" }));
-      writeFileSync(join(dir, "autocraft-runner", "config.json"), JSON.stringify({ server: url }));
+      mkdirSync(join(dir, "add-auto-runner"), { recursive: true });
+      writeFileSync(join(dir, "add-auto-runner", "credentials.json"), JSON.stringify({ server: url, credential: "acrun_test", state: "approved", label: "t" }));
+      writeFileSync(join(dir, "add-auto-runner", "config.json"), JSON.stringify({ server: url }));
     }
     const p = spawn(process.execPath, [WORKER, ...args], { env: { ...process.env, XDG_CONFIG_HOME: dir, XDG_CACHE_HOME: dir } });
     let out = "", err = "";
@@ -126,7 +126,7 @@ test("wrong arguments exit 2 and name the valid options", async () => {
 test("without a login the command says to log in", async () => {
   const r = await cli(null, ["call"]);
   assert.equal(r.code, 1);
-  assert.match(r.err, /autocraft login/);
+  assert.match(r.err, /add-auto login/);
 });
 
 test("login asks for agent access, and for answering only with --answer", async () => {

@@ -1,4 +1,4 @@
-// workflow module, part a: legs, fix-up requests, merge approvals and holds as read by the planner and the merge queue (SQLite; Postgres when AUTOCRAFT_TEST_PG_URL is set).
+// workflow module, part a: legs, fix-up requests, merge approvals and holds as read by the planner and the merge queue (SQLite; Postgres when ADD_AUTO_TEST_PG_URL is set).
 import assert from "node:assert/strict";
 import type { Db } from "../../src/db/index.ts";
 import { queryDb } from "../../src/db/query-db.ts";

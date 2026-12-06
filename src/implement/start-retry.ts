@@ -1,4 +1,4 @@
-// AutoCraft's own retries of an implementation, for failures on our side that need no person's judgement.
+// ADD Auto's own retries of an implementation, for failures on our side that need no person's judgement.
 //
 // A workspace that did not start before the plan call (the environment set-up, a pod that did not come up): the attempt stays in
 // `planning` with a `start-failed` round, and the plan bucket runs again after a failure backoff (the Implement stage's registry
@@ -17,7 +17,7 @@ type R = { kind: RoundKind; at: string; result?: unknown };
 
 /**
  * The rounds after the newest question, answer or guidance round, or a person's Try again (a `retry` round with `person`): what
- * AutoCraft did on its own since a person last spoke.
+ * ADD Auto did on its own since a person last spoke.
  */
 const sincePerson = <T extends R>(rounds: readonly T[]): T[] => {
   let from = 0;
@@ -43,7 +43,7 @@ export function startRetryOf(o: { state: ImplementationState; rounds: readonly R
 
 const retryOf = (r: R): Partial<RetryRound> => (r.result ?? {}) as Partial<RetryRound>;
 
-/** Retries AutoCraft made itself since a person last spoke, of Task Runner losses (`runner`) or of every other failure. */
+/** Retries ADD Auto made itself since a person last spoke, of Task Runner losses (`runner`) or of every other failure. */
 export const ownRetries = (rounds: readonly R[], runner: boolean): number => sincePerson(rounds).filter((r) => r.kind === "retry" && (retryOf(r).runner === true) === runner).length;
 
 /** The newest retry since a person last spoke: its cause, its number in its count and when its backoff ends. Null when there is none. */

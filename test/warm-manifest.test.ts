@@ -122,16 +122,16 @@ test("warm store: publish, restore, delta publish, hard-linked restore, gc and r
   const blobPuts = () => dav.puts.filter((p) => p.includes("/blobs/")).length;
   const msg = join(tmp, "message");
   const env = (extra: Record<string, string>) => ({
-    AUTOCRAFT_POD_MESSAGE: msg, AUTOCRAFT_WARM_KEY: "deckcraft", AUTOCRAFT_WARM_STORE_URL: dav.url, AUTOCRAFT_WARM_STORE_WRITE_URL: dav.url,
-    AUTOCRAFT_WARM_STORE_USER: "w", AUTOCRAFT_WARM_STORE_PASSWORD: "secret", AUTOCRAFT_WARM_VERIFY_KEYS: join(tmp, "verify.pem"), AUTOCRAFT_WARM_SIGNING_KEY: join(tmp, "sign.pem"), ...extra,
+    ADD_AUTO_POD_MESSAGE: msg, ADD_AUTO_WARM_KEY: "deckcraft", ADD_AUTO_WARM_STORE_URL: dav.url, ADD_AUTO_WARM_STORE_WRITE_URL: dav.url,
+    ADD_AUTO_WARM_STORE_USER: "w", ADD_AUTO_WARM_STORE_PASSWORD: "secret", ADD_AUTO_WARM_VERIFY_KEYS: join(tmp, "verify.pem"), ADD_AUTO_WARM_SIGNING_KEY: join(tmp, "sign.pem"), ...extra,
   });
 
   // Round trip through the pod phases.
-  assert.equal(await podPhase("warm-publish", env({ AUTOCRAFT_WARM_TARGET: src.target, AUTOCRAFT_WARM_CARGO_HOME: src.cargoHome, AUTOCRAFT_WARM_REPO: "storytold/deckcraft", AUTOCRAFT_WARM_COMMIT: "a".repeat(40) })), 0);
+  assert.equal(await podPhase("warm-publish", env({ ADD_AUTO_WARM_TARGET: src.target, ADD_AUTO_WARM_CARGO_HOME: src.cargoHome, ADD_AUTO_WARM_REPO: "DanielPierre2023/deckcraft", ADD_AUTO_WARM_COMMIT: "a".repeat(40) })), 0);
   const first = blobPuts();
   assert.ok(first > 0);
   const r1 = { target: join(tmp, "r1/target"), cargoHome: join(tmp, "r1/cargo") };
-  assert.equal(await podPhase("warm-restore", env({ AUTOCRAFT_WARM_TARGET: r1.target, AUTOCRAFT_WARM_CARGO_HOME: r1.cargoHome })), 0);
+  assert.equal(await podPhase("warm-restore", env({ ADD_AUTO_WARM_TARGET: r1.target, ADD_AUTO_WARM_CARGO_HOME: r1.cargoHome })), 0);
   assert.equal(JSON.parse(readFileSync(msg, "utf8")).warm.commit, "a".repeat(40));
   const want = await walkTree(src);
   sameTree(await walkTree(r1), want);
@@ -139,7 +139,7 @@ test("warm store: publish, restore, delta publish, hard-linked restore, gc and r
   assert.ok(!want.some((e) => e.path.includes("incremental") || e.path.startsWith("cargo/bin")), "exclusions and the CARGO_HOME subset hold");
 
   // Republishing the same tree uploads no blob.
-  const pub = (commit: string) => store.publish({ key: "deckcraft", repo: "storytold/deckcraft", commit, image: null, rustc: null, envHash: null, checkout: null, source: src, signKey: privateKey });
+  const pub = (commit: string) => store.publish({ key: "deckcraft", repo: "DanielPierre2023/deckcraft", commit, image: null, rustc: null, envHash: null, checkout: null, source: src, signKey: privateKey });
   assert.equal((await pub("a".repeat(40))).uploaded, 0);
   assert.equal(blobPuts(), first);
 
@@ -156,7 +156,7 @@ test("warm store: publish, restore, delta publish, hard-linked restore, gc and r
   sameTree(await walkTree({ target: r2.target, cargoHome: r2.cargo }), await walkTree(src));
 
   // A stored blob close to gc's age limit is uploaded again, which renews its time.
-  const refresh = await store.publish({ key: "deckcraft", repo: "storytold/deckcraft", commit: "b".repeat(40), image: null, rustc: null, envHash: null, checkout: null, source: src, signKey: privateKey, minBlobAgeMs: 1 });
+  const refresh = await store.publish({ key: "deckcraft", repo: "DanielPierre2023/deckcraft", commit: "b".repeat(40), image: null, rustc: null, envHash: null, checkout: null, source: src, signKey: privateKey, minBlobAgeMs: 1 });
   assert.equal(refresh.uploaded, refresh.blobs);
 
   // gc keeps the newest three manifests and drops blobs only the older ones use, once they are old enough.
@@ -179,7 +179,7 @@ test("warm store: publish, restore, delta publish, hard-linked restore, gc and r
   const l = JSON.parse(good.toString());
   dav.files.get(latestPath)!.body = Buffer.from(JSON.stringify({ ...l, bytes: l.bytes + 1 }));
   await assert.rejects(store.restore("deckcraft", { target: join(tmp, "r4/target") }, [publicKey]), /signature/);
-  assert.equal(await podPhase("warm-restore", env({ AUTOCRAFT_WARM_TARGET: join(tmp, "r5/target") })), 0, "a refused version is a cold start");
+  assert.equal(await podPhase("warm-restore", env({ ADD_AUTO_WARM_TARGET: join(tmp, "r5/target") })), 0, "a refused version is a cold start");
   assert.equal(JSON.parse(readFileSync(msg, "utf8")).warm, null);
   dav.files.get(latestPath)!.body = Buffer.from(JSON.stringify(signLatest("deckcraft", l, other.privateKey)));
   await assert.rejects(store.restore("deckcraft", { target: join(tmp, "r6/target") }, [publicKey]), /signature/);
@@ -195,17 +195,17 @@ test("warm store: publish, restore, delta publish, hard-linked restore, gc and r
 
   // The restore phase reports it, leaves its roots empty, and a publish told to recheck it repairs it.
   const r8 = { target: join(tmp, "r8/target"), cargo: join(tmp, "r8/cargo") };
-  assert.equal(await podPhase("warm-restore", env({ AUTOCRAFT_WARM_TARGET: r8.target, AUTOCRAFT_WARM_CARGO_HOME: r8.cargo })), 0);
+  assert.equal(await podPhase("warm-restore", env({ ADD_AUTO_WARM_TARGET: r8.target, ADD_AUTO_WARM_CARGO_HOME: r8.cargo })), 0);
   const report = JSON.parse(readFileSync(msg, "utf8"));
   assert.deepEqual([report.warm, report.badBlobs], [null, [(rlib as { sha256: string }).sha256]]);
   assert.deepEqual([readdirSync(r8.target), readdirSync(r8.cargo)], [[], []]);
-  const fixed = await store.publish({ key: "deckcraft", repo: "storytold/deckcraft", commit: "e".repeat(40), image: null, rustc: null, envHash: null, checkout: null, source: src, signKey: privateKey, recheck: report.badBlobs });
+  const fixed = await store.publish({ key: "deckcraft", repo: "DanielPierre2023/deckcraft", commit: "e".repeat(40), image: null, rustc: null, envHash: null, checkout: null, source: src, signKey: privateKey, recheck: report.badBlobs });
   assert.equal(fixed.repaired, 1);
   assert.ok(await store.restore("deckcraft", { target: join(tmp, "r9/target") }, [publicKey]));
 
   // A configuration error, such as a verify key that is not Ed25519, fails the phase instead of starting cold.
   writeFileSync(join(tmp, "ec.pem"), generateKeyPairSync("ec", { namedCurve: "P-256" }).publicKey.export({ type: "spki", format: "pem" }));
-  assert.equal(await podPhase("warm-restore", env({ AUTOCRAFT_WARM_TARGET: join(tmp, "r10"), AUTOCRAFT_WARM_VERIFY_KEYS: join(tmp, "ec.pem") })), 1);
+  assert.equal(await podPhase("warm-restore", env({ ADD_AUTO_WARM_TARGET: join(tmp, "r10"), ADD_AUTO_WARM_VERIFY_KEYS: join(tmp, "ec.pem") })), 1);
 });
 
 test("warm store: two publishers of the same blob both succeed and the blob survives", async (t) => {
@@ -218,7 +218,7 @@ test("warm store: two publishers of the same blob both succeed and the blob surv
   const { privateKey, publicKey } = generateKeyPairSync("ed25519");
   const src = makeTree(join(tmp, "src"));
   const store = () => new WarmStore({ readUrl: dav.url, writeUrl: dav.url, auth: { user: "w", password: "secret" } });
-  const pub = (key: string) => store().publish({ key, repo: "storytold/deckcraft", commit: "a".repeat(40), image: null, rustc: null, envHash: null, checkout: null, source: src, signKey: privateKey });
+  const pub = (key: string) => store().publish({ key, repo: "DanielPierre2023/deckcraft", commit: "a".repeat(40), image: null, rustc: null, envHash: null, checkout: null, source: src, signKey: privateKey });
   const [a, b] = await Promise.all([pub("one"), pub("two")]);
   assert.ok(a.uploaded > 0 && b.uploaded > 0, "both found the blobs missing");
   assert.ok(dav.refusedMoves() > 0, "the later move kept the stored blob");
@@ -241,7 +241,7 @@ test("clearDir empties a tree with read-only directories and files", () => {
 });
 
 test("warm manifest: path traversal, absolute paths, escaping links and entries under a link are refused", () => {
-  const head = { format: "autocraft-warm-manifest", version: 1, key: "k", repo: "o/r", commit: "a".repeat(40), stored: 1, image: null, rustc: null, env_hash: null, checkout: null, target_dir: "/t", cargo_home: "/c", bytes: 1, files: 1 };
+  const head = { format: "add-auto-warm-manifest", version: 1, key: "k", repo: "o/r", commit: "a".repeat(40), stored: 1, image: null, rustc: null, env_hash: null, checkout: null, target_dir: "/t", cargo_home: "/c", bytes: 1, files: 1 };
   const file = (path: string) => ({ path, mode: 0o644, size: 1, mtime_ns: "1", sha256: "0".repeat(64) });
   const enc = (...entries: object[]) => zstdCompressSync(Buffer.from([head, ...entries].map((x) => JSON.stringify(x)).join("\n")));
   const dir = (path: string) => ({ path, type: "dir", mode: 0o755, mtime_ns: "1" });
@@ -275,13 +275,13 @@ test("warm restore onto a non-empty target: one built with this image and Cargo.
   writeFileSync(join(src.target, WARM_BASE_MARK), "{}");
   assert.ok(!(await walkTree(src)).some((e) => e.path.endsWith(WARM_BASE_MARK)));
   await new WarmStore({ readUrl: dav.url, writeUrl: dav.url, auth: { user: "w", password: "secret" } })
-    .publish({ key: "photocraft", repo: "storytold/photocraft", commit: "a".repeat(40), image: "rust:1", rustc: null, envHash: null, checkout: null, source: src, signKey: privateKey });
+    .publish({ key: "photocraft", repo: "DanielPierre2023/photocraft", commit: "a".repeat(40), image: "rust:1", rustc: null, envHash: null, checkout: null, source: src, signKey: privateKey });
   // The checkout is read-only, as in the build pod; the target dir is the writable volume inside it.
   const target = join(tmp, "checkout/target");
   mkdirSync(join(tmp, "checkout"));
   const env = (extra: Record<string, string> = {}) => ({
-    AUTOCRAFT_POD_WORK: work, AUTOCRAFT_POD_MESSAGE: msg, AUTOCRAFT_WARM_KEY: "photocraft", AUTOCRAFT_WARM_STORE_URL: dav.url, AUTOCRAFT_WARM_VERIFY_KEYS: join(tmp, "verify.pem"),
-    AUTOCRAFT_WARM_TARGET: target, AUTOCRAFT_WARM_IMAGE: "rust:1", ...extra,
+    ADD_AUTO_POD_WORK: work, ADD_AUTO_POD_MESSAGE: msg, ADD_AUTO_WARM_KEY: "photocraft", ADD_AUTO_WARM_STORE_URL: dav.url, ADD_AUTO_WARM_VERIFY_KEYS: join(tmp, "verify.pem"),
+    ADD_AUTO_WARM_TARGET: target, ADD_AUTO_WARM_IMAGE: "rust:1", ...extra,
   });
   const mark = join(target, WARM_BASE_MARK);
   mkdirSync(target);
@@ -293,7 +293,7 @@ test("warm restore onto a non-empty target: one built with this image and Cargo.
   assert.equal(await podPhase("warm-restore", env()), 0);
   assert.match(JSON.parse(readFileSync(msg, "utf8")).summary, /reusing the target/);
   assert.ok(existsSync(join(target, "leftover.o")), "the same image and Cargo.lock keeps the target");
-  assert.equal(await podPhase("warm-restore", env({ AUTOCRAFT_WARM_IMAGE: "rust:2" })), 0);
+  assert.equal(await podPhase("warm-restore", env({ ADD_AUTO_WARM_IMAGE: "rust:2" })), 0);
   assert.deepEqual(readdirSync(target), [], "another image clears it, marker included");
   // A restore that fails half-way leaves no marker on the partial dir.
   dav.files.clear();

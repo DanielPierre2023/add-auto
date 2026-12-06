@@ -2,7 +2,7 @@
 // issue, for people who do not use the slash commands. The bug and feature buttons open the new-issue form
 // (issue-new.ts) with the channel's default repo preselected and set the kind; the find button opens the search form
 // (search-commands.ts) and replies with matches only. An operator posts it with
-// `autocraft-server discord panel post <channel id>`; posting again edits the stored message in place.
+// `add-auto-server discord panel post <channel id>`; posting again edits the stored message in place.
 import type { Interactions } from "./interactions.ts";
 import type { IssueNew } from "./issue-new.ts";
 import type { MessageBody } from "./rest.ts";
@@ -11,7 +11,7 @@ import { showSearchForm } from "./search-commands.ts";
 import type { Db } from "../db/index.ts";
 import { loadPanelMessages, setPanelMessage } from "../data/discord/index.ts";
 
-export const PANEL_TEXT = "**Found a problem or have an idea?**\nAutoCraft looks for an existing issue first, then helps you write a new one.";
+export const PANEL_TEXT = "**Found a problem or have an idea?**\nADD Auto looks for an existing issue first, then helps you write a new one.";
 
 const button = (label: string, custom_id: string, style: 1 | 2) => ({ type: 2, style, label, custom_id });
 

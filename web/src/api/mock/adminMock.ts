@@ -110,11 +110,11 @@ function buildRepos(role: string): TrackedRepo[] {
     const prs = Math.round(open * (0.3 + r() * 0.2));
     const toAdd = Math.round(prs * (0.4 + r() * 0.3));
     const labels = { approved: false, approvedBy: null, approvedAt: null, toAdd, skipped: Math.round(prs * 0.2), conflicts: r() < 0.3 ? Math.floor(r() * 4) : 0 };
-    return { name, owner: MOCK_REPO_OWNERS[name] ?? "storytold", tracked: true, openPrs: prs, openIssues: open - prs, mirrored: Math.round(open * (3.5 + r())), syncedAt: iso((2 + r() * 40) * 60_000), labels, merging: { approved: false, approvedBy: null, approvedAt: null }, pushing: { approved: false, approvedBy: null, approvedAt: null }, commenting: { approved: false, approvedBy: null, approvedAt: null }, fixing: { approved: false, approvedBy: null, approvedAt: null }, mainFixing: { approved: false, approvedBy: null, approvedAt: null }, ciApproving: { approved: false, approvedBy: null, approvedAt: null }, statusComments: { approved: name === "designcraft", approvedBy: name === "designcraft" ? "operator" : null, approvedAt: null }, optionalChecks: name === "designcraft" ? ["sonarcloud / SonarCloud Scan"] : [], seenChecks: ["gate / test", "gate / lint", "sonarcloud / SonarCloud Scan", "docs / link-check"], pipeline: name === "designcraft", canSwitch: role === "operator" || (role === "maintainer" && MAINTAINER_WRITES.has(name)), canManage: role === "operator" || (role === "maintainer" && MAINTAINER_WRITES.has(name)),
+    return { name, owner: MOCK_REPO_OWNERS[name] ?? "DanielPierre2023", tracked: true, openPrs: prs, openIssues: open - prs, mirrored: Math.round(open * (3.5 + r())), syncedAt: iso((2 + r() * 40) * 60_000), labels, merging: { approved: false, approvedBy: null, approvedAt: null }, pushing: { approved: false, approvedBy: null, approvedAt: null }, commenting: { approved: false, approvedBy: null, approvedAt: null }, fixing: { approved: false, approvedBy: null, approvedAt: null }, mainFixing: { approved: false, approvedBy: null, approvedAt: null }, ciApproving: { approved: false, approvedBy: null, approvedAt: null }, statusComments: { approved: name === "designcraft", approvedBy: name === "designcraft" ? "operator" : null, approvedAt: null }, optionalChecks: name === "designcraft" ? ["sonarcloud / SonarCloud Scan"] : [], seenChecks: ["gate / test", "gate / lint", "sonarcloud / SonarCloud Scan", "docs / link-check"], pipeline: name === "designcraft", canSwitch: role === "operator" || (role === "maintainer" && MAINTAINER_WRITES.has(name)), canManage: role === "operator" || (role === "maintainer" && MAINTAINER_WRITES.has(name)),
       buildFeatures: [{ feature: "screenshots" as const, on: name === "photocraft" }, { feature: "push-tests" as const, on: name === "designcraft" }, { feature: "batch-build" as const, on: false },
         { feature: "nightly" as const, on: false }, { feature: "implement" as const, on: name === "designcraft" || name === "photocraft" }] };
   });
-  const rest = UNTRACKED.map((name) => ({ name, owner: "storytold", tracked: false, openPrs: Math.floor(r() * 30), openIssues: Math.floor(r() * 80), mirrored: name === "craft-docs-archive" ? 412 : 0, syncedAt: name === "craft-docs-archive" ? iso(12 * D) : null, labels: null, merging: null, pushing: null, commenting: null, fixing: null, mainFixing: null, ciApproving: null, statusComments: null, optionalChecks: [], seenChecks: [], pipeline: false as const, canSwitch: false, canManage: false, buildFeatures: [] }));
+  const rest = UNTRACKED.map((name) => ({ name, owner: "DanielPierre2023", tracked: false, openPrs: Math.floor(r() * 30), openIssues: Math.floor(r() * 80), mirrored: name === "craft-docs-archive" ? 412 : 0, syncedAt: name === "craft-docs-archive" ? iso(12 * D) : null, labels: null, merging: null, pushing: null, commenting: null, fixing: null, mainFixing: null, ciApproving: null, statusComments: null, optionalChecks: [], seenChecks: [], pipeline: false as const, canSwitch: false, canManage: false, buildFeatures: [] }));
   return [...tracked, ...rest];
 }
 
@@ -183,13 +183,13 @@ export function createAdminMock(me: User, changed: () => void): AdminApi {
   const repos = buildRepos(me.role);
   const access = structuredClone(ACCESS);
   const setupLinks: GithubSetupLink[] = [
-    { id: "l1", org: "storytold", createdBy: me.login, createdAt: new Date(NOW - 2 * H).toISOString(), expiresAt: new Date(NOW + 7 * D - 2 * H).toISOString() },
+    { id: "l1", org: "DanielPierre2023", createdBy: me.login, createdAt: new Date(NOW - 2 * H).toISOString(), expiresAt: new Date(NOW + 7 * D - 2 * H).toISOString() },
     { id: "l2", org: "glasswing", createdBy: me.login, createdAt: new Date(NOW - 3 * D).toISOString(), expiresAt: new Date(NOW + 4 * D).toISOString() },
   ];
-  /** The allowed owners: glasswing, storytold and harborlight (not installed yet); the app's installation on lumenworks is not allowed. */
+  /** The allowed owners: glasswing, DanielPierre2023 and harborlight (not installed yet); the app's installation on lumenworks is not allowed. */
   const appOwners: { login: string; addedBy: string; addedAt: string }[] = [
     { login: "glasswing", addedBy: me.login, addedAt: new Date(NOW - 5 * D).toISOString() },
-    { login: "storytold", addedBy: me.login, addedAt: new Date(NOW - 5 * D).toISOString() },
+    { login: "DanielPierre2023", addedBy: me.login, addedAt: new Date(NOW - 5 * D).toISOString() },
     { login: "harborlight", addedBy: me.login, addedAt: new Date(NOW - 1 * D).toISOString() },
   ];
   /** The app's owner and owners of tracked repos, which stay allowed. */
@@ -199,16 +199,16 @@ export function createAdminMock(me: User, changed: () => void): AdminApi {
     return r ? `${r.owner} owns the tracked repo ${r.name}` : null;
   };
   const isAllowed = (login: string) => appOwners.some((o) => o.login.toLowerCase() === login.toLowerCase());
-  /** The mock app: registered unless removed (?unregistered shows the registration form), installed on storytold for two repos. */
+  /** The mock app: registered unless removed (?unregistered shows the registration form), installed on DanielPierre2023 for two repos. */
   const appStatus = (): GithubAppStatus => {
     const registered = !appRemoved && (typeof location === "undefined" || !location.search.includes("unregistered"));
     return {
-      configured: registered, identity: githubIdentity, canRegister: true, keysUnreadable: false, defaultName: "AutoCraft", csrf: "mock", authorized: registered ? false : null,
-      app: registered ? { id: "1234567", slug: "autocraft-demo", mention: "autocraft", name: "AutoCraft", installUrl: "https://github.com/apps/autocraft-demo/installations/new", transferUrl: "https://github.com/settings/apps/autocraft-demo/advanced" } : null,
+      configured: registered, identity: githubIdentity, canRegister: true, keysUnreadable: false, defaultName: "ADD Auto", csrf: "mock", authorized: registered ? false : null,
+      app: registered ? { id: "1234567", slug: "add-auto-demo", mention: "add-auto", name: "ADD Auto", installUrl: "https://github.com/apps/add-auto-demo/installations/new", transferUrl: "https://github.com/settings/apps/add-auto-demo/advanced" } : null,
       links: [...setupLinks],
       installations: registered ? [
         { id: 101, owner: "glasswing", type: "Organization" as const, selection: "selected" as const, repos: ["glasswing/photocraft", "glasswing/designcraft", "glasswing/filmcraft"], createdAt: new Date(NOW - 40 * D).toISOString() },
-        { id: 102, owner: "storytold", type: "Organization" as const, selection: "selected" as const, repos: ["storytold/filmcraft", "storytold/designcraft"], createdAt: new Date(NOW - 30 * D).toISOString() },
+        { id: 102, owner: "DanielPierre2023", type: "Organization" as const, selection: "selected" as const, repos: ["DanielPierre2023/filmcraft", "DanielPierre2023/designcraft"], createdAt: new Date(NOW - 30 * D).toISOString() },
         { id: 103, owner: "lumenworks", type: "Organization" as const, selection: "all" as const, repos: ["lumenworks/inkwell", "lumenworks/lantern"], createdAt: new Date(NOW - 2 * H).toISOString() },
       ].map((i) => ({ ...i, allowed: isAllowed(i.owner), protected: keptWhy(i.owner) !== null })) : [],
       allowedOwners: appOwners.map((o) => ({ ...o, kept: keptWhy(o.login) })),
@@ -325,7 +325,7 @@ export function createAdminMock(me: User, changed: () => void): AdminApi {
       },
       async track(name) {
         requireOperator("manage tracked repos");
-        const [owner, bare] = name.includes("/") ? name.split("/") as [string, string] : ["storytold", name];
+        const [owner, bare] = name.includes("/") ? name.split("/") as [string, string] : ["DanielPierre2023", name];
         if (!/^[A-Za-z0-9._-]{1,100}$/.test(bare)) throw new Error("Not a repo name.");
         let r = repos.find((x) => x.name === bare);
         if (r?.tracked) throw new Error(`${name} is already tracked`);
@@ -466,13 +466,13 @@ export function createAdminMock(me: User, changed: () => void): AdminApi {
         const link = { id: `l${setupLinks.length + 10}`, org, createdBy: me.login, createdAt: nowIso(), expiresAt: new Date(NOW + 7 * D).toISOString() };
         setupLinks.unshift(link);
         log("github-app-link-create", org, { id: link.id });
-        return wait({ link, url: "https://autocraft.example/auth/setup/mock-one-time-secret-9f2c4b7a1d" });
+        return wait({ link, url: "https://add-auto.example/auth/setup/mock-one-time-secret-9f2c4b7a1d" });
       },
       async remove() {
         requireOperator("remove the GitHub App");
         appRemoved = true;
-        log("github-app-remove", "autocraft-demo", { slug: "autocraft-demo", owner: "glasswing" });
-        return wait({ settingsUrl: "https://github.com/organizations/glasswing/settings/apps/autocraft-demo" });
+        log("github-app-remove", "add-auto-demo", { slug: "add-auto-demo", owner: "glasswing" });
+        return wait({ settingsUrl: "https://github.com/organizations/glasswing/settings/apps/add-auto-demo" });
       },
       async allowOwner(login) {
         requireOperator("change the allowed owners");

@@ -11,7 +11,7 @@ import { connectDb, type Db } from "./helpers/raw-db.ts";
 
 mkdirSync(SCRATCH, { recursive: true });
 const dir = mkdtempSync(join(SCRATCH, "stream-"));
-process.env.AUTOCRAFT_CHECKOUT_DIR = join(dir, "checkouts");
+process.env.ADD_AUTO_CHECKOUT_DIR = join(dir, "checkouts");
 setWorkspace(async () => []);
 
 async function fresh(): Promise<Db> {

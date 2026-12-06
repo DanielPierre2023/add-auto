@@ -15,7 +15,7 @@ import * as kx from "../src/db/kx.ts";
 
 mkdirSync(SCRATCH, { recursive: true });
 const dir = mkdtempSync(join(SCRATCH, "reference-test-"));
-process.env.AUTOCRAFT_DB = join(dir, "data", "t.db");
+process.env.ADD_AUTO_DB = join(dir, "data", "t.db");
 mkdirSync(join(dir, "data"));
 const db = await openDb();
 await trackRepo(db, "test", "app");

@@ -1,4 +1,4 @@
-// `autocraft-server embed`: embed new and changed tracked items for similar items and
+// `add-auto-server embed`: embed new and changed tracked items for similar items and
 // semantic search.
 import { refreshSnapshot } from "../itemtools/snapshot.ts";
 import { localEmbedder, modelCacheDir, modelName } from "./model.ts";
@@ -6,7 +6,7 @@ import { embedItems } from "./store.ts";
 import { envVar } from "../env.ts";
 import { openDb } from "../db/open.ts";
 
-const USAGE = "usage: autocraft-server embed [--all] [--threads N] [--batch N]";
+const USAGE = "usage: add-auto-server embed [--all] [--threads N] [--batch N]";
 const MAX_THREADS = 8;
 
 function intArg(args: string[], flag: string, def: number): number {

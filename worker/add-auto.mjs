@@ -1,33 +1,33 @@
 #!/usr/bin/env node
 // @ts-check
-// autocraft: the AutoCraft Task Runner. It runs AutoCraft model calls on a maintainer's own machine, under their own harness
+// add-auto: the ADD Auto Task Runner. It runs ADD Auto model calls on a maintainer's own machine, under their own harness
 // subscription. It claims a call, fetches its bundle (prompt, checkouts, MCP servers), runs the harness in a read-only
 // sandbox confined to the task directory, sends heartbeats and submits the reply. Planner, gates, GitHub writes and builds
 // stay on the server.
 //
-// One file, only `node:` imports, Node 22 or later. The dashboard serves it at /worker/autocraft.mjs.
+// One file, only `node:` imports, Node 22 or later. The dashboard serves it at /worker/add-auto.mjs.
 // The harness runs inside bubblewrap on Linux and WSL, inside sandbox-exec on macOS.
 //
-//   autocraft login <server-url> [--label X] [--no-wait] [--answer] [--no-agent]  makes a credential and has it approved on the dashboard
-//   autocraft login --wait                 waits for the approval of a login started with --no-wait (at most 9 minutes)
-//   autocraft login <server-url> --stdin   stores a Task Runner credential given on stdin
-//   autocraft harness claude [--keychain]  a `claude setup-token` token on stdin, or (macOS) Claude Code's own login from the Keychain
-//   autocraft harness claude --config-dir [<dir>]  the login of a Claude config directory, read at each call (Linux)
-//   autocraft harness codex [--device-auth]  logs Codex in to the runner's own CODEX_HOME
-//   autocraft setup [<url>] [--yes]   installs what is missing (bubblewrap, git, tar, AppArmor rule, Claude Code, logins), asking first
-//   autocraft doctor                  checks platform, sandbox, harness, login and server
-//   autocraft update                  replaces this file with the server's current runner
-//   autocraft service install | uninstall | status  runs `work` as a systemd user unit or launchd agent
-//   autocraft runner status | logs | pause | resume | reserve  readiness and plan usage, the service log, pausing, the usage reserve
-//   autocraft queue | calls | settings | repos | fixups ...  the server's tools as commands (MCP over HTTP); `call <tool>` reaches any tool
-//   autocraft work [--parallel N] [--no-auto-update]  claims, runs and submits in a loop; updates itself when the server has a newer runner
-//   autocraft claim                   claims one call; prints its lease id
-//   autocraft run [--detach] [<lease>]  runs a claimed lease (claims one when none is given)
-//   autocraft wait <lease>            waits for a detached run (at most 9 minutes)
-//   autocraft try <bundle.json>       runs a bundle from a file without a server (testing)
-//   autocraft mcp <server> <lease>    stdio-to-HTTP proxy for one of the lease's MCP servers
-//   autocraft tool <server> <tool> [<json>] [<lease>]  one tool call without MCP; prints the result
-//   autocraft migrate                 moves an autocraft-task 1.2.0 install over (directories, credential, binary, service)
+//   add-auto login <server-url> [--label X] [--no-wait] [--answer] [--no-agent]  makes a credential and has it approved on the dashboard
+//   add-auto login --wait                 waits for the approval of a login started with --no-wait (at most 9 minutes)
+//   add-auto login <server-url> --stdin   stores a Task Runner credential given on stdin
+//   add-auto harness claude [--keychain]  a `claude setup-token` token on stdin, or (macOS) Claude Code's own login from the Keychain
+//   add-auto harness claude --config-dir [<dir>]  the login of a Claude config directory, read at each call (Linux)
+//   add-auto harness codex [--device-auth]  logs Codex in to the runner's own CODEX_HOME
+//   add-auto setup [<url>] [--yes]   installs what is missing (bubblewrap, git, tar, AppArmor rule, Claude Code, logins), asking first
+//   add-auto doctor                  checks platform, sandbox, harness, login and server
+//   add-auto update                  replaces this file with the server's current runner
+//   add-auto service install | uninstall | status  runs `work` as a systemd user unit or launchd agent
+//   add-auto runner status | logs | pause | resume | reserve  readiness and plan usage, the service log, pausing, the usage reserve
+//   add-auto queue | calls | settings | repos | fixups ...  the server's tools as commands (MCP over HTTP); `call <tool>` reaches any tool
+//   add-auto work [--parallel N] [--no-auto-update]  claims, runs and submits in a loop; updates itself when the server has a newer runner
+//   add-auto claim                   claims one call; prints its lease id
+//   add-auto run [--detach] [<lease>]  runs a claimed lease (claims one when none is given)
+//   add-auto wait <lease>            waits for a detached run (at most 9 minutes)
+//   add-auto try <bundle.json>       runs a bundle from a file without a server (testing)
+//   add-auto mcp <server> <lease>    stdio-to-HTTP proxy for one of the lease's MCP servers
+//   add-auto tool <server> <tool> [<json>] [<lease>]  one tool call without MCP; prints the result
+//   add-auto migrate                 moves an add-auto-task 1.2.0 install over (directories, credential, binary, service)
 
 import { spawn, spawnSync } from "node:child_process";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
@@ -68,8 +68,8 @@ export const ROUTES = {
   mcp: "/mcp/task",
   loginStart: "/api/remote/login/start",
   loginPoll: "/api/remote/login/poll",
-  helper: "/worker/autocraft.mjs",
-  legacyHelper: "/worker/autocraft-task.mjs",
+  helper: "/worker/add-auto.mjs",
+  legacyHelper: "/worker/add-auto-task.mjs",
 };
 
 /** @typedef {"top" | "mid" | "small"} Tier */
@@ -152,15 +152,15 @@ const capacity = { slots: 1, busy: 0 };
  * @property {{ claude?: { args: string[], agents?: string } }} hints
  */
 /**
- * Test-only: AUTOCRAFT_REMOTE_TIME_SCALE (0.01 to 1, unset = 1) multiplies every time window of the helper, as it does on
+ * Test-only: ADD_AUTO_REMOTE_TIME_SCALE (0.01 to 1, unset = 1) multiplies every time window of the helper, as it does on
  * the server (src/remote/time-scale.ts), so the load rig runs in minutes. The protocol constants below keep their production
  * values; the scale applies where they are used.
  */
 const TIME_SCALE = (() => {
-  const raw = process.env.AUTOCRAFT_REMOTE_TIME_SCALE;
+  const raw = process.env.ADD_AUTO_REMOTE_TIME_SCALE;
   if (raw === undefined || raw === "") return 1;
   const n = Number(raw);
-  if (!Number.isFinite(n) || n < 0.01 || n > 1) throw new Error(`AUTOCRAFT_REMOTE_TIME_SCALE must be a number from 0.01 to 1 (test only), got "${raw}"`);
+  if (!Number.isFinite(n) || n < 0.01 || n > 1) throw new Error(`ADD_AUTO_REMOTE_TIME_SCALE must be a number from 0.01 to 1 (test only), got "${raw}"`);
   return n;
 })();
 /** @param {number} ms @returns {number} */
@@ -305,7 +305,7 @@ export function claudeLoginRoom(creds, now = Date.now()) {
 export const loginTakesCalls = (r) => r === null || r.room >= SHORTEST_CALL_S;
 
 /** Why `--config-dir` does not apply on macOS. */
-const CLAUDE_CONFIG_DIR_MACOS = "on macOS Claude Code keeps its login in the Keychain, not in a config directory: use `autocraft harness claude --keychain`, or store a setup-token";
+const CLAUDE_CONFIG_DIR_MACOS = "on macOS Claude Code keeps its login in the Keychain, not in a config directory: use `add-auto harness claude --keychain`, or store a setup-token";
 
 /**
  * The Claude login the config names, in the `.credentials.json` shape: the Keychain item on macOS with `claudeAuth`
@@ -662,7 +662,7 @@ const kTokens = (n) => (n >= 1000 ? `${Math.round(n / 1000)}k` : String(n));
 
 /** @param {Config} cfg */
 function resolveClaudeBin(cfg) {
-  const given = process.env.AUTOCRAFT_RUNNER_CLAUDE_BIN || process.env.AUTOCRAFT_TASK_CLAUDE_BIN || cfg.claudeBin;
+  const given = process.env.ADD_AUTO_RUNNER_CLAUDE_BIN || process.env.ADD_AUTO_TASK_CLAUDE_BIN || cfg.claudeBin;
   const candidates = given ? [given] : (process.env.PATH ?? "").split(delimiter).filter(Boolean).map((d) => join(d, "claude"));
   for (const c of candidates) {
     try { accessSync(c, constants.X_OK); return realpathSync(c); } catch { /* next */ }
@@ -975,9 +975,9 @@ function serveFileTools(mounts) {
 
 const SANDBOX_CODEX = "/opt/codex/codex";
 const CODEX_HOME_PATH = "/codex-home";
-const CODEX_PROFILE = "autocraft";
-const LEASE_ENV = "AUTOCRAFT_RUNNER_LEASE_SECRET";
-const FILES_ENV = "AUTOCRAFT_RUNNER_FILES_TOKEN";
+const CODEX_PROFILE = "add-auto";
+const LEASE_ENV = "ADD_AUTO_RUNNER_LEASE_SECRET";
+const FILES_ENV = "ADD_AUTO_RUNNER_FILES_TOKEN";
 /** Files Codex reads from CODEX_HOME whatever the flags say. */
 const CODEX_HOME_INSTRUCTIONS = ["AGENTS.md", "AGENTS.override.md", ".env", "config.toml"];
 const THREAD_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -1221,7 +1221,7 @@ export function codexProgress(raw) {
 
 /** The native codex binary: given, or `codex` on PATH; the npm package's launcher script is followed to its vendored binary. @param {Config} cfg */
 function resolveCodexBin(cfg) {
-  const given = process.env.AUTOCRAFT_RUNNER_CODEX_BIN || process.env.AUTOCRAFT_TASK_CODEX_BIN || cfg.codexBin;
+  const given = process.env.ADD_AUTO_RUNNER_CODEX_BIN || process.env.ADD_AUTO_TASK_CODEX_BIN || cfg.codexBin;
   const candidates = given ? [given] : (process.env.PATH ?? "").split(delimiter).filter(Boolean).map((d) => join(d, "codex"));
   const mac = process.platform === "darwin";
   const triple = `${process.arch === "arm64" ? "aarch64" : "x86_64"}-${mac ? "apple-darwin" : "unknown-linux-musl"}`;
@@ -1452,7 +1452,7 @@ function darwinCacheDir() {
   if (!d) throw new Error("getconf DARWIN_USER_CACHE_DIR gave no directory");
   return realpathSync(d);
 }
-/** The directory the slots live in (macOS): <per-user cache>/autocraft-runner. */
+/** The directory the slots live in (macOS): <per-user cache>/add-auto-runner. */
 const slotBase = () => privateDir(join(darwinCacheDir(), RUNNER_DIR));
 /** @param {string} base @param {number} n */
 export const slotRoot = (base, n) => `${base}/slot-${n}`;
@@ -1700,7 +1700,7 @@ function canaryRun() {
     const home = realpathSync(homedir());
     root = scratchSlot(`canary-${process.pid}`);
     writeFileSync(`${root}/slot.txt`, "slot");
-    planted = join(home, `.autocraft-canary-${randomBytes(6).toString("hex")}`);
+    planted = join(home, `.add-auto-canary-${randomBytes(6).toString("hex")}`);
     writeFileSync(planted, "planted", { mode: 0o600 });
     const node = realpathSync(process.execPath);
     const profile = `${root}.sb`;
@@ -1736,7 +1736,7 @@ const ADAPTERS = { claude: claudeAdapter, codex: codexAdapter };
 /**
  * @typedef {object} Config
  * @property {string} [server]
- * @property {string} [agentToken]  the agent token of autocraft-task 1.2.0, read until the migration moves it into credentials.json
+ * @property {string} [agentToken]  the agent token of add-auto-task 1.2.0, read until the migration moves it into credentials.json
  * @property {HarnessId} [harness]
  * @property {string} [claudeToken]  a `claude setup-token` token
  * @property {string} [claudeConfigDir]  a Claude config directory whose login the helper uses instead (read only, never mounted; Linux: on macOS Claude Code keeps its login in the Keychain)
@@ -1751,10 +1751,10 @@ const ADAPTERS = { claude: claudeAdapter, codex: codexAdapter };
  * @property {boolean} [autoUpdate]  false: `work` never replaces this file by itself (default true)
  */
 
-/** The runner's directory name under the config and cache directories. Not `autocraft`: a machine running the server keeps its data there. */
-const RUNNER_DIR = "autocraft-runner";
-/** The directory name of autocraft-task up to 1.2.0, which `migrateLegacy` moves over. */
-const LEGACY_DIR = "autocraft-task";
+/** The runner's directory name under the config and cache directories. Not `add-auto`: a machine running the server keeps its data there. */
+const RUNNER_DIR = "add-auto-runner";
+/** The directory name of add-auto-task up to 1.2.0, which `migrateLegacy` moves over. */
+const LEGACY_DIR = "add-auto-task";
 const xdgConfig = () => process.env.XDG_CONFIG_HOME || join(homedir(), ".config");
 const xdgCache = () => process.env.XDG_CACHE_HOME || join(homedir(), ".cache");
 const legacyConfigDir = () => join(xdgConfig(), LEGACY_DIR);
@@ -1807,7 +1807,7 @@ const saveConfig = (c) => writePrivate(join(configDir(), "config.json"), c);
 
 /**
  * The runner's credential, in a file apart from config.json so a pasted config leaks nothing. The top level holds an
- * approved credential; `pending` a login waiting for its approval (`autocraft login`), which replaces it once approved.
+ * approved credential; `pending` a login waiting for its approval (`add-auto login`), which replaces it once approved.
  * @typedef {object} Credentials
  * @property {string} [server]
  * @property {string} [credential]
@@ -2238,7 +2238,7 @@ export function quotaReadiness({ pause, park, verdict, readingAt, now = Date.now
   if (pause && pause.until !== null && now >= pause.until) { dropPause = true; pause = null; }
   if (park && (park.until !== null ? now >= park.until : verdict.ok && readingAt !== null && readingAt > park.at)) { dropPark = true; park = null; }
   const drops = { ...(dropPause && { dropPause }), ...(dropPark && { dropPark }) };
-  if (pause) return { readiness: "paused", until: pause.until, reason: pause.until === null ? "by the user, until `autocraft runner resume`" : "by the user, until the plan window resets", ...drops };
+  if (pause) return { readiness: "paused", until: pause.until, reason: pause.until === null ? "by the user, until `add-auto runner resume`" : "by the user, until the plan window resets", ...drops };
   if (park) return { readiness: "quota-held", until: park.until, reason: park.reason, ...drops };
   if (!verdict.ok) return { readiness: "quota-held", until: verdict.until, reason: verdict.reason, ...drops };
   return { readiness: "ready", until: null, ...drops };
@@ -2325,7 +2325,7 @@ async function claudeQuota(token, models) {
   let res;
   try {
     res = await fetch("https://api.anthropic.com/api/oauth/usage", {
-      headers: { Authorization: `Bearer ${token}`, "anthropic-beta": "oauth-2025-04-20", "Content-Type": "application/json", "User-Agent": `autocraft/${HELPER_VERSION}` },
+      headers: { Authorization: `Bearer ${token}`, "anthropic-beta": "oauth-2025-04-20", "Content-Type": "application/json", "User-Agent": `add-auto/${HELPER_VERSION}` },
       signal: AbortSignal.timeout(15_000),
     });
   } catch (e) {
@@ -2384,7 +2384,7 @@ async function codexQuota(bin, home, models) {
           }
         }
       });
-      send({ id: 1, method: "initialize", params: { clientInfo: { name: "autocraft", title: null, version: HELPER_VERSION } } });
+      send({ id: 1, method: "initialize", params: { clientInfo: { name: "add-auto", title: null, version: HELPER_VERSION } } });
     });
     const r = /** @type {{ error?: string, result?: unknown }} */ (result);
     return r.error ? { reading: { at: now, error: r.error } } : { reading: parseCodexRateLimits(r.result, models, now), raw: r.result };
@@ -2612,7 +2612,7 @@ async function checkReady(cfg, opt = {}) {
     let canary = null;
     try { requireCanary(); } catch (e) { canary = msg(e); }
     if (!d.bin || !d.version) st = { ...base, readiness: "harness-missing", until: null, reason: `${adapter.id} not found or not runnable` };
-    else if (!d.loggedIn) st = { ...base, readiness: "harness-missing", until: null, reason: `no ${adapter.id} login: run \`autocraft harness ${adapter.id}\`` };
+    else if (!d.loggedIn) st = { ...base, readiness: "harness-missing", until: null, reason: `no ${adapter.id} login: run \`add-auto harness ${adapter.id}\`` };
     else if (old) st = { ...base, readiness: "harness-missing", until: null, reason: old };
     else if (!Object.keys(models).length) st = { ...base, readiness: "harness-missing", until: null, reason: `no model is set for any tier ("tiers" in ${join(configDir(), "config.json")})` };
     else if (canary) st = { ...base, readiness: "sandbox-failed", until: null, reason: canary.split("\n")[0] ?? canary };
@@ -2660,14 +2660,14 @@ let lastError = null;
 function noteError(text, source) {
   const first = source === "server" && lastError?.source !== "server";
   lastError = { text: redact(text).replace(/\s+/g, " ").trim().slice(0, 300), at: new Date().toISOString(), source };
-  if (first) console.error(`autocraft: the server is not answering: ${lastError.text}`);
+  if (first) console.error(`add-auto: the server is not answering: ${lastError.text}`);
 }
 
 /** @param {"server" | "call"} source */
 function clearError(source) {
   if (lastError?.source !== source) return;
   lastError = null;
-  if (source === "server") console.error("autocraft: the server answers again");
+  if (source === "server") console.error("add-auto: the server answers again");
 }
 
 /** The error as the status body carries it. */
@@ -2902,7 +2902,7 @@ async function gitTree(m) {
     if (!(await has())) throw new Error(`could not fetch ${m.owner}/${m.repo}@${m.sha.slice(0, 12)}: ${bySha.stderr.trim().slice(0, 200)}`);
     // Each fetch adds a pack; `gc --auto` packs them once enough piled up, checked at most once a day per repo. It runs in the
     // foreground: detached, it would outlive the lock and rewrite `shallow` under the next fetch.
-    const stamp = join(bare, "autocraft-gc");
+    const stamp = join(bare, "add-auto-gc");
     let gcAt = 0;
     try { gcAt = statSync(stamp).mtimeMs; } catch { /* never */ }
     if (Date.now() - gcAt > GC_EVERY_MS) { await run("git", ["-C", bare, "-c", "gc.autoDetach=false", "gc", "--auto", "--quiet"]); writeFileSync(stamp, ""); }
@@ -2962,7 +2962,7 @@ async function prepareMounts(server, secret, b, taskDir, signal) {
 /** Why model calls can't run here, or null. */
 function platformProblem() {
   if (process.platform === "darwin") return existsSync(SANDBOX_EXEC) ? null : `sandbox-exec is missing (${SANDBOX_EXEC})`;
-  if (process.platform !== "linux") return "autocraft runs model calls only on Linux, WSL and macOS: it confines the harness with bubblewrap or sandbox-exec.";
+  if (process.platform !== "linux") return "add-auto runs model calls only on Linux, WSL and macOS: it confines the harness with bubblewrap or sandbox-exec.";
   if (!existsSync(BWRAP)) return `bubblewrap is missing (${BWRAP}); install the bubblewrap package.`;
   return null;
 }
@@ -2979,8 +2979,8 @@ function needLogin(cfg) {
   const agentToken = credentialOf(cfg);
   if (cfg.server && agentToken) return { server: cfg.server, agentToken };
   const p = loadCredentials().pending;
-  if (p?.verifyUrl) throw new Error(`the login waits for approval at ${p.verifyUrl} (code ${p.userCode}): approve it there, then \`autocraft login --wait\``);
-  throw new Error("not logged in: run `autocraft login <server-url>`");
+  if (p?.verifyUrl) throw new Error(`the login waits for approval at ${p.verifyUrl} (code ${p.userCode}): approve it there, then \`add-auto login --wait\``);
+  throw new Error("not logged in: run `add-auto login <server-url>`");
 }
 
 // ---------------------------------------------------------------------------
@@ -3520,7 +3520,7 @@ const newCredential = () => `acrun_${randomBytes(32).toString("base64url")}`;
 export const credentialHash = (c) => createHash("sha256").update(c).digest("hex");
 
 /** The error of a login route that a server from before Task Runner logins does not have. @param {string} server */
-const loginMissing = (server) => new Error(`${server} does not offer Task Runner logins yet (its AutoCraft is older): store a credential from its Connect page with \`autocraft login ${server} --stdin\``);
+const loginMissing = (server) => new Error(`${server} does not offer Task Runner logins yet (its ADD Auto is older): store a credential from its Connect page with \`add-auto login ${server} --stdin\``);
 
 /**
  * `login <server-url> [--label X] [--no-wait]`: makes a credential, keeps it, and asks the server to have it approved;
@@ -3532,12 +3532,12 @@ async function cmdLogin(argv) {
   const flags = new Set(argv.filter((a) => a.startsWith("--")));
   const label = argValues(argv, "--label")[0];
   const url = argv.find((a, i) => !a.startsWith("--") && argv[i - 1] !== "--label");
-  const usage = "usage: autocraft login <server-url> [--label <name>] [--no-wait] [--answer] [--no-agent] | login --wait | login <server-url> --stdin";
+  const usage = "usage: add-auto login <server-url> [--label <name>] [--no-wait] [--answer] [--no-agent] | login --wait | login <server-url> --stdin";
   for (const f of flags) if (!["--label", "--no-wait", "--wait", "--stdin", "--answer", "--no-agent"].includes(f)) throw new Error(usage);
   if (flags.has("--wait")) {
     if (url || flags.has("--stdin") || flags.has("--no-wait")) throw new Error(usage);
     const p = loadCredentials().pending;
-    if (!p) throw new Error("no login waits for approval: run `autocraft login <server-url>`");
+    if (!p) throw new Error("no login waits for approval: run `add-auto login <server-url>`");
     return awaitApproval(p, Date.now() + WAIT_MS);
   }
   if (!url) throw new Error(usage);
@@ -3568,7 +3568,7 @@ async function cmdLogin(argv) {
   saveCredentials({ ...loadCredentials(), pending: p });
   console.log(`To add this Task Runner, open ${r.verifyUrl}`);
   console.log(`and check that it shows the code ${r.userCode} (valid for ${Math.round(r.expiresIn / 60)} minutes).`);
-  if (flags.has("--no-wait")) { console.log("then run: autocraft login --wait"); return 0; }
+  if (flags.has("--no-wait")) { console.log("then run: add-auto login --wait"); return 0; }
   return awaitApproval(p, p.expiresAt ?? Date.now() + WAIT_MS);
 }
 
@@ -3605,7 +3605,7 @@ async function awaitApproval(p, until) {
     if (r && r.state !== "pending") return loginEnded(p, r.state);
     if (Date.now() + wait >= until) {
       if (p.expiresAt !== undefined && Date.now() + wait >= p.expiresAt) return loginEnded(p, "expired");
-      console.log(`still waiting for approval at ${p.verifyUrl}; wait again: autocraft login --wait`);
+      console.log(`still waiting for approval at ${p.verifyUrl}; wait again: add-auto login --wait`);
       return 3;
     }
     await sleep(wait);
@@ -3616,7 +3616,7 @@ async function awaitApproval(p, until) {
 function loginEnded(p, state) {
   const c = loadCredentials();
   if (c.pending?.credential === p.credential) { const { pending: _p, ...rest } = c; saveCredentials(rest); }
-  console.log(`the login was ${state === "denied" ? "denied" : "not approved in time"}; start a new one: autocraft login ${p.server}`);
+  console.log(`the login was ${state === "denied" ? "denied" : "not approved in time"}; start a new one: add-auto login ${p.server}`);
   return 1;
 }
 
@@ -3624,7 +3624,7 @@ function loginEnded(p, state) {
 async function cmdHarness(argv) {
   const id = argv[0];
   if (id === "codex") return codexLogin(argv.slice(1));
-  if (id !== "claude") throw new Error("usage: autocraft harness claude [--keychain]  (a `claude setup-token` token on stdin)\n       autocraft harness claude --config-dir [<dir>]\n       autocraft harness codex [--device-auth]");
+  if (id !== "claude") throw new Error("usage: add-auto harness claude [--keychain]  (a `claude setup-token` token on stdin)\n       add-auto harness claude --config-dir [<dir>]\n       add-auto harness codex [--device-auth]");
   const { claudeToken: _t, claudeConfigDir: _d, claudeAuth: _a, claudeKeychain: _k, ...rest } = loadConfig();
   if (argv.includes("--keychain")) {
     // macOS: the access token of the user's own Claude Code login, read from the Keychain before each call.
@@ -3725,7 +3725,7 @@ async function runOrDetach(cfg, id, detach, slotHeld) {
     closeSync(log);
     writeStatus(id, { state: "running", line: `running: ${lease.title}`, pid: child.pid, at: Date.now() });
     child.unref();
-    console.log(`started lease ${id}: ${lease.title}; wait with: autocraft wait ${id}`);
+    console.log(`started lease ${id}: ${lease.title}; wait with: add-auto wait ${id}`);
     return 0;
   }
   const ac = new AbortController();
@@ -3745,7 +3745,7 @@ async function cmdWait(argv) {
     if (!s) { console.log(`no run of lease ${id} on this machine`); return 1; }
     if (s.state !== "running") { console.log(s.line); return s.state === "submitted" ? 0 : 1; }
     if (s.pid && !alive(s.pid)) { console.log(`failed: the helper process of lease ${id} stopped`); return 1; }
-    if (Date.now() >= until) { console.log(`${s.line}; still running, wait again: autocraft wait ${id}`); return 3; }
+    if (Date.now() >= until) { console.log(`${s.line}; still running, wait again: add-auto wait ${id}`); return 3; }
     await sleep(1000);
   }
 }
@@ -3857,7 +3857,7 @@ function parallelOf(argv) {
 async function cmdWork(argv) {
   const n = parallelOf(argv);
   if (migrateAtStart()) {
-    // This process started the autocraft service and asked its own (old) service to stop: it claims nothing meanwhile.
+    // This process started the add-auto service and asked its own (old) service to stop: it claims nothing meanwhile.
     console.log(`waiting for the ${LEGACY_SERVICE} service to stop; the ${SERVICE_NAME} service takes over`);
     const stoppedBy = await new Promise((done) => {
       const t = setTimeout(() => done(null), SWITCH_STOP_WAIT_MS);
@@ -3898,7 +3898,7 @@ async function cmdWork(argv) {
     if (hint !== undefined && compareVersions(hint, HELPER_VERSION) <= 0) return;
     if (hint !== undefined && selfUpdateDecision({ current: HELPER_VERSION, served: hint, inGit: gitInstall, enabled: autoUpdate }) === "available") {
       const why = gitInstall ? "this install is a git checkout: update it with git" : "automatic updates are off";
-      if (updateSaid !== hint) { updateSaid = hint; console.log(`autocraft ${hint} is available (running ${HELPER_VERSION}); ${why}, or run: ${UPDATE_COMMAND}`); }
+      if (updateSaid !== hint) { updateSaid = hint; console.log(`add-auto ${hint} is available (running ${HELPER_VERSION}); ${why}, or run: ${UPDATE_COMMAND}`); }
       updateHelperStatus((s) => ({ ...s, updateAvailable: { version: hint, at: Date.now(), reason: why } }));
       return;
     }
@@ -3915,7 +3915,7 @@ async function cmdWork(argv) {
       const staged = stageHelper(got.text);
       updateFailures = 0;
       updateHelperStatus((s) => ({ ...s, updateAvailable: { version: got.version, at: Date.now(), reason: "updating after the running calls finish" } }));
-      console.log(`autocraft ${got.version} is available (running ${HELPER_VERSION}): not claiming; running calls finish, then it updates and restarts`);
+      console.log(`add-auto ${got.version} is available (running ${HELPER_VERSION}): not claiming; running calls finish, then it updates and restarts`);
       updating = { version: got.version, staged };
       wake.abort();
     } catch (e) {
@@ -3977,12 +3977,12 @@ async function cmdWork(argv) {
         if (e instanceof HttpError && e.status === 409) void checkUpdate(undefined);
         blockedRun = e instanceof ProxyBlocked ? blockedRun + 1 : 0;
         if (blockedRun >= 10) {
-          if (blockedRun === 10) console.log("the server's replies are blocked by a proxy, or the credential was revoked; run autocraft login if this persists");
+          if (blockedRun === 10) console.log("the server's replies are blocked by a proxy, or the credential was revoked; run add-auto login if this persists");
           await pause(REVOKED_RETRY_MS); continue;
         }
         if (e instanceof HttpError && !(e instanceof ProxyBlocked) && (e.status === 401 || e.status === 403)) {
           // A revoked or expired credential: the process stays up (no restart loop of its service) and looks again now and then.
-          const line = `credential revoked or expired (${msg(e)}); run \`autocraft login <server-url>\``;
+          const line = `credential revoked or expired (${msg(e)}); run \`add-auto login <server-url>\``;
           if (line !== heldSaid) { console.log(`not claiming: ${line}; checking again every ${Math.round(REVOKED_RETRY_MS / 60_000)} min`); heldSaid = line; idleSaid = ""; }
           await pause(REVOKED_RETRY_MS); continue;
         }
@@ -4047,7 +4047,7 @@ async function cmdWork(argv) {
     const status = installStaged(staged);
     updateHelperStatus(({ updateAvailable: _u, ...s }) => ({ ...s, update: { at: Date.now(), from: HELPER_VERSION, to: version } }));
     const supervised = process.platform === "darwin" ? process.env.XPC_SERVICE_NAME === SERVICE_NAME : !!process.env.INVOCATION_ID;
-    console.log(`autocraft updated from ${HELPER_VERSION} to ${version}; ${supervised ? "restarting" : "start `autocraft work` again"}`);
+    console.log(`add-auto updated from ${HELPER_VERSION} to ${version}; ${supervised ? "restarting" : "start `add-auto work` again"}`);
     return status;
   }
   if (updating) rmSync(updating.staged, { force: true });
@@ -4068,7 +4068,7 @@ async function cmdStatus() {
   console.log(`reserve kept free: 5-hour ${st.reserve.fiveHour}%, weekly ${st.reserve.weekly}% (server ${server ? `${server.fiveHour}%/${server.weekly}%` : "not heard yet, default 20%/20%"}${cfg.reserve ? `, local ${cfg.reserve.fiveHour}%/${cfg.reserve.weekly}%` : ""})`);
   if (s.update) console.log(`updated from ${s.update.from} to ${s.update.to} at ${clock(s.update.at)}`);
   if (s.updateAvailable) console.log(`update to ${s.updateAvailable.version} pending: ${s.updateAvailable.reason}`);
-  if (c.pause) console.log(`paused ${c.pause.until === null ? "until `autocraft runner resume`" : `until ${clock(c.pause.until)}`}`);
+  if (c.pause) console.log(`paused ${c.pause.until === null ? "until `add-auto runner resume`" : `until ${clock(c.pause.until)}`}`);
   if (c.park) console.log(`held after a refusal ${c.park.until === null ? "until a usage reading shows headroom" : `until ${clock(c.park.until)}`}: ${c.park.reason}`);
   console.log(`status file: ${helperStatusFile()}`);
   return st.readiness === "ready" ? 0 : 3;
@@ -4083,7 +4083,7 @@ async function cmdPause() {
   const until = st.readiness === "quota-held" && st.until !== null ? st.until : st.readiness === "paused" ? (readControl().pause?.until ?? null) : fiveHour ?? null;
   writeControl({ ...readControl(), pause: { until, at: Date.now() } });
   await checkReady(cfg);
-  console.log(until === null ? "paused until `autocraft runner resume` (no reset time is known)" : `paused until ${clock(until)}, or \`autocraft runner resume\``);
+  console.log(until === null ? "paused until `add-auto runner resume` (no reset time is known)" : `paused until ${clock(until)}, or \`add-auto runner resume\``);
 }
 
 /** Ends a pause, a hold after a provider's refusal, and a `work` process's hold; the usage still decides. */
@@ -4097,11 +4097,11 @@ async function cmdResume() {
 
 /** @param {string[]} argv */
 async function cmdConfig(argv) {
-  if (argv[0] !== "reserve") throw new UsageError("usage: autocraft runner reserve <5h> <weekly> | off");
+  if (argv[0] !== "reserve") throw new UsageError("usage: add-auto runner reserve <5h> <weekly> | off");
   const { reserve: _r, ...rest } = loadConfig();
   if (argv[1] === "off") { saveConfig(rest); console.log("the server's reserve applies"); return; }
   const n = argv.slice(1, 3).map((v) => (/^\d{1,3}$/.test(v ?? "") ? Number(v) : NaN));
-  if (n.length !== 2 || !n.every((v) => v >= 0 && v <= 100)) throw new UsageError("usage: autocraft runner reserve <5h> <weekly>  (percent of each window kept free, 0 to 100), or off");
+  if (n.length !== 2 || !n.every((v) => v >= 0 && v <= 100)) throw new UsageError("usage: add-auto runner reserve <5h> <weekly>  (percent of each window kept free, 0 to 100), or off");
   const local = { fiveHour: /** @type {number} */ (n[0]), weekly: /** @type {number} */ (n[1]) };
   saveConfig({ ...rest, reserve: local });
   const server = readHelperStatus().serverReserve;
@@ -4118,7 +4118,7 @@ async function cmdConfig(argv) {
 async function cmdTry(argv) {
   const i = argv.indexOf("--slot");
   const file = argv.find((a, k) => !a.startsWith("--") && argv[k - 1] !== "--slot");
-  if (!file) throw new Error("usage: autocraft try <bundle.json> [--slot N]");
+  if (!file) throw new Error("usage: add-auto try <bundle.json> [--slot N]");
   const problem = platformProblem();
   if (problem) throw new Error(problem);
   requireCanary();
@@ -4162,7 +4162,7 @@ async function cmdDoctor() {
   const problem = platformProblem();
   const mac = process.platform === "darwin";
   check(!problem, problem ?? (mac ? `platform darwin, sandbox-exec at ${SANDBOX_EXEC}` : `platform ${process.platform}, bubblewrap at ${BWRAP}`));
-  if (problem) { console.log("`autocraft setup` offers to install what is missing."); return 1; }
+  if (problem) { console.log("`add-auto setup` offers to install what is missing."); return 1; }
   if (mac) {
     canaryResult = macCanary();
     check(canaryResult.ok, canaryResult.ok ? `the sandbox canary passed; slot 0 is ${slotRoot(slotBase(), 0)}` : "the sandbox canary failed: no call will be claimed");
@@ -4188,7 +4188,7 @@ async function cmdDoctor() {
     check(!!k && (left === null || left > 0), k ? `claude login from the Keychain (${item.service}), access token ${left === null ? "without an expiry" : left > 0 ? `valid for ${left} min` : "expired: use Claude Code once to refresh it"}` : `no Claude login in the Keychain item "${item.service}" (account ${item.account}): sign in to Claude Code, or store a setup-token`);
   } else if (adapter.id === "claude" && cfg.claudeConfigDir && mac) check(false, CLAUDE_CONFIG_DIR_MACOS);
   else {
-    check(d.loggedIn, d.loggedIn ? `${adapter.id} login stored` : `no ${adapter.id} login: run \`autocraft harness ${adapter.id}\``);
+    check(d.loggedIn, d.loggedIn ? `${adapter.id} login stored` : `no ${adapter.id} login: run \`add-auto harness ${adapter.id}\``);
     if (adapter.id === "claude" && cfg.claudeConfigDir && d.loggedIn) {
       const t = claudeLoginToken(readClaudeCredentials(cfg.claudeConfigDir), 0);
       check("token" in t, "token" in t ? `uses the Claude login in ${cfg.claudeConfigDir}` : t.problem);
@@ -4196,10 +4196,10 @@ async function cmdDoctor() {
   }
   if (adapter.id === "codex" && d.bin && d.loggedIn) {
     const r = spawnSync(d.bin, ["login", "status"], { encoding: "utf8", timeout: 30_000, env: { PATH: process.env.PATH ?? "/usr/bin", HOME: homedir(), CODEX_HOME: codexHome() } });
-    check(r.status === 0, r.status === 0 ? `codex: ${(r.stderr || r.stdout).trim().split("\n")[0]}` : "codex login status: not logged in; run `autocraft harness codex`");
+    check(r.status === 0, r.status === 0 ? `codex: ${(r.stderr || r.stdout).trim().split("\n")[0]}` : "codex login status: not logged in; run `add-auto harness codex`");
   }
   const token = credentialOf(cfg);
-  check(!!cfg.server && !!token, cfg.server ? `server ${cfg.server}${token ? ", credential stored" : ", no credential: run `autocraft login <server-url>`"}` : "not logged in: run `autocraft login <server-url>`");
+  check(!!cfg.server && !!token, cfg.server ? `server ${cfg.server}${token ? ", credential stored" : ", no credential: run `add-auto login <server-url>`"}` : "not logged in: run `add-auto login <server-url>`");
   if (cfg.server) {
     try {
       const res = await fetch(`${cfg.server}${ROUTES.helper}`, { method: "HEAD", signal: AbortSignal.timeout(15_000) });
@@ -4209,7 +4209,7 @@ async function cmdDoctor() {
   const tiers = Object.entries({ ...adapter.defaultTiers, ...cfg.tiers });
   check(tiers.length > 0, tiers.length ? `tiers: ${tiers.map(([t, m]) => `${t}=${m}`).join(", ")}` : `no tiers set: add "tiers" with ${adapter.id} model ids to the config`);
   if (!mac && existsSync(systemdUnitFile(SERVICE_NAME)) && lingerOff()) console.log(`warn ${LINGER_HINT}`);
-  if (bad) console.log("`autocraft setup` offers to install what is missing.");
+  if (bad) console.log("`add-auto setup` offers to install what is missing.");
   return bad ? 1 : 0;
 }
 
@@ -4300,7 +4300,7 @@ export function setupSteps(f) {
   /** @type {SetupStep[]} */
   const out = [];
   const linux = f.platform === "linux", mac = f.platform === "darwin";
-  if (!linux && !mac) return [{ id: "platform", problem: `${f.platform} cannot run calls: the harness runs in bubblewrap or sandbox-exec`, fix: "Install and run autocraft inside WSL (Ubuntu) on Windows, or on Linux or macOS." }];
+  if (!linux && !mac) return [{ id: "platform", problem: `${f.platform} cannot run calls: the harness runs in bubblewrap or sandbox-exec`, fix: "Install and run add-auto inside WSL (Ubuntu) on Windows, or on Linux or macOS." }];
   const sudo = f.root ? "" : "sudo ";
   if (f.missing.length) {
     const what = f.missing.join(", ");
@@ -4341,7 +4341,7 @@ export function setupSteps(f) {
   if (!f.loggedIn) {
     const other = f.server && f.loggedInTo && f.loggedInTo !== f.server;
     if (f.server) out.push({ id: "login", problem: other ? `logged in to ${f.loggedInTo}, not to ${f.server}` : "not logged in to a dashboard", fix: `Log in to ${f.server}${other ? ` (this replaces the login to ${f.loggedInTo})` : ""}, then approve the code on its Connect page.`, cmd: `${f.me} login ${shq(f.server)}` });
-    else out.push({ id: "login", problem: "not logged in to a dashboard", fix: "Run `autocraft setup <dashboard URL>`, or `autocraft login <dashboard URL>`." });
+    else out.push({ id: "login", problem: "not logged in to a dashboard", fix: "Run `add-auto setup <dashboard URL>`, or `add-auto login <dashboard URL>`." });
   }
   return out;
 }
@@ -4444,7 +4444,7 @@ async function confirm(q, dflt) {
  * @param {string[]} argv
  */
 async function cmdSetup(argv) {
-  const usage = "usage: autocraft setup [<dashboard URL>] [--yes]";
+  const usage = "usage: add-auto setup [<dashboard URL>] [--yes]";
   for (const a of argv) if (a.startsWith("-") && a !== "--yes" && a !== "-y") throw new UsageError(usage);
   const urls = argv.filter((a) => !a.startsWith("-"));
   if (urls.length > 1) throw new UsageError(usage);
@@ -4471,8 +4471,8 @@ async function cmdSetup(argv) {
     if (r.status !== 0) console.log(`  that ended with exit code ${r.status ?? r.signal}`);
   }
   if (!listed) console.log("nothing is missing");
-  else if (!yes && !ask) console.log("\nNo terminal to ask on: run the commands above yourself, or `autocraft setup --yes` to run them.");
-  if (!pathHad) console.log(`\nnote: ${local} is not on your PATH; add it in your shell's profile (for example: echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc) so autocraft and claude are found.`);
+  else if (!yes && !ask) console.log("\nNo terminal to ask on: run the commands above yourself, or `add-auto setup --yes` to run them.");
+  if (!pathHad) console.log(`\nnote: ${local} is not on your PATH; add it in your shell's profile (for example: echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc) so add-auto and claude are found.`);
   console.log("");
   return cmdDoctor();
 }
@@ -4492,12 +4492,12 @@ function macVersion(adapter, bin) {
 
 /**
  * Proxies stdio MCP (one JSON-RPC message per line) to the lease's streamable HTTP server `name`.
- * The secret comes from the lease store, or from AUTOCRAFT_RUNNER_LEASE_SECRET and AUTOCRAFT_RUNNER_SERVER inside a sandbox.
+ * The secret comes from the lease store, or from ADD_AUTO_RUNNER_LEASE_SECRET and ADD_AUTO_RUNNER_SERVER inside a sandbox.
  * @param {string[]} argv
  */
 async function cmdMcp(argv) {
   const [name, id] = argv;
-  if (!name || !NAME.test(name) || !id) throw new Error("usage: autocraft mcp <server-name> <lease>");
+  if (!name || !NAME.test(name) || !id) throw new Error("usage: add-auto mcp <server-name> <lease>");
   const { secret, server } = leaseAccess(id);
   const url = `${server}${ROUTES.mcp}/${name}`;
   let session = "", version = "";
@@ -4541,7 +4541,7 @@ async function cmdMcp(argv) {
       }
     } catch (e) {
       const why = once && !(e instanceof Gone) && !notRun(e) ? msg(mayHaveRun(e)) : msg(e);
-      if (m && m.id !== undefined && m.method) out({ jsonrpc: "2.0", id: m.id, error: { code: -32000, message: `autocraft proxy: ${why}` } });
+      if (m && m.id !== undefined && m.method) out({ jsonrpc: "2.0", id: m.id, error: { code: -32000, message: `add-auto proxy: ${why}` } });
     }
   };
   for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
@@ -4554,14 +4554,14 @@ async function cmdMcp(argv) {
 }
 
 /**
- * The secret and server of a lease: from the lease store, or from AUTOCRAFT_RUNNER_LEASE_SECRET and AUTOCRAFT_RUNNER_SERVER inside a sandbox.
+ * The secret and server of a lease: from the lease store, or from ADD_AUTO_RUNNER_LEASE_SECRET and ADD_AUTO_RUNNER_SERVER inside a sandbox.
  * @param {string | undefined} id
  */
 function leaseAccess(id) {
   const lease = id === undefined ? null : readLease(leaseId(id));
-  const secret = lease?.secret ?? process.env.AUTOCRAFT_RUNNER_LEASE_SECRET;
-  const server = lease?.server ?? process.env.AUTOCRAFT_RUNNER_SERVER ?? loadConfig().server;
-  if (!secret || !server) throw new Error(id === undefined ? "no lease: give its id or set AUTOCRAFT_RUNNER_LEASE_SECRET" : `no lease ${id} on this machine`);
+  const secret = lease?.secret ?? process.env.ADD_AUTO_RUNNER_LEASE_SECRET;
+  const server = lease?.server ?? process.env.ADD_AUTO_RUNNER_SERVER ?? loadConfig().server;
+  if (!secret || !server) throw new Error(id === undefined ? "no lease: give its id or set ADD_AUTO_RUNNER_LEASE_SECRET" : `no lease ${id} on this machine`);
   secretsInUse.add(secret);
   return { secret: /** @type {string} */ (secret), server: /** @type {string} */ (server) };
 }
@@ -4573,7 +4573,7 @@ function leaseAccess(id) {
  */
 async function cmdTool(argv) {
   const [name, tool, json, id] = argv;
-  if (!name || !NAME.test(name) || !tool || !/^[a-z][a-z0-9_]{0,60}$/.test(tool)) throw new Error("usage: autocraft tool <server-name> <tool> [<json arguments>] [<lease>]");
+  if (!name || !NAME.test(name) || !tool || !/^[a-z][a-z0-9_]{0,60}$/.test(tool)) throw new Error("usage: add-auto tool <server-name> <tool> [<json arguments>] [<lease>]");
   let args;
   try { args = JSON.parse(json ?? "{}"); } catch { throw new Error("the tool arguments must be JSON"); }
   const { secret, server } = leaseAccess(id);
@@ -4605,7 +4605,7 @@ export function contentText(content) {
 // ---------------------------------------------------------------------------
 // Service: `work` under the user's own service manager, started at login and restarted whenever it ends. No root.
 
-const SERVICE_NAME = "autocraft";
+const SERVICE_NAME = "add-auto";
 /** Passed on to the service when set: PATH finds git, tar and the harness; the others name the helper's and Claude's directories. */
 const SERVICE_ENV = ["PATH", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "CLAUDE_CONFIG_DIR"];
 
@@ -4618,7 +4618,7 @@ export function systemdUnit(s) {
   const q = (/** @type {string} */ v) => `"${v.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/%/g, "%%")}"`;
   return [
     "[Unit]",
-    "Description=AutoCraft Task Runner (autocraft work)",
+    "Description=ADD Auto Task Runner (add-auto work)",
     "",
     "[Service]",
     `ExecStart=${s.argv.map((a) => q(a).replace(/\$/g, "$$$$")).join(" ")}`,
@@ -4698,7 +4698,7 @@ async function cmdService(argv) {
       must("systemctl", ["--user", "enable", SERVICE_NAME]);
       must("systemctl", ["--user", "restart", SERVICE_NAME]);
     }
-    // The service of autocraft-task up to 1.2.0 would run a second `work` beside this one.
+    // The service of add-auto-task up to 1.2.0 would run a second `work` beside this one.
     const legacy = mac ? launchdPlistFile(LEGACY_SERVICE) : systemdUnitFile(LEGACY_SERVICE);
     if (existsSync(legacy)) {
       if (mac) sys("/bin/launchctl", ["bootout", `gui/${userInfo().uid}/${LEGACY_SERVICE}`]);
@@ -4707,7 +4707,7 @@ async function cmdService(argv) {
       if (!mac) sys("systemctl", ["--user", "daemon-reload"]);
       console.log(`removed the ${LEGACY_SERVICE} service`);
     }
-    console.log(`installed ${file}: \`autocraft ${run.slice(2).join(" ")}\` runs ${mac ? "at login" : "with your user session"} and restarts whenever it ends`);
+    console.log(`installed ${file}: \`add-auto ${run.slice(2).join(" ")}\` runs ${mac ? "at login" : "with your user session"} and restarts whenever it ends`);
     console.log(logLine);
     if (!mac && lingerOff()) console.log(LINGER_HINT);
     return 0;
@@ -4722,21 +4722,21 @@ async function cmdService(argv) {
     return 0;
   }
   if (action === "status") {
-    if (!existsSync(file)) { console.log("no service installed: autocraft service install [--parallel N]"); return 3; }
+    if (!existsSync(file)) { console.log("no service installed: add-auto service install [--parallel N]"); return 3; }
     const r = mac ? sys("/bin/launchctl", ["print", job]) : sys("systemctl", ["--user", "status", SERVICE_NAME, "--no-pager", "--lines", "10"]);
     const out = mac ? r.out.split("\n").filter((l) => /^\s*(state|pid|last exit code|runs) =/.test(l)).map((l) => l.trim()).join("\n") : r.out;
     console.log(r.ok || out ? out || "loaded" : "installed, not loaded");
     console.log(logLine);
     return r.ok ? 0 : 3;
   }
-  throw new Error("usage: autocraft service install [--parallel N] | uninstall | status");
+  throw new Error("usage: add-auto service install [--parallel N] | uninstall | status");
 }
 
 // ---------------------------------------------------------------------------
-// Moving an autocraft-task 1.2.0 install over: its directories, agent token, installed binary and service.
+// Moving an add-auto-task 1.2.0 install over: its directories, agent token, installed binary and service.
 
-/** The service and launchd label of autocraft-task up to 1.2.0. */
-const LEGACY_SERVICE = "autocraft-task";
+/** The service and launchd label of add-auto-task up to 1.2.0. */
+const LEGACY_SERVICE = "add-auto-task";
 /** A migration that failed is tried again at a `work` start this long after. */
 const MIGRATE_RETRY_MS = 24 * 3600_000;
 /** After switching services from inside the old one, how long `work` waits for the old one's stop before it claims anyway. */
@@ -4820,7 +4820,7 @@ export function unitWords(line, exec) {
   return out;
 }
 
-/** The command and environment of an installed service of autocraft-task, or null when it has none. @param {string} file @param {boolean} mac */
+/** The command and environment of an installed service of add-auto-task, or null when it has none. @param {string} file @param {boolean} mac */
 export function legacyService(file, mac) {
   let text;
   try { text = readFileSync(file, "utf8"); } catch { return null; }
@@ -4853,11 +4853,11 @@ export function movedCommand(argv, file) {
 }
 
 /**
- * Moves an install of autocraft-task (up to 1.2.0) over, once, under a lock; best effort, throws what failed.
+ * Moves an install of add-auto-task (up to 1.2.0) over, once, under a lock; best effort, throws what failed.
  * 1. The legacy config and cache directories move to the runner's (symlinks left behind), when no other process uses them;
  *    the agent token of config.json moves into credentials.json.
- * 2. An installed copy named `autocraft-task` is renamed `autocraft`, with an `autocraft-task` symlink left as an alias.
- * 3. The legacy service is replaced by an `autocraft` one with the same `work` arguments and environment: from inside the
+ * 2. An installed copy named `add-auto-task` is renamed `add-auto`, with an `add-auto-task` symlink left as an alias.
+ * 3. The legacy service is replaced by an `add-auto` one with the same `work` arguments and environment: from inside the
  *    old service (which then stops this process: `switched`), or run by hand (`manual`) while it runs no call. The old
  *    service is disabled and removed only once the new one has started; a failed start throws and leaves it as it was.
  * Returns what it did, one line each, and whether this process now waits for its service's stop.
@@ -4874,10 +4874,10 @@ export function migrateLegacy(o = {}) {
   if (!legacyDirs && !installed && !existsSync(oldFile) && !loadConfig().agentToken) return { lines, switched: false };
   mkdirSync(xdgConfig(), { recursive: true });
   const unlock = takeLockFile(`${legacyConfigDir()}.migrate.lock`);
-  if (!unlock) return { lines: ["another process moves autocraft-task over now"], switched: false };
+  if (!unlock) return { lines: ["another process moves add-auto-task over now"], switched: false };
   try {
     const inUnit = mac ? process.env.XPC_SERVICE_NAME === LEGACY_SERVICE
-      : (() => { try { return /\/autocraft-task\.service(\/|$)/m.test(readFileSync(o.cgroup ?? "/proc/self/cgroup", "utf8")); } catch { return false; } })();
+      : (() => { try { return /\/add-auto-task\.service(\/|$)/m.test(readFileSync(o.cgroup ?? "/proc/self/cgroup", "utf8")); } catch { return false; } })();
     const old = existsSync(oldFile) ? legacyService(oldFile, mac) : null;
     const job = `gui/${userInfo().uid}/${LEGACY_SERVICE}`;
     // Run by hand while the old service holds no call: it stops first, so nothing uses the directories while they move.
@@ -4902,14 +4902,14 @@ export function migrateLegacy(o = {}) {
         saveCredentials({ ...c, server: cfg.server, credential: cfg.agentToken, label: "", state: "approved" });
         lines.push("moved the agent token into credentials.json");
       }
-    } else lines.push("another autocraft-task process uses its directories; they move at its next restart");
+    } else lines.push("another add-auto-task process uses its directories; they move at its next restart");
     // 2. The installed binary.
     let file = realpathSync(self);
     if (installed) {
-      const to = join(dirname(file), "autocraft");
+      const to = join(dirname(file), "add-auto");
       if (!existsSync(to)) {
         renameSync(file, to);
-        symlinkSync("autocraft", file);
+        symlinkSync("add-auto", file);
         lines.push(`renamed ${file} to ${to}; ${LEGACY_SERVICE} stays as an alias`);
       }
       file = to;
@@ -4955,7 +4955,7 @@ export function migrateLegacy(o = {}) {
     } else if (stopped) {
       // The directories could not move: the old service goes on as it was.
       if (mac) sys("/bin/launchctl", ["bootstrap", `gui/${userInfo().uid}`, oldFile]); else sys("systemctl", ["--user", "start", LEGACY_SERVICE]);
-    } else if (old && !inUnit && !o.manual) lines.push(`the ${LEGACY_SERVICE} service switches to ${SERVICE_NAME} at its next restart, or with \`autocraft migrate\``);
+    } else if (old && !inUnit && !o.manual) lines.push(`the ${LEGACY_SERVICE} service switches to ${SERVICE_NAME} at its next restart, or with \`add-auto migrate\``);
     // The agent token leaves config.json once no 1.2.0 service may still read it there (through the symlink).
     const cfg = loadConfig();
     if (dirsFree && cfg.agentToken && !existsSync(oldFile) && loadCredentials().credential) {
@@ -4966,11 +4966,11 @@ export function migrateLegacy(o = {}) {
   } finally { unlock(); }
 }
 
-/** `migrate`: moves an autocraft-task install over now. */
+/** `migrate`: moves an add-auto-task install over now. */
 function cmdMigrate() {
   const r = migrateLegacy({ manual: true });
   for (const l of r.lines) console.log(l);
-  if (!r.lines.length) console.log("nothing to move: no autocraft-task install found");
+  if (!r.lines.length) console.log("nothing to move: no add-auto-task install found");
   return 0;
 }
 
@@ -4987,7 +4987,7 @@ function migrateAtStart() {
     for (const l of r.lines) console.log(`migrate: ${l}`);
     return r.switched;
   } catch (e) {
-    console.log(`migrate: moving autocraft-task over failed: ${msg(e)}; the runner goes on as it is and tries again in a day`);
+    console.log(`migrate: moving add-auto-task over failed: ${msg(e)}; the runner goes on as it is and tries again in a day`);
     try { writePrivate(join(configDir(), "migrate.json"), { failedAt: Date.now(), error: msg(e).slice(0, 300) }); } catch { /* next start tries again */ }
     return false;
   }
@@ -5023,17 +5023,17 @@ export const CLI_COMMANDS = [
   { path: ["calls", "mine"], tool: "my_work", usage: "", summary: "today's calls on your machine, and your Task Runners", why: () => "needs one of your Task Runners reporting in, while the server is in the user-local inference mode" },
   { path: ["settings"], tool: "my_settings", usage: "", summary: "your reserve, repos, calls at once, interactive slots and manual only", why: () => "only maintainers and operators have settings" },
   { path: ["settings", "set"], tool: "set_my_settings", usage: "[--reserve <5h> <weekly>] [--max-calls N | --no-max-calls] [--repos <a,b>|all] [--interactive-slots N] [--manual-only on|off]", summary: "change them, as the Connect page does", why: () => "only maintainers and operators have settings" },
-  { path: ["do"], tool: "command", args: ["item", "text"], usage: "<item> \"<command>\"", summary: "send AutoCraft a command on an item, as on GitHub: \"fix-up and merge\", \"yes\", \"stop\"", why: commandWhy },
+  { path: ["do"], tool: "command", args: ["item", "text"], usage: "<item> \"<command>\"", summary: "send ADD Auto a command on an item, as on GitHub: \"fix-up and merge\", \"yes\", \"stop\"", why: commandWhy },
   { path: ["item"], tool: "get_item", args: ["item"], usage: "<item>", summary: "an item's workflow: state, open recommendation, who started and approved it" },
   { path: ["items"], tool: "my_items", usage: "", summary: "items waiting for your answer, and the ones you started or approved" },
-  { path: ["commands"], tool: "help", usage: "", summary: "the commands AutoCraft takes, what each does and when it comes back to you" },
+  { path: ["commands"], tool: "help", usage: "", summary: "the commands ADD Auto takes, what each does and when it comes back to you" },
   { path: ["repos"], tool: "list_repos", usage: "", summary: "tracked repositories with their fix-ups waiting" },
   { path: ["fixups"], tool: "list_fixups", usage: "[--repo R] [--limit N]", summary: "PRs whose review fixes the pipeline could not apply" },
 ];
 
 /**
  * Server tools without a command: the task tools tell an MCP agent to run this runner's own commands.
- * `autocraft call <tool>` still reaches each one.
+ * `add-auto call <tool>` still reaches each one.
  */
 export const MCP_ONLY = ["next_task", "task_status"];
 
@@ -5088,7 +5088,7 @@ export function mcpClient(server, credential) {
       }
       let reason = "";
       try { reason = JSON.parse(text)?.error?.message ?? ""; } catch { reason = text.slice(0, 300); }
-      if (res.status === 401) throw new Error(`the server refused the credential (revoked or expired): run \`autocraft login ${server}\``);
+      if (res.status === 401) throw new Error(`the server refused the credential (revoked or expired): run \`add-auto login ${server}\``);
       // A server from before agent access answers a runner credential with its connector message.
       if (res.status === 403) throw new Error(reason && !/MCP Connector/.test(reason) ? redact(reason) : "this Task Runner has no agent access; tick Agent access for it on the Connect page");
       throw new HttpError("/mcp", res.status, reason || text, retryAfterMs(res.headers.get("retry-after")));
@@ -5103,7 +5103,7 @@ export function mcpClient(server, credential) {
   return {
     /** @returns {Promise<{ instructions?: string }>} */
     async initialize() {
-      const r = await read("initialize", { protocolVersion: MCP_PROTOCOL, capabilities: {}, clientInfo: { name: "autocraft-runner", version: HELPER_VERSION } });
+      const r = await read("initialize", { protocolVersion: MCP_PROTOCOL, capabilities: {}, clientInfo: { name: "add-auto-runner", version: HELPER_VERSION } });
       await send("notifications/initialized", undefined, true).catch(() => {});
       return r ?? {};
     },
@@ -5130,14 +5130,14 @@ const firstLine = (s) => (String(s ?? "").split("\n").find((l) => l.trim()) ?? "
 /** The tool named `name` (dashes or underscores). @param {any[]} tools @param {string} name */
 function findTool(tools, name) {
   const t = tools.find((x) => toolKey(x.name) === toolKey(name));
-  if (!t) throw new UsageError(`no tool ${name}: \`autocraft call\` lists them (a tool you cannot use is not listed)`);
+  if (!t) throw new UsageError(`no tool ${name}: \`add-auto call\` lists them (a tool you cannot use is not listed)`);
   return t;
 }
 
 /** The command of a tool, as a command line without arguments. @param {string} name */
 const commandOf = (name) => {
   const c = CLI_COMMANDS.find((x) => x.tool === name);
-  return c ? `autocraft ${[...c.path, c.usage].filter(Boolean).join(" ")}` : null;
+  return c ? `add-auto ${[...c.path, c.usage].filter(Boolean).join(" ")}` : null;
 };
 
 /** `call <tool> --help`: the description and the arguments of its schema. @param {any} tool */
@@ -5145,7 +5145,7 @@ function toolHelp(tool) {
   const props = tool.inputSchema?.properties ?? {};
   const required = new Set(tool.inputSchema?.required ?? []);
   const cmd = commandOf(tool.name);
-  const lines = [`autocraft call ${tool.name} [args]${cmd ? `  (command: ${cmd})` : ""}`, "", String(tool.description ?? "").trim(), ""];
+  const lines = [`add-auto call ${tool.name} [args]${cmd ? `  (command: ${cmd})` : ""}`, "", String(tool.description ?? "").trim(), ""];
   const names = Object.keys(props);
   lines.push(names.length ? "Arguments:" : "No arguments.");
   for (const k of names) {
@@ -5159,7 +5159,7 @@ function toolHelp(tool) {
     lines.push(`  --${k.replace(/_/g, "-")}${t === "boolean" ? "/--no-" + k.replace(/_/g, "-") : ""}  (${bits.join("; ")})${required.has(k) ? " required" : ""}${p.description ? ": " + String(p.description).replace(/\s+/g, " ").trim() : ""}`);
   }
   const pos = positionalOf(tool.inputSchema);
-  if (pos) lines.push("", `${pos} may be given without its flag: autocraft call ${tool.name} <${pos}>`);
+  if (pos) lines.push("", `${pos} may be given without its flag: add-auto call ${tool.name} <${pos}>`);
   lines.push("", "Add --json to print the raw result.");
   return lines.join("\n");
 }
@@ -5186,7 +5186,7 @@ export function parseToolArgs(tool, argv, cmd) {
   const name = cmd ? cmd.path.join(" ") : tool.name;
   const flagOf = (/** @type {string} */ k) => `--${(shownAs.get(k) ?? k).replace(/_/g, "-")}`;
   const valid = () => Object.keys(props).filter((k) => !cmd?.args?.includes(k)).map(flagOf).join(", ") || "(none)";
-  const usage = cmd ? `usage: autocraft ${[...cmd.path, cmd.usage].filter(Boolean).join(" ")}` : null;
+  const usage = cmd ? `usage: add-auto ${[...cmd.path, cmd.usage].filter(Boolean).join(" ")}` : null;
   /** @type {Record<string, unknown>} */
   const args = {};
   let json = false;
@@ -5277,7 +5277,7 @@ export function parseToolArgs(tool, argv, cmd) {
     args[pos] = positional[0];
   }
   const missing = (tool.inputSchema?.required ?? []).filter((/** @type {string} */ k) => args[k] === undefined);
-  if (missing.length) throw new UsageError(usage ?? `${tool.name} needs ${missing.map((/** @type {string} */ k) => `--${k.replace(/_/g, "-")}`).join(", ")}; see \`autocraft call ${tool.name} --help\``);
+  if (missing.length) throw new UsageError(usage ?? `${tool.name} needs ${missing.map((/** @type {string} */ k) => `--${k.replace(/_/g, "-")}`).join(", ")}; see \`add-auto call ${tool.name} --help\``);
   return { args, json };
 }
 
@@ -5297,14 +5297,14 @@ async function cmdServer(group, argv) {
   const sub = CLI_COMMANDS.find((c) => c.path[0] === group && c.path[1] !== undefined && c.path[1] === argv[0]);
   const cmd = sub ?? /** @type {CliCommand} */ (CLI_COMMANDS.find((c) => c.path.length === 1 && c.path[0] === group));
   if (!sub && argv[0] !== undefined && !argv[0].startsWith("-") && CLI_COMMANDS.some((c) => c.path[0] === group && c.path.length > 1)) {
-    throw new UsageError(`no command ${group} ${argv[0]}: \`autocraft ${group} --help\` lists them`);
+    throw new UsageError(`no command ${group} ${argv[0]}: \`add-auto ${group} --help\` lists them`);
   }
   const { client } = await agentSession();
   const tools = await client.tools();
   const tool = tools.find((t) => t.name === cmd.tool);
   if (!tool) {
     const has = new Set(tools.map((t) => String(t.name)));
-    console.error(`autocraft ${cmd.path.join(" ")}: ${cmd.why ? cmd.why(has) : `the server does not offer ${cmd.tool} to this credential`}`);
+    console.error(`add-auto ${cmd.path.join(" ")}: ${cmd.why ? cmd.why(has) : `the server does not offer ${cmd.tool} to this credential`}`);
     return 1;
   }
   const { args, json } = parseToolArgs(tool, sub ? argv.slice(1) : argv, cmd);
@@ -5321,7 +5321,7 @@ async function cmdCall(argv) {
     for (const t of tools) console.log(`${t.name.padEnd(w)}  ${firstLine(t.description).slice(0, 110)}`);
     return 0;
   }
-  if (argv[0].startsWith("-")) throw new UsageError("usage: autocraft call [<tool> [args] | --guide]");
+  if (argv[0].startsWith("-")) throw new UsageError("usage: add-auto call [<tool> [args] | --guide]");
   const tool = findTool(tools, argv[0]);
   if (argv.includes("--help")) { console.log(toolHelp(tool)); return 0; }
   const { args, json } = parseToolArgs(tool, argv.slice(1));
@@ -5338,7 +5338,7 @@ async function cmdRunner(argv) {
     case "resume": await cmdResume(); return 0;
     case "reserve": await cmdConfig(["reserve", ...rest]); return 0;
     case undefined: case "--help": case "-h": console.log(groupHelp("runner")); return 0;
-    default: throw new UsageError(`no command runner ${action}: \`autocraft runner --help\` lists them`);
+    default: throw new UsageError(`no command runner ${action}: \`add-auto runner --help\` lists them`);
   }
 }
 
@@ -5349,7 +5349,7 @@ function cmdLogs(argv) {
     const a = argv[i];
     if (a === "-f" || a === "--follow") follow = true;
     else if ((a === "-n" || a === "--lines") && /^\d{1,6}$/.test(argv[i + 1] ?? "")) lines = Number(argv[++i]);
-    else throw new UsageError("usage: autocraft runner logs [-n N] [-f]");
+    else throw new UsageError("usage: add-auto runner logs [-n N] [-f]");
   }
   const tailArgs = ["-n", String(lines), ...(follow ? ["-f"] : [])];
   /** @type {[string, string[]]} */
@@ -5357,7 +5357,7 @@ function cmdLogs(argv) {
   if (process.platform === "linux") run = ["journalctl", ["--user", "-u", SERVICE_NAME, "--no-pager", ...tailArgs]];
   else if (process.platform === "darwin") {
     const log = join(cacheDir(), "service.log");
-    if (!existsSync(log)) throw new Error(`no service log at ${log}: the runner logs there once \`autocraft service install\` runs it`);
+    if (!existsSync(log)) throw new Error(`no service log at ${log}: the runner logs there once \`add-auto service install\` runs it`);
     run = ["tail", [...tailArgs, log]];
   } else throw new Error("runner logs reads the service's log on Linux and macOS");
   const r = spawnSync(run[0], run[1], { stdio: "inherit" });
@@ -5369,43 +5369,43 @@ function cmdLogs(argv) {
 
 /** @type {HelpLine[]} */
 const SETUP_HELP = [
-  ["autocraft login <url> [--label X] [--answer] [--no-agent] [--no-wait]", "make a credential and wait for its approval on the dashboard"],
-  ["autocraft login --wait", "wait for a login started with --no-wait (at most 9 minutes)"],
-  ["autocraft login <url> --stdin", "store a Task Runner credential read from stdin"],
-  ["autocraft harness claude [--keychain]", "store a `claude setup-token` token from stdin; --keychain: Claude Code's login (macOS)"],
-  ["autocraft harness claude --config-dir [<dir>]", "use a Claude config directory's login (default ~/.claude; Linux)"],
-  ["autocraft harness codex [--device-auth]", "log Codex in to the runner's own CODEX_HOME (not your ~/.codex)"],
-  ["autocraft setup [<url>] [--yes]", "find what this machine lacks and install it, asking first; then doctor"],
-  ["autocraft doctor", "check platform, sandbox, harness, login and server"],
-  ["autocraft update", "replace this file with the server's current runner"],
-  ["autocraft service install [--parallel N] | uninstall | status", "run `work` as a systemd user unit (Linux) or launchd agent (macOS)"],
+  ["add-auto login <url> [--label X] [--answer] [--no-agent] [--no-wait]", "make a credential and wait for its approval on the dashboard"],
+  ["add-auto login --wait", "wait for a login started with --no-wait (at most 9 minutes)"],
+  ["add-auto login <url> --stdin", "store a Task Runner credential read from stdin"],
+  ["add-auto harness claude [--keychain]", "store a `claude setup-token` token from stdin; --keychain: Claude Code's login (macOS)"],
+  ["add-auto harness claude --config-dir [<dir>]", "use a Claude config directory's login (default ~/.claude; Linux)"],
+  ["add-auto harness codex [--device-auth]", "log Codex in to the runner's own CODEX_HOME (not your ~/.codex)"],
+  ["add-auto setup [<url>] [--yes]", "find what this machine lacks and install it, asking first; then doctor"],
+  ["add-auto doctor", "check platform, sandbox, harness, login and server"],
+  ["add-auto update", "replace this file with the server's current runner"],
+  ["add-auto service install [--parallel N] | uninstall | status", "run `work` as a systemd user unit (Linux) or launchd agent (macOS)"],
 ];
 
 /** @type {HelpLine[]} */
 const RUNNER_HELP = [
-  ["autocraft runner status", "whether the runner claims now, with plan usage, reserve and pause"],
-  ["autocraft runner logs [-n N] [-f]", "the service's log (journalctl on Linux, service.log on macOS)"],
-  ["autocraft runner pause | resume", "claim nothing until the plan window resets; resume ends a pause or a hold"],
-  ["autocraft runner reserve <5h> <weekly> | off", "keep more of each plan window free than the server's reserve (percent); the server's reserve is set with `settings set --reserve`"],
+  ["add-auto runner status", "whether the runner claims now, with plan usage, reserve and pause"],
+  ["add-auto runner logs [-n N] [-f]", "the service's log (journalctl on Linux, service.log on macOS)"],
+  ["add-auto runner pause | resume", "claim nothing until the plan window resets; resume ends a pause or a hold"],
+  ["add-auto runner reserve <5h> <weekly> | off", "keep more of each plan window free than the server's reserve (percent); the server's reserve is set with `settings set --reserve`"],
 ];
 
 /** @type {HelpLine[]} */
 const CALL_HELP = [
-  ["autocraft call [<tool> [args] | --guide]", "raw access to any server tool: alone it lists them; `call <tool> --help` shows its arguments; --guide prints the server's instructions"],
+  ["add-auto call [<tool> [args] | --guide]", "raw access to any server tool: alone it lists them; `call <tool> --help` shows its arguments; --guide prints the server's instructions"],
 ];
 
 /** @type {HelpLine[]} */
 const TASK_HELP = [
-  ["autocraft work [--parallel N] [--no-auto-update]", "claim, run and submit in a loop (what the service runs); updates itself when the server has a newer runner"],
-  ["autocraft claim", "claim one call; prints its lease id"],
-  ["autocraft run [--detach] [<lease>]", "run a claimed lease, or claim and run one"],
-  ["autocraft wait <lease>", "wait for a detached run (returns after at most 9 minutes)"],
-  ["autocraft try <bundle.json> [--slot N]", "run a bundle from a file without a server and print the reply (testing)"],
-  ["autocraft mcp <server-name> <lease>", "stdio-to-HTTP proxy for one of the lease's MCP servers"],
-  ["autocraft tool <server-name> <tool> [<json>] [<lease>]", "one tool call of a lease's server without MCP; prints the result"],
-  ["autocraft migrate", "move an autocraft-task install over"],
-  ["autocraft status | pause-until-reset | resume", "runner status, pause and resume"],
-  ["autocraft config reserve <5h> <weekly> | off", "runner reserve"],
+  ["add-auto work [--parallel N] [--no-auto-update]", "claim, run and submit in a loop (what the service runs); updates itself when the server has a newer runner"],
+  ["add-auto claim", "claim one call; prints its lease id"],
+  ["add-auto run [--detach] [<lease>]", "run a claimed lease, or claim and run one"],
+  ["add-auto wait <lease>", "wait for a detached run (returns after at most 9 minutes)"],
+  ["add-auto try <bundle.json> [--slot N]", "run a bundle from a file without a server and print the reply (testing)"],
+  ["add-auto mcp <server-name> <lease>", "stdio-to-HTTP proxy for one of the lease's MCP servers"],
+  ["add-auto tool <server-name> <tool> [<json>] [<lease>]", "one tool call of a lease's server without MCP; prints the result"],
+  ["add-auto migrate", "move an add-auto-task install over"],
+  ["add-auto status | pause-until-reset | resume", "runner status, pause and resume"],
+  ["add-auto config reserve <5h> <weekly> | off", "runner reserve"],
 ];
 
 const GROUP_TITLES = /** @type {const} */ ({ queue: "Merge queue", calls: "Model calls", settings: "Settings" });
@@ -5414,7 +5414,7 @@ const GROUP_TITLES = /** @type {const} */ ({ queue: "Merge queue", calls: "Model
 const ITEM_GROUPS = ["do", "item", "items", "commands"];
 
 /** @param {string} group @returns {HelpLine[]} */
-const serverHelp = (group) => CLI_COMMANDS.filter((c) => c.path[0] === group).map((c) => [`autocraft ${[...c.path, c.usage].filter(Boolean).join(" ")}`, c.summary]);
+const serverHelp = (group) => CLI_COMMANDS.filter((c) => c.path[0] === group).map((c) => [`add-auto ${[...c.path, c.usage].filter(Boolean).join(" ")}`, c.summary]);
 
 /** The help sections in order. @param {boolean} all @returns {[string, HelpLine[]][]} */
 const helpSections = (all) => [
@@ -5441,22 +5441,22 @@ const section = (title, lines) => [title, ...lines.map(([c, s]) => {
 })].join("\n");
 
 const SERVER_NOTE = `Item, merge queue, model call and other server commands need Agent access for this Task Runner (the dashboard's Connect page).
-Options of a command's tool that are not shown pass through as --<argument>; \`autocraft call <tool> --help\` lists them.
+Options of a command's tool that are not shown pass through as --<argument>; \`add-auto call <tool> --help\` lists them.
 Add --json for the raw result. Exit 0 done, 1 refused or failed, 2 wrong command line.`;
 
 /** `help [--all]`: the groups and two lines; `--all` adds the task commands and the details. @param {boolean} all */
 function helpText(all) {
-  const intro = `autocraft ${HELPER_VERSION}: the AutoCraft Task Runner runs AutoCraft model calls under your own harness subscription,
-and gives you AutoCraft's merge queue and model calls on the command line.`;
+  const intro = `add-auto ${HELPER_VERSION}: the ADD Auto Task Runner runs ADD Auto model calls under your own harness subscription,
+and gives you ADD Auto's merge queue and model calls on the command line.`;
   const sections = helpSections(all).map(([t, l]) => section(t, l));
-  if (!all) return [intro, ...sections, "Server commands need Agent access for this Task Runner (Connect page).\n--json prints the raw result; `autocraft help --all` lists everything."].join("\n\n");
+  if (!all) return [intro, ...sections, "Server commands need Agent access for this Task Runner (Connect page).\n--json prints the raw result; `add-auto help --all` lists everything."].join("\n\n");
   return [intro, ...sections,
     `login --answer also asks to send commands; --no-agent asks for no agent access.
 ${SERVER_NOTE}`,
     `The runner claims only while every plan window keeps more than the reserve free (set per user on the
 dashboard, default 20%), and holds whenever it cannot read the usage.
 
-Config: ${"$XDG_CONFIG_HOME"}/autocraft-runner/config.json, the credential in credentials.json beside it (mode 0600);
+Config: ${"$XDG_CONFIG_HOME"}/add-auto-runner/config.json, the credential in credentials.json beside it (mode 0600);
 "tiers" maps top/mid/small to models (Claude defaults to opus, sonnet and haiku; Codex has no defaults).`,
   ].join("\n\n");
 }
@@ -5480,14 +5480,14 @@ async function downloadHelper(server) {
   if (!res.ok) throw new Error(`${res.url}: HTTP ${res.status}`);
   const text = await res.text();
   const version = /export const HELPER_VERSION = "([^"]+)"/.exec(text)?.[1];
-  if (!version) throw new Error("the download is not an AutoCraft Task Runner");
+  if (!version) throw new Error("the download is not an ADD Auto Task Runner");
   return { text, version };
 }
 
 /** Writes `text` beside this file and checks that it parses; returns the staged path (the caller renames or removes it). @param {string} text */
 function stageHelper(text) {
   const target = realpathSync(self);
-  const tmp = join(dirname(target), `.autocraft-update-${process.pid}.mjs`);
+  const tmp = join(dirname(target), `.add-auto-update-${process.pid}.mjs`);
   try {
     writeFileSync(tmp, text, { mode: 0o700 });
     const c = spawnSync(process.execPath, ["--check", tmp], { encoding: "utf8" });
@@ -5536,11 +5536,11 @@ const SELF_UPDATE_RETRY_MS = scaled(5 * 60_000);
  */
 async function cmdUpdate() {
   const cfg = loadConfig();
-  if (!cfg.server) throw new Error("not logged in: run `autocraft login <server-url>` first");
+  if (!cfg.server) throw new Error("not logged in: run `add-auto login <server-url>` first");
   const { text, version } = await downloadHelper(cfg.server);
   const status = installStaged(stageHelper(text));
   if (version !== HELPER_VERSION) updateHelperStatus(({ updateAvailable: _u, ...s }) => ({ ...s, update: { at: Date.now(), from: HELPER_VERSION, to: version } }));
-  console.log(version === HELPER_VERSION ? `autocraft ${version} is already the current version (file replaced)` : `autocraft updated from ${HELPER_VERSION} to ${version}`);
+  console.log(version === HELPER_VERSION ? `add-auto ${version} is already the current version (file replaced)` : `add-auto updated from ${HELPER_VERSION} to ${version}`);
   return status;
 }
 
@@ -5576,10 +5576,10 @@ export async function main(argv) {
         return 0;
       default:
         if (SERVER_GROUPS.has(cmd)) return await cmdServer(cmd, rest);
-        throw new UsageError(`no command ${cmd}: \`autocraft help\` lists them`);
+        throw new UsageError(`no command ${cmd}: \`add-auto help\` lists them`);
     }
   } catch (e) {
-    console.error(`autocraft: ${msg(e)}`);
+    console.error(`add-auto: ${msg(e)}`);
     return e instanceof UsageError ? 2 : 1;
   }
 }

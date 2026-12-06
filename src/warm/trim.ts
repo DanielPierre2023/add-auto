@@ -110,7 +110,7 @@ export function staleUnitDirs(units: UnitDir[]): { paths: string[]; units: numbe
  */
 export function markBuildStart(target: string, file: string): BuildStart {
   const { latestAtimeNs } = prepareFingerprints(target);
-  const probe = join(target, `.autocraft-atime-probe-${process.pid}`);
+  const probe = join(target, `.add-auto-atime-probe-${process.pid}`);
   writeFileSync(probe, "x");
   try {
     const setProbe = () => {

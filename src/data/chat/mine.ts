@@ -1,4 +1,4 @@
-// "My items": the items a person is involved in through AutoCraft.
+// "My items": the items a person is involved in through ADD Auto.
 import type { Db } from "../../db/index.ts";
 import * as kx from "../../db/kx.ts";
 import { queryDb } from "../../db/query-db.ts";

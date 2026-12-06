@@ -1,6 +1,6 @@
 // Whether a person may take a live workflow's work onto their own Task Runner (`take`), or release it (`release`). The command core
 // (src/workflow/apply.ts) refuses with the answer; the item page shows its button only where the answer is null. Who may send commands
-// at all (an AutoCraft login with the maintainer or operator role and write access on the repo) is checked before, as for every command.
+// at all (an ADD Auto login with the maintainer or operator role and write access on the repo) is checked before, as for every command.
 
 /** What the rule reads: the person's live Task Runner credentials and the logins that hold a live grant on the workflow. */
 export type TakeFacts = { runners: number; takers: readonly string[] };

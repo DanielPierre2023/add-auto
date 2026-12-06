@@ -25,8 +25,8 @@ const codeVersion = (id: ClaudePromptId | JevPromptId): string =>
  * send that text. A deliberate change to one of these templates updates its entry here.
  */
 const BEFORE_SLOT: Record<(typeof GUIDANCE_PROMPTS)[number], string> = {
-  "review.opus": "39d27a37c9", "premerge.opus": "de590c35f4", "postmerge.opus": "cf241da7cd", "review.issue": "6fcdf12ad8",
-  "fixup.patch": "72ead667fc", "cifix.patch": "a942377ddd", "fixup.conflict": "946e1e8281",
+  "review.opus": "fe3e0d486b", "premerge.opus": "47806ff61d", "postmerge.opus": "ea846d68c0", "review.issue": "6fcdf12ad8",
+  "fixup.patch": "48ad3059cf", "cifix.patch": "88e94d1335", "fixup.conflict": "0c90015eff",
 };
 
 test("an active edit and a repo's guidance reach the Task Runner; versions and the system prompt follow", async () => {

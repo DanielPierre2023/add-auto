@@ -25,7 +25,7 @@ import { answerPending } from "../src/conversations/run.ts";
 import { setEnabled } from "../src/runner/autopilot.ts";
 import { fakeTaskRunner } from "./fake-runner.ts";
 
-const SLUG = "autocraft-bot";
+const SLUG = "add-auto-bot";
 const SECRET = "hook-secret";
 const OP_ID = 101;
 
@@ -48,7 +48,7 @@ async function comment(w: World, body: string, o: { login?: string; id?: number;
   const id = nextComment++;
   bodies.set(id, body);
   const p = {
-    action: "created", repository: { full_name: "storytold/app", name: "app" }, issue: { number: o.number ?? 1, ...(o.issue ? {} : { pull_request: { url: "x" } }) },
+    action: "created", repository: { full_name: "DanielPierre2023/app", name: "app" }, issue: { number: o.number ?? 1, ...(o.issue ? {} : { pull_request: { url: "x" } }) },
     comment: { id, body, created_at: new Date().toISOString(), user: { login: o.login ?? OPERATOR, id: o.id ?? OP_ID, type: "User" } },
   };
   const raw = Buffer.from(JSON.stringify(p));
@@ -97,7 +97,7 @@ test("a comment without the app's mention runs nothing; the same words with it s
   assert.equal((await liveWorkflow(w.db, "app", 1))?.entry, "review");
 });
 
-test("a commenter with write access but no bound AutoCraft login gets one link-your-account answer a week; one without write gets none", async () => {
+test("a commenter with write access but no bound ADD Auto login gets one link-your-account answer a week; one without write gets none", async () => {
   const w = await newRepo();
   await w.pr(1);
   const answered = async () => (await commands(w)).filter((r) => r.reply !== "none").length;
@@ -127,8 +127,8 @@ test("a quiet PR's status comment carries no findings or recommendation text", a
   const db = w.db;
   await w.pr(1);
   await w.pr(2);
-  await db.run(db.k.updateTable("main.items").set({ url: "https://github.com/storytold/app/pull/1" }).where("number", "=", 1));
-  await db.run(db.k.updateTable("main.items").set({ url: "https://github.com/storytold/app/pull/2" }).where("number", "=", 2));
+  await db.run(db.k.updateTable("main.items").set({ url: "https://github.com/DanielPierre2023/app/pull/1" }).where("number", "=", 1));
+  await db.run(db.k.updateTable("main.items").set({ url: "https://github.com/DanielPierre2023/app/pull/2" }).where("number", "=", 2));
   const rec = { text: "Fix the bounds check in the token parser, then merge.", parts: { fix: [1], drop: [] }, merges: true };
   const plan = [{ n: 1, title: "Token parser reads past the buffer", source: "review" as const, major: true, state: "planned" as const }];
   for (const n of [1, 2]) {
@@ -170,7 +170,7 @@ test("a question on a started issue's status comment pings its asked people once
   const db = w.db;
   await w.issue(7);
   await w.pr(8, { author: "craft-bot" });
-  for (const [n, kind] of [[7, "issues"], [8, "pull"]] as const) await db.run(db.k.updateTable("main.items").set({ url: `https://github.com/storytold/app/${kind}/${n}` }).where("number", "=", n));
+  for (const [n, kind] of [[7, "issues"], [8, "pull"]] as const) await db.run(db.k.updateTable("main.items").set({ url: `https://github.com/DanielPierre2023/app/${kind}/${n}` }).where("number", "=", n));
   const id = await insertWorkflow(db, { repo: "app", number: 7, kind: "issue", entry: "implement", state: "running", startedBy: OPERATOR, startedAt: T0, startedVia: "github" }, T0);
   const ask = async (text: string, at: string) => await updateWorkflow(db, id, { state: "recommending", rec: { text, parts: { fix: [], drop: [] }, merges: false }, recAt: at }, at);
 
@@ -178,14 +178,14 @@ test("a question on a started issue's status comment pings its asked people once
   const writes: { args: string[]; body: string }[] = [];
   const exec: Exec = async (_cmd, args, opts) => {
     writes.push({ args, body: opts?.input ?? "" });
-    if (refusePing && args[0] === "issue" && !(opts?.input ?? "").includes("autocraft:pr-status")) return { code: 1, stdout: "", stderr: "HTTP 502" };
+    if (refusePing && args[0] === "issue" && !(opts?.input ?? "").includes("add-auto:pr-status")) return { code: 1, stdout: "", stderr: "HTTP 502" };
     if (args[0] === "api") return { code: 0, stdout: JSON.stringify({ html_url: "x" }), stderr: "" };
-    return { code: 0, stdout: `https://github.com/storytold/app/issues/${args[2]}#issuecomment-${next++}\n`, stderr: "" };
+    return { code: 0, stdout: `https://github.com/DanielPierre2023/app/issues/${args[2]}#issuecomment-${next++}\n`, stderr: "" };
   };
   const none = { comments: { pageInfo: { hasPreviousPage: false, startCursor: null }, nodes: [] } };
   const querier: Querier = { spent: 0, remaining: 5000, query: async () => ({ repository: { issue: none, pullRequest: none } }) as never };
   const run = async () => { const from = writes.length; const r = await runPrStatus(db, { repo: "app", by: "pipeline", runId: "t", limit: 10, exec, querier, base: null, mint: async () => "installation-token" }); return { r, made: writes.slice(from) }; };
-  const pings = (made: typeof writes) => made.filter((x) => x.args[0] === "issue" && !x.body.includes("autocraft:pr-status"));
+  const pings = (made: typeof writes) => made.filter((x) => x.args[0] === "issue" && !x.body.includes("add-auto:pr-status"));
 
   await ask("Split it into two pull requests.", T0);
   const first = await run();
@@ -283,7 +283,7 @@ test("a maintainer's @app ask queues a call bound to their Task Runner and the a
 
     const posted: string[] = [];
     const exec: Exec = async (cmd, args, opts) => {
-      if (cmd === "gh" && args.includes("comment")) { posted.push(String(opts?.input ?? "")); return { code: 0, stdout: "https://github.com/storytold/app/pull/1#issuecomment-1\n", stderr: "" }; }
+      if (cmd === "gh" && args.includes("comment")) { posted.push(String(opts?.input ?? "")); return { code: 0, stdout: "https://github.com/DanielPierre2023/app/pull/1#issuecomment-1\n", stderr: "" }; }
       return { code: 0, stdout: "", stderr: "" };
     };
     await drainCommands(db, { querier: w.gh.querier, permission: async () => PERM.write, slug: SLUG, exec, mint: async () => "token" });
@@ -297,7 +297,7 @@ test("a maintainer's @app ask queues a call bound to their Task Runner and the a
   }
 });
 
-test("a question's answer is posted cleaned, with the AI note, and AutoCraft's own comments queue no command", async () => {
+test("a question's answer is posted cleaned, with the AI note, and ADD Auto's own comments queue no command", async () => {
   const w = await newRepo();
   const db = w.db;
   await w.pr(1);
@@ -312,7 +312,7 @@ test("a question's answer is posted cleaned, with the AI note, and AutoCraft's o
     await answerPending(db, { kind: "maintainer", checkout: async () => null, usageRun: "t", log: () => {} });
     const posted: string[] = [];
     const exec: Exec = async (cmd, args, opts) => {
-      if (cmd === "gh" && args.includes("comment")) { posted.push(String(opts?.input ?? "")); return { code: 0, stdout: "https://github.com/storytold/app/pull/1#issuecomment-1\n", stderr: "" }; }
+      if (cmd === "gh" && args.includes("comment")) { posted.push(String(opts?.input ?? "")); return { code: 0, stdout: "https://github.com/DanielPierre2023/app/pull/1#issuecomment-1\n", stderr: "" }; }
       return { code: 0, stdout: "", stderr: "" };
     };
     await drainCommands(db, { querier: w.gh.querier, permission: async () => PERM.write, slug: SLUG, exec, mint: async () => "token" });
@@ -325,7 +325,7 @@ test("a question's answer is posted cleaned, with the AI note, and AutoCraft's o
     const before = (await commands(w)).length;
     await comment(w, body, { login: "craft-box", id: 303 });
     await comment(w, `@${SLUG} merge`, { login: "craft-box", id: 303 });
-    assert.equal((await commands(w)).length, before, "no comment of AutoCraft's own account is read as a command");
+    assert.equal((await commands(w)).length, before, "no comment of ADD Auto's own account is read as a command");
 
     // A comment the model reads as only a question is asked as `ask` would ask it, and its answer is posted by the next drain.
     await comment(w, `@${SLUG} what happens to transparency in the preview`, { login: "maint", id: 202 });

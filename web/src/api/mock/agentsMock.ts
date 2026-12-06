@@ -153,8 +153,8 @@ const TRANSCRIPT_ENTRIES = (r: AgentRun): TranscriptEntry[] => {
 };
 
 let store: TranscriptStoreStatus = {
-  active: { kind: "s3", source: "settings", dir: null, endpoint: "https://0123456789abcdef.r2.cloudflarestorage.com", bucket: "autocraft-transcripts", prefix: "prod/", accessKeyId: "a1b2c3d4e5f6" },
-  saved: { kind: "s3", endpoint: "https://0123456789abcdef.r2.cloudflarestorage.com", bucket: "autocraft-transcripts", prefix: "prod/", accessKeyId: "a1b2c3d4e5f6", secretSet: true },
+  active: { kind: "s3", source: "settings", dir: null, endpoint: "https://0123456789abcdef.r2.cloudflarestorage.com", bucket: "add-auto-transcripts", prefix: "prod/", accessKeyId: "a1b2c3d4e5f6" },
+  saved: { kind: "s3", endpoint: "https://0123456789abcdef.r2.cloudflarestorage.com", bucket: "add-auto-transcripts", prefix: "prod/", accessKeyId: "a1b2c3d4e5f6", secretSet: true },
   environment: false,
   problem: null,
 };

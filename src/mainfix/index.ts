@@ -16,8 +16,8 @@
 // refusal by GitHub makes the rows code failures. Only a usable classification counts toward the step's daily limit.
 // The log is untrusted text: it only reaches a model that has no tools, and what is stored or posted is scrubbed.
 //
-//   autocraft-server main-fix --repo R [--apply]
-//   autocraft-server main-fix-approval [--repo R]
+//   add-auto-server main-fix --repo R [--apply]
+//   add-auto-server main-fix-approval [--repo R]
 import { leaseItem } from "../runner/leases.ts";
 import { dropMainFix, loadMainFixHeads, loadMainFixes, loadMainFixDue, MAIN_FIX_HEAD_CHECK, saveMainFixes, type MainFixRow, type MainFixTry } from "../data/changes/index.ts";
 import { listAudit, loadTrackedRepos, loadStepApprovals } from "../data/control/index.ts";
@@ -48,7 +48,7 @@ import { openDb } from "../db/open.ts";
 import { filterSeq } from "../async-seq.ts";
 
 export { setMainFixApproval } from "./approval.ts";
-export { autocraftText } from "./status.ts";
+export { addAutoText } from "./status.ts";
 
 export const ACTOR = "main-fix";
 const PROMPT = CLAUDE_PROMPTS["mainfix.classify"];

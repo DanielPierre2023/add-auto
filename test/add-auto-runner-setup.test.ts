@@ -4,13 +4,13 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import * as helper from "../worker/autocraft.mjs";
-import type * as H from "../worker/autocraft.mjs";
+import * as helper from "../worker/add-auto.mjs";
+import type * as H from "../worker/add-auto.mjs";
 
 const base: H.SetupFacts = {
   platform: "linux", root: false, pkg: "apt", missing: [], sandbox: "ok", sandboxError: "", userns: false, bwrapProfile: false,
   harness: "claude", harnessBin: true, claudeBin: "/home/u/.local/bin/claude", claudeDir: null, otherClaude: null, harnessLogin: "set",
-  claudeLogin: "config-dir", loggedIn: true, loggedInTo: "https://artcraft.build", server: null, me: "autocraft",
+  claudeLogin: "config-dir", loggedIn: true, loggedInTo: "https://artcraft.build", server: null, me: "add-auto",
 };
 const steps = (f: Partial<H.SetupFacts>) => helper.setupSteps({ ...base, ...f });
 const ids = (f: Partial<H.SetupFacts>) => steps(f).map((s) => s.id);
@@ -70,23 +70,23 @@ test("the harness login: sign in first, then take over the login of the platform
   assert.deepEqual(steps({ harnessLogin: "none" }).map((s) => [s.id, s.cmd]), [["claude-signin", "/home/u/.local/bin/claude"]]);
   // A claude outside PATH and a config directory that is not the default one are both used for the sign-in.
   assert.equal(steps({ harnessLogin: "none", claudeBin: "/opt/my claude/claude", claudeDir: "/data/claude" })[0]!.cmd, "CLAUDE_CONFIG_DIR=/data/claude '/opt/my claude/claude'");
-  assert.equal(steps({ harnessLogin: "available" })[0]!.cmd, "autocraft harness claude --config-dir");
-  assert.equal(steps({ harnessLogin: "available", platform: "darwin" })[0]!.cmd, "autocraft harness claude --keychain");
-  assert.equal(steps({ harness: "codex", harnessLogin: "none" })[0]!.cmd, "autocraft harness codex");
+  assert.equal(steps({ harnessLogin: "available" })[0]!.cmd, "add-auto harness claude --config-dir");
+  assert.equal(steps({ harnessLogin: "available", platform: "darwin" })[0]!.cmd, "add-auto harness claude --keychain");
+  assert.equal(steps({ harness: "codex", harnessLogin: "none" })[0]!.cmd, "add-auto harness codex");
   // A stored setup-token, or a config directory on macOS, is replaced by pasting a new token, not by signing in to Claude Code.
-  assert.deepEqual(steps({ harnessLogin: "none", claudeLogin: "token" }).map((s) => [s.id, s.cmd]), [["harness-token", "autocraft harness claude"]]);
-  assert.deepEqual(steps({ harnessLogin: "none", platform: "darwin", pkg: null }).map((s) => [s.id, s.cmd]), [["harness-token", "autocraft harness claude"]]);
+  assert.deepEqual(steps({ harnessLogin: "none", claudeLogin: "token" }).map((s) => [s.id, s.cmd]), [["harness-token", "add-auto harness claude"]]);
+  assert.deepEqual(steps({ harnessLogin: "none", platform: "darwin", pkg: null }).map((s) => [s.id, s.cmd]), [["harness-token", "add-auto harness claude"]]);
   // No harness binary: no login step yet.
   assert.deepEqual(ids({ harnessBin: false, harnessLogin: "none" }), ["harness-bin"]);
 });
 
 test("the dashboard login runs only with a URL given to setup, quoted for the shell", () => {
-  assert.equal(steps({ loggedIn: false, server: "https://artcraft.build" })[0]!.cmd, "autocraft login https://artcraft.build");
+  assert.equal(steps({ loggedIn: false, server: "https://artcraft.build" })[0]!.cmd, "add-auto login https://artcraft.build");
   assert.equal(steps({ loggedIn: false })[0]!.cmd, undefined);
-  assert.equal(steps({ loggedIn: false, server: "https://x.example/a b" })[0]!.cmd, "autocraft login 'https://x.example/a b'");
+  assert.equal(steps({ loggedIn: false, server: "https://x.example/a b" })[0]!.cmd, "add-auto login 'https://x.example/a b'");
   // Logged in to another dashboard than the one setup was given: offered, and the step says what it replaces.
   const other = steps({ loggedIn: false, loggedInTo: "https://a.example", server: "https://b.example" })[0]!;
-  assert.equal(other.cmd, "autocraft login https://b.example");
+  assert.equal(other.cmd, "add-auto login https://b.example");
   assert.match(other.problem, /logged in to https:\/\/a\.example, not to https:\/\/b\.example/);
   assert.match(other.fix, /replaces the login to https:\/\/a\.example/);
 });
@@ -104,7 +104,7 @@ test("setup refuses unknown flags and more than one URL", async () => {
     assert.equal(await helper.main(["setup", "https://a.example", "https://b.example"]), 2);
     assert.equal(await helper.main(["setup", "http://example.com"]), 1);
   } finally { console.error = err; }
-  assert.match(errors.join("\n"), /usage: autocraft setup/);
+  assert.match(errors.join("\n"), /usage: add-auto setup/);
   assert.match(errors.join("\n"), /https/);
 });
 

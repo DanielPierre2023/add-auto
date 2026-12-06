@@ -63,8 +63,8 @@ test("label, Discord and sort qualifiers combine, negation and paging hold, pres
     // A row only the automatic merge rule started asks nobody: it is stopped, not waiting on a person.
     const wf = (number: number, startedBy: string) => ({ repo: "app", number, kind: "issue", entry: "review", state: "recommending", started_by: startedBy, started_at: at(1), started_via: "github", updated_at: at(1) });
     await db.run(db.k.insertInto("main.item_workflows").values([wf(2, "automatic merge rule"), wf(3, "ann")] as never));
-    assert.deepEqual(await numbers("autocraft:waiting"), [3]);
-    assert.deepEqual(await numbers("autocraft:stopped"), [2]);
+    assert.deepEqual(await numbers("add-auto:waiting"), [3]);
+    assert.deepEqual(await numbers("add-auto:stopped"), [2]);
   } finally {
     await db.close?.();
   }
@@ -112,7 +112,7 @@ test("items: lists exactly the named items of tracked repos; another owner's rep
     const scope = { repos: ["app"], hidden: Object.assign(["other"], { visible: ["app"] }), staff: false, login: "ann" };
     const numbers = async (q: string, s: typeof scope & { insiders?: string[] } = scope) =>
       (await loadBrowsePage(db, s, parseItemQuery(q), { offset: 0, limit: 50, normalWeight: 5 })).rows.map((r) => `${r.repo}#${Number(r.number)}`).sort();
-    assert.deepEqual(await numbers("items:app/2,storytold/app/4,someone-else/app/5,app/999,missing/1,other/1"), ["app#2", "app#4"]);
+    assert.deepEqual(await numbers("items:app/2,DanielPierre2023/app/4,someone-else/app/5,app/999,missing/1,other/1"), ["app#2", "app#4"]);
     // A pasted list keeps the items that read; only the others are not applied.
     const mixed = parseItemQuery("items:app/2,not-a-ref,app/3");
     assert.deepEqual(mixed.terms[0]?.values, ["app/2", "app/3"]);

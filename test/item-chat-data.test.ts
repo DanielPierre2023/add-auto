@@ -1,4 +1,4 @@
-// The chat of an item: what came before it is backfilled once, and the workflow save path writes AutoCraft's recommendation each time
+// The chat of an item: what came before it is backfilled once, and the workflow save path writes ADD Auto's recommendation each time
 // an item comes back with a new one, to the people who started or approved it (nobody for a rule row), and its end line.
 import assert from "node:assert/strict";
 import { join } from "node:path";

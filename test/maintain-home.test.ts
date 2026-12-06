@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { asked, home, items, repos } from "../src/dash/api/maintain.ts";
-import { connectDb } from "./helpers/raw-db.ts";
+import { connectDb, trackUpstreamRepos } from "./helpers/raw-db.ts";
 import { addEvent, insertWorkflow } from "../src/workflow/store.ts";
 import { recordMessage } from "../src/data/chat/index.ts";
 import { RULE_STARTER } from "../src/workflow/types.ts";
@@ -19,6 +19,7 @@ const item = (db: Awaited<ReturnType<typeof connectDb>>, repo: string, number: n
 
 test("mine holds the items the reader started, approved, answered or wrote about, not authored or rule-started ones; done items drop after 7 days", async () => {
   const db = await connectDb(":memory:");
+  await trackUpstreamRepos(db);
   await db.run(db.k.insertInto("repos").values({ name: "app", visibility: "public" }));
   await db.run(db.k.insertInto("tracked_repos").values({ name: "app", added_by: "op", added_at: T, pipeline: 1 }));
   const now = new Date().toISOString();
@@ -53,6 +54,7 @@ test("mine holds the items the reader started, approved, answered or wrote about
 
 test("an item stopped at a blocker shows its recommendation and needs an answer in every list and count; viewers read none of a quiet pull request", async () => {
   const db = await connectDb(":memory:");
+  await trackUpstreamRepos(db);
   await db.run(db.k.insertInto("repos").values({ name: "app", visibility: "public" }));
   await db.run(db.k.insertInto("tracked_repos").values({ name: "app", added_by: "op", added_at: T, pipeline: 1 }));
   for (const number of [1, 2]) {
@@ -79,6 +81,7 @@ test("an item stopped at a blocker shows its recommendation and needs an answer 
 
 test("a close that was not made is a problem for those who act on the repo, until someone takes the item up again", async () => {
   const db = await connectDb(":memory:");
+  await trackUpstreamRepos(db);
   await db.run(db.k.insertInto("repos").values({ name: "app", visibility: "public" }));
   await db.run(db.k.insertInto("tracked_repos").values({ name: "app", added_by: "op", added_at: T, pipeline: 1 }));
   for (const number of [1, 2]) await db.run(db.k.insertInto("items").values({ repo: "app", number, kind: "issue", state: "OPEN", title: `t${number}`, created_at: T }));
@@ -98,6 +101,7 @@ test("a close that was not made is a problem for those who act on the repo, unti
 
 test("a breaker's Needs attention row opens the item its evidence names and offers Resume only to those who may resume it", async () => {
   const db = await connectDb(":memory:");
+  await trackUpstreamRepos(db);
   await db.run(db.k.insertInto("repos").values({ name: "app", visibility: "public" }));
   await db.run(db.k.insertInto("tracked_repos").values({ name: "app", added_by: "op", added_at: T, pipeline: 1 }));
   await tripStage(db, [{ key: "merge:app", reason: "the post-merge review of app#9 found 1 defect", evidence: ["app#9"], at: T }]);

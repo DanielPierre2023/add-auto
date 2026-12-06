@@ -46,7 +46,7 @@ class HelperKube implements Partial<KubeApi> {
 const kube = new HelperKube();
 const api = kube as unknown as KubeApi;
 
-await createEnv(db, { id: "pods", label: "Pods", kind: "kubernetes", slots: 2, settings: { image: "autocraft:test" } }, "op");
+await createEnv(db, { id: "pods", label: "Pods", kind: "kubernetes", slots: 2, settings: { image: "add-auto:test" } }, "op");
 await db.script("INSERT INTO tracked_repos (name, pipeline) VALUES ('open-app', 1)");
 const ws = await createWorkspace(db, { repo: "open-app", baseSha: "a".repeat(40), envId: "pods", owner: "test" });
 assert.equal(ws, 1);

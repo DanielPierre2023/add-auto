@@ -1,4 +1,4 @@
-// Model text AutoCraft posts in its own voice: cleaning to a fixed point with the leftover link syntax escaped, and the
+// Model text ADD Auto posts in its own voice: cleaning to a fixed point with the leftover link syntax escaped, and the
 // owner statements and reference pages a posted review may not carry.
 import { test } from "node:test";
 import assert from "node:assert/strict";

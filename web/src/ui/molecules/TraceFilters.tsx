@@ -5,12 +5,12 @@ import { Chip } from "../atoms/Chip";
 import { useIsPhone } from "../../shell/useMedia";
 import { TRACE_KIND, TRACE_KINDS } from "../../lib/trace";
 
-/** Kind chips (none active means every kind) and the "Only AutoCraft" chip. On phones the kinds sit behind one "Show" button. */
-export function TraceFilters({ kinds, onKinds, autocraftOnly, onAutocraftOnly, choices = TRACE_KINDS }: {
+/** Kind chips (none active means every kind) and the "Only ADD Auto" chip. On phones the kinds sit behind one "Show" button. */
+export function TraceFilters({ kinds, onKinds, addAutoOnly, onAddAutoOnly, choices = TRACE_KINDS }: {
   kinds: TraceKind[];
   onKinds: (k: TraceKind[]) => void;
-  autocraftOnly: boolean;
-  onAutocraftOnly: (v: boolean) => void;
+  addAutoOnly: boolean;
+  onAddAutoOnly: (v: boolean) => void;
   /** The kinds offered as chips. */
   choices?: readonly TraceKind[];
 }) {
@@ -22,8 +22,8 @@ export function TraceFilters({ kinds, onKinds, autocraftOnly, onAutocraftOnly, c
     </Chip>
   ));
   const only = (
-    <Chip active={autocraftOnly} onClick={() => onAutocraftOnly(!autocraftOnly)} className={phone ? undefined : "ml-auto"}>
-      Only AutoCraft
+    <Chip active={addAutoOnly} onClick={() => onAddAutoOnly(!addAutoOnly)} className={phone ? undefined : "ml-auto"}>
+      Only ADD Auto
     </Chip>
   );
   if (!phone)

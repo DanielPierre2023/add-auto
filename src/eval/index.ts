@@ -1,4 +1,4 @@
-// CLI of the self-evaluation: `autocraft-server eval repo [<name> | --clear]`, `eval run [--dry [--investigate] [--text]]` and `eval status`.
+// CLI of the self-evaluation: `add-auto-server eval repo [<name> | --clear]`, `eval run [--dry [--investigate] [--text]]` and `eval status`.
 // Operator only: the box's shell is the operator's.
 import { loadEvalCauses } from "../data/eval/index.ts";
 import { openDb } from "../db/open.ts";
@@ -14,7 +14,7 @@ export const commands = {
       const [sub, ...rest] = args;
       const db = await openDb();
       if (sub === "repo") {
-        if (rest.length > 1) throw new Error(`usage: autocraft-server ${USAGE}`);
+        if (rest.length > 1) throw new Error(`usage: add-auto-server ${USAGE}`);
         if (rest[0] !== undefined) await setEvalRepo(db, rest[0] === "--clear" ? null : rest[0], "cli");
         console.log(`eval_repo ${await evalRepo(db) ?? "(off)"}`);
       } else if (sub === "run" && rest.includes("--dry") && rest.every((a) => DRY_FLAGS.has(a))) {
@@ -25,10 +25,10 @@ export const commands = {
       } else if (sub === "run" && !rest.length) {
         // A real run goes through the job queue, so it never overlaps the hourly job (one live job per step and repo).
         const repo = await evalRepo(db);
-        if (!repo) throw new Error("no eval repo is set: autocraft-server eval repo <name>");
+        if (!repo) throw new Error("no eval repo is set: add-auto-server eval repo <name>");
         const { CLI_QUEUE_BY, enqueue, JobError } = await import("../runner/jobs.ts");
         try {
-          console.log(`job ${(await enqueue(db, "eval", { repo }, CLI_QUEUE_BY)).id} queued; the runner runs it (autocraft-server eval status shows the causes)`);
+          console.log(`job ${(await enqueue(db, "eval", { repo }, CLI_QUEUE_BY)).id} queued; the runner runs it (add-auto-server eval status shows the causes)`);
         } catch (e) {
           if (e instanceof JobError) throw new Error(`not queued: ${e.message}`);
           throw e;
@@ -37,7 +37,7 @@ export const commands = {
         for (const c of [...(await loadEvalCauses(db)).values()].sort((a, b) => b.lastSeen.localeCompare(a.lastSeen))) {
           console.log(`${c.key}  ${c.state}${c.verdict ? ` ${c.verdict}` : ""}${c.issueNumber ? ` issue ${c.issueNumber}` : ""}  seen ${c.seen}  last ${c.lastSeen.slice(0, 16)}`);
         }
-      } else throw new Error(`usage: autocraft-server ${USAGE}`);
+      } else throw new Error(`usage: add-auto-server ${USAGE}`);
     },
   },
 };

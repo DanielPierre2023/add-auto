@@ -23,7 +23,7 @@ async function filing(titles: string[]) {
   const exec: Exec = async (_cmd, args) => {
     if (args[1] !== "create") return { code: 0, stdout: "", stderr: "" };
     gh.creates++;
-    return gh.answer ?? { code: 0, stdout: `https://github.com/storytold/app/issues/${100 + gh.creates}\n`, stderr: "" };
+    return gh.answer ?? { code: 0, stdout: `https://github.com/DanielPierre2023/app/issues/${100 + gh.creates}\n`, stderr: "" };
   };
   const run = (db = w.db) => runPostmergeFile(db, { repo: "app" }, () => {}, { exec, now: () => new Date(), fileExists: async () => true });
   const rows = async () => (await w.db.all(w.db.k.selectFrom("postmerge_followups").select(["state", "attempts", "issue_number"]).orderBy("finding"))).map((r) => [r.state, Number(r.attempts), r.issue_number === null ? null : Number(r.issue_number)]);
@@ -60,7 +60,7 @@ test("a row left in filing is filed when its audit row names the issue, tried ag
   const at = new Date(Date.now() - HELD_STUCK_MS / 2).toISOString();
   for (const finding of [0, 1, 2]) await w.db.run(w.db.k.insertInto("postmerge_followups").values({ repo: "app", number: 1, review_at: REVIEWED, finding, title: "t", state: "filing", at, attempts: 1 }));
   const audit = (finding: number, details: object) => w.db.run(w.db.k.insertInto("audit").values({ at, login: "postmerge-file", action: "postmerge-file", target: "app#1", details: JSON.stringify({ finding, ...details }) }));
-  await audit(0, { state: "done", url: "https://github.com/storytold/app/issues/7" });
+  await audit(0, { state: "done", url: "https://github.com/DanielPierre2023/app/issues/7" });
   await audit(1, { state: "started" });
   await run();
   assert.deepEqual([await due(), gh.creates, (await rows()).map((r) => r[0])], [0, 0, ["filing", "filing", "filing"]], "a create may still be running");

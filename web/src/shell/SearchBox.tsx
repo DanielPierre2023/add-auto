@@ -8,7 +8,7 @@ import { ItemRef } from "../ui/molecules/ItemRef";
 import { cn } from "../ui/cn";
 import { githubUrlToRef, itemPath } from "../lib/links";
 
-const SEMANTIC_KEY = "autocraft:search-semantic";
+const SEMANTIC_KEY = "add-auto:search-semantic";
 const isRefQuery = (q: string) => /^([A-Za-z0-9._-]+)?#?\d+$/.test(q.trim());
 
 /** Global search: `repo#123`, `#123`, a title fragment or an author login; or, with the meaning toggle (Alt+M), by embedding similarity. */

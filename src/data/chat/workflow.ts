@@ -1,4 +1,4 @@
-// AutoCraft's own messages about a workflow, written by the workflow save path (src/data/workflow/rows.ts saveWorkflows) in the write
+// ADD Auto's own messages about a workflow, written by the workflow save path (src/data/workflow/rows.ts saveWorkflows) in the write
 // that changes the row: a recommendation each time the row comes back with a new one, and an end line when it ends done or closed.
 import type { Db } from "../../db/index.ts";
 import * as kx from "../../db/kx.ts";
@@ -54,7 +54,7 @@ export async function recordWorkflowMessages(db: Db, before: ChatBefore): Promis
       }[];
     for (const r of rows) {
       const id = Number(r.id), was = before.get(id)!, number = Number(r.number);
-      const item = { repo: r.repo, number, author: CHAT_AUTHOR, via: "autocraft" as const, workflowId: id };
+      const item = { repo: r.repo, number, author: CHAT_AUTHOR, via: "add-auto" as const, workflowId: id };
       if (ASKING.includes(r.state) && r.rec !== null && (!ASKING.includes(was.state) || was.recAt !== r.rec_at)) {
         const rec = json<Recommendation | null>(r.rec, null);
         if (rec) {

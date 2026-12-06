@@ -1,5 +1,5 @@
 // workflow module, part b: person actions, the commands inbox, autorepin and the PR status comment
-// (SQLite; Postgres when AUTOCRAFT_TEST_PG_URL is set).
+// (SQLite; Postgres when ADD_AUTO_TEST_PG_URL is set).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Db, Dialect } from "../../src/db/index.ts";

@@ -1,5 +1,5 @@
-// `/autocraft optout`: the caller's messages stop being recorded and their earlier rows go, while what they send to the bot
-// still runs; `/autocraft optin` records them again.
+// `/add-auto optout`: the caller's messages stop being recorded and their earlier rows go, while what they send to the bot
+// still runs; `/add-auto optin` records them again.
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
@@ -49,7 +49,7 @@ const say = async (id: string, user: string, content: string) => {
 };
 const slash = async (id: string, sub: string, user: string): Promise<string> => {
   const seen = rest.edits.length;
-  await dispatch("INTERACTION_CREATE", { id, token: "t", type: 2, application_id: "app1", channel_id: "c1", member: { user: { id: user } }, data: { name: "autocraft", type: 1, options: [{ name: "account", type: 1, options: [{ name: "action", type: 3, value: sub }] }] } });
+  await dispatch("INTERACTION_CREATE", { id, token: "t", type: 2, application_id: "app1", channel_id: "c1", member: { user: { id: user } }, data: { name: "add-auto", type: 1, options: [{ name: "account", type: 1, options: [{ name: "action", type: 3, value: sub }] }] } });
   for (let k = 0; k < 1000 && rest.edits.length === seen; k++) await new Promise((r) => setTimeout(r, 5));
   return rest.edits.at(-1)!.content ?? "";
 };
@@ -58,10 +58,10 @@ const started = async (): Promise<string[]> =>
 
 before(async () => {
   await db.run(db.k.insertInto("tracked_repos").values([{ name: "photocraft" }]).onConflict((oc) => oc.doNothing()));
-  await db.run(db.k.insertInto("repos").values([{ name: "photocraft", owner: "storytold", visibility: "public" }]).onConflict((oc) => oc.doNothing()));
+  await db.run(db.k.insertInto("repos").values([{ name: "photocraft", owner: "DanielPierre2023", visibility: "public" }]).onConflict((oc) => oc.doNothing()));
   await db.run(db.k.insertInto("discord_channels").values([{ channel_id: "c1", guild_id: "g1", guild_name: "G", name: "dev", watched: 1 }]));
   for (const n of [4, 7]) {
-    await db.run(db.k.insertInto("items").values({ repo: "photocraft", number: n, kind: "pr", state: "OPEN", title: `Fix ${n}`, body: "", url: `https://github.com/storytold/photocraft/pull/${n}` }));
+    await db.run(db.k.insertInto("items").values({ repo: "photocraft", number: n, kind: "pr", state: "OPEN", title: `Fix ${n}`, body: "", url: `https://github.com/DanielPierre2023/photocraft/pull/${n}` }));
   }
   await db.run(db.k.insertInto("main.access").values({ login: "nora", role: "maintainer" }).onConflict((oc) => oc.doNothing()));
   await db.run(db.k.insertInto("main.settings").values({ key: "github_identity", value: "app" }).onConflict((oc) => oc.column("key").doUpdateSet({ value: "app" })));
@@ -71,15 +71,15 @@ before(async () => {
   await dispatch("READY", { user: { id: "100" }, application: { id: "app1" } });
 });
 
-test("an opted-out user's messages record no mention and their earlier rows go, their @AutoCraft command still runs, and optin records again", async () => {
-  await say("m1", "u70", "see https://github.com/storytold/photocraft/pull/4");
+test("an opted-out user's messages record no mention and their earlier rows go, their @ADD Auto command still runs, and optin records again", async () => {
+  await say("m1", "u70", "see https://github.com/DanielPierre2023/photocraft/pull/4");
   await say("m2", "u2", "and photocraft#4 too");
   assert.equal(await countOf(db, "photocraft", 4), 2);
 
   assert.match(await slash("i1", "optout", "u70"), /opted out[\s\S]*Deleted the record of 1 message/);
   assert.equal(await countOf(db, "photocraft", 4), 1, "only the other user's row is left");
 
-  await say("m3", "u70", "https://github.com/storytold/photocraft/pull/7 is ready");
+  await say("m3", "u70", "https://github.com/DanielPierre2023/photocraft/pull/7 is ready");
   await say("m4", "u70", "<@100> review photocraft#7");
   assert.equal(await countOf(db, "photocraft", 7), 0);
   assert.deepEqual(await started(), ["photocraft#7"], "a command the user sends still runs");

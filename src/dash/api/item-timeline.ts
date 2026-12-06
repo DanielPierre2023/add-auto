@@ -65,7 +65,7 @@ export function timelineOf(c: Ctx, ev: Ev[], preapprovals: Preapproval[], impl: 
     if (e.kind === "model-call") {
       if (jobsWithCalls.has(e.ref.jobId) || ownLine(e)) continue;
       const title = e.call?.step ?? "Model call";
-      const t = base(e.id, e.at, "harness", "AutoCraft", "job", PLAIN_BY_TITLE.get(title) ?? `${title}: ${e.summary.replace(/^[^:]*:\s*/, "")}`);
+      const t = base(e.id, e.at, "harness", "ADD Auto", "job", PLAIN_BY_TITLE.get(title) ?? `${title}: ${e.summary.replace(/^[^:]*:\s*/, "")}`);
       t.costUsd = e.call?.costUsd ?? null;
       if (staff && validRunId(e.ref.runId)) t.calls = [modelCall(e)];
       out.push(t);
@@ -80,12 +80,12 @@ export function timelineOf(c: Ctx, ev: Ev[], preapprovals: Preapproval[], impl: 
       if (stepId === "premerge" || stepId === "postmerge") continue;
       const plain = stepId ? PLAIN[stepId] : undefined;
       const failed = /^(failed|refused|error)/i.test(after);
-      const t = base(e.id, e.at, "harness", "AutoCraft", "job", `${plain ?? e.actor.name}${failed ? ` failed${staff ? `: ${clip(after.replace(/^(failed|refused|error):?\s*/i, ""), 140)}` : ""}` : plain ? "" : `: ${staff ? after : after.split(":")[0]!}`}`);
+      const t = base(e.id, e.at, "harness", "ADD Auto", "job", `${plain ?? e.actor.name}${failed ? ` failed${staff ? `: ${clip(after.replace(/^(failed|refused|error):?\s*/i, ""), 140)}` : ""}` : plain ? "" : `: ${staff ? after : after.split(":")[0]!}`}`);
       t.calls = calls; t.costUsd = callCost(calls); t.jobId = typeof e.ref.jobId === "number" ? e.ref.jobId : null; t.tone = toneOf(after);
       t.major = /^failed/.test(after);
       out.push(t);
     } else if (e.kind === "check") {
-      const t = base(e.id, e.at, "harness", "AutoCraft", "check", e.summary);
+      const t = base(e.id, e.at, "harness", "ADD Auto", "check", e.summary);
       t.tone = toneOf(after);
       out.push(t);
     } else if (e.kind === "review") {
@@ -99,7 +99,7 @@ export function timelineOf(c: Ctx, ev: Ev[], preapprovals: Preapproval[], impl: 
         t.calls = reviewCalls;
         out.push(t);
       } else {
-        const t = base(e.id, e.at, "harness", "AutoCraft", id.startsWith("verify") ? "check" : "review", id.startsWith("verify") ? e.summary.replace(/^Verification \((.*)\): \1$/, "Verification: $1") : e.summary);
+        const t = base(e.id, e.at, "harness", "ADD Auto", id.startsWith("verify") ? "check" : "review", id.startsWith("verify") ? e.summary.replace(/^Verification \((.*)\): \1$/, "Verification: $1") : e.summary);
         t.tone = toneOf(e.summary); t.major = true; t.costUsd = e.costUsd ?? null;
         t.calls = reviewCalls;
         if (staff && e.detail) t.lines = detailLines(e.detail);
@@ -108,7 +108,7 @@ export function timelineOf(c: Ctx, ev: Ev[], preapprovals: Preapproval[], impl: 
     } else if (e.kind === "write") {
       const action = String(e.detail?.action ?? "");
       const push = /-push$/.test(action) || /^Pushed/.test(e.summary);
-      const t = base(e.id, e.at, "harness", e.actor.type === "person" ? e.actor.name : "AutoCraft", push ? "push" : "github", e.summary);
+      const t = base(e.id, e.at, "harness", e.actor.type === "person" ? e.actor.name : "ADD Auto", push ? "push" : "github", e.summary);
       t.githubId = e.id; t.tone = toneOf(e.summary); t.major = push || /close/.test(action);
       if (action === "merge" || (staff && action && !(action in GITHUB_ACTIONS))) continue;
       out.push(t);
@@ -121,18 +121,18 @@ export function timelineOf(c: Ctx, ev: Ev[], preapprovals: Preapproval[], impl: 
         const job = ev.find((x) => x.kind === "job" && near(x.at, e.at, 180_000) && /fix|conflict/i.test(x.actor.name));
         const calls = job ? callsOf(job.ref.jobId) : [];
         const text = state === "pushed" && to ? `${label} pushed ${short(to)}` : BAD.test(state) ? `${label} ${state}${reason && staff ? `: ${clip(reason, 120)}` : ""}` : `${label}, try ${tryN}: ${state}${reason && staff ? `, ${clip(reason, 120)}` : ""}`;
-        const t = base(e.id, e.at, "harness", "AutoCraft", "fixup", text);
+        const t = base(e.id, e.at, "harness", "ADD Auto", "fixup", text);
         t.tone = toneOf(state); t.major = true; t.calls = calls; t.costUsd = callCost(calls); t.commit = state === "pushed" && to ? short(to) : null; t.jobId = job && typeof job.ref.jobId === "number" ? job.ref.jobId : null;
         if (staff) t.lines = [...(reason && reason.length > 120 ? [reason] : []), ...arr<string>(JSON.stringify(e.detail?.files ?? [])).map((x) => `File: ${x}`)];
         out.push(t);
       } else if (e.id.startsWith("merge:")) {
         const m = /: (\w+)(?:, (.*))?$/.exec(e.summary);
         const merged = m?.[1] === "merged";
-        const t = base(e.id, e.at, "harness", "AutoCraft", "merge", merged ? (asApproved ? "Merged as approved, no post-merge review" : "Merged") : `Merge attempt: ${m?.[1] ?? "no result"}${m?.[2] && staff ? `, ${m[2]}` : ""}`);
+        const t = base(e.id, e.at, "harness", "ADD Auto", "merge", merged ? (asApproved ? "Merged as approved, no post-merge review" : "Merged") : `Merge attempt: ${m?.[1] ?? "no result"}${m?.[2] && staff ? `, ${m[2]}` : ""}`);
         t.major = true; t.tone = merged ? "ok" : toneOf(m?.[1] ?? ""); t.githubId = e.id;
         out.push(t);
       } else {
-        const t = base(e.id, e.at, "harness", "AutoCraft", "job", `${e.actor.name}: ${after}`);
+        const t = base(e.id, e.at, "harness", "ADD Auto", "job", `${e.actor.name}: ${after}`);
         t.tone = toneOf(after);
         // The job of the same name and time is the same work.
         if (!ev.some((x) => x.kind === "job" && x.actor.name === e.actor.name && near(x.at, e.at, 30_000))) out.push(t);
@@ -143,7 +143,7 @@ export function timelineOf(c: Ctx, ev: Ev[], preapprovals: Preapproval[], impl: 
   // Our build failed where upstream CI passed: a note on the item (from pr_builds, not a stage row, so it never becomes the latest stage).
   const b = f.prBuild;
   if (b && b.disagree && b.finishedAt && prBuildsOn) {
-    const t = base(`pr-build:${b.headSha}`, b.finishedAt, "harness", "AutoCraft", "check", `Our build failed at ${short(b.headSha)} where CI passed${staff && b.summary ? `: ${clip(b.summary, 140)}` : ""}`);
+    const t = base(`pr-build:${b.headSha}`, b.finishedAt, "harness", "ADD Auto", "check", `Our build failed at ${short(b.headSha)} where CI passed${staff && b.summary ? `: ${clip(b.summary, 140)}` : ""}`);
     t.tone = "bad";
     out.push(t);
   }
@@ -153,12 +153,12 @@ export function timelineOf(c: Ctx, ev: Ev[], preapprovals: Preapproval[], impl: 
       if (r.state === "skipped" || r.state === "stale") continue;
       const id = `screenshots:${r.headSha}`;
       if (r.plan !== null) {
-        const planned = base(`${id}:planned`, r.createdAt, "harness", "AutoCraft", "check", `Screenshots planned at ${short(r.headSha)}`);
+        const planned = base(`${id}:planned`, r.createdAt, "harness", "ADD Auto", "check", `Screenshots planned at ${short(r.headSha)}`);
         if (r.reason && r.state !== "error") planned.body = clip(r.reason, 200);
         out.push(planned);
       }
       if (!r.finishedAt || r.state === "planned" || r.state === "running") continue;
-      const done = base(`${id}:done`, r.finishedAt, "harness", "AutoCraft", "check", r.state === "error" ? "Screenshots failed" : r.held ? "Screenshot regression: held" : "Screenshots compared");
+      const done = base(`${id}:done`, r.finishedAt, "harness", "ADD Auto", "check", r.state === "error" ? "Screenshots failed" : r.held ? "Screenshot regression: held" : "Screenshots compared");
       done.tone = r.state === "error" ? "warn" : r.held ? "bad" : "neutral"; done.major = r.held;
       done.body = clip(String((r.state === "error" ? r.reason : r.comparison) ?? ""), 300) || null;
       out.push(done);
@@ -196,7 +196,7 @@ export function timelineOf(c: Ctx, ev: Ev[], preapprovals: Preapproval[], impl: 
     const fix = [...out].reverse().find((x) => x.icon === "fixup" && x.at >= p.at && near(x.at, p.updatedAt, 600_000));
     if (p.state === "failed" && fix) fix.preapproval = info;
     else if (["asked", "cancelled", "failed"].includes(p.state)) {
-      const o = base(`preapproval:${p.id}:end`, p.updatedAt, "harness", "AutoCraft", "fixup", `Pre-approved merge ${p.state}${p.reason && staff ? `: ${clip(p.reason, 120)}` : ""}`);
+      const o = base(`preapproval:${p.id}:end`, p.updatedAt, "harness", "ADD Auto", "fixup", `Pre-approved merge ${p.state}${p.reason && staff ? `: ${clip(p.reason, 120)}` : ""}`);
       o.major = true; o.tone = p.state === "failed" ? "bad" : "warn"; o.preapproval = info; out.push(o);
     } else if (["fixup", "review", "ci", "queued"].includes(p.state)) t.preapproval = info;
   });
@@ -211,7 +211,7 @@ export function timelineOf(c: Ctx, ev: Ev[], preapprovals: Preapproval[], impl: 
     const now = Date.now();
     const stuck = h.state === "filing" && Date.parse(h.updated_at) < now - HELD_STUCK_MS && filingOutcome({ ...h, filingAudit: f.heldAudits.get(h.id) ?? null }, now) === null;
     if (h.state !== "dropped" && h.state !== "failed" && !stuck) continue;
-    const end = base(`held:${h.id}:end`, h.updated_at, "harness", "AutoCraft", "github",
+    const end = base(`held:${h.id}:end`, h.updated_at, "harness", "ADD Auto", "github",
       h.state === "dropped" ? `Held issue dropped: ${h.reason ?? "no reason recorded"}` : stuck ? "Held issue: the create's outcome is unknown, check GitHub" : `Held issue not opened${staff && h.reason ? `: ${clip(h.reason, 120)}` : ""}`);
     end.major = true; end.tone = h.state === "dropped" ? "warn" : "bad";
     out.push(end);

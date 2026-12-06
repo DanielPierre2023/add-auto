@@ -9,8 +9,8 @@ import { SCRATCH } from "./scratch.ts";
 
 mkdirSync(SCRATCH, { recursive: true });
 const dir = mkdtempSync(join(SCRATCH, "remote-archive-"));
-process.env.AUTOCRAFT_FIXUP_DIR = join(dir, "fixups");
-process.env.AUTOCRAFT_DIFF_CACHE = join(dir, "cache", "diffs");
+process.env.ADD_AUTO_FIXUP_DIR = join(dir, "fixups");
+process.env.ADD_AUTO_DIFF_CACHE = join(dir, "cache", "diffs");
 
 const read = async (s: Readable): Promise<Buffer> => {
   const parts: Buffer[] = [];
@@ -20,7 +20,7 @@ const read = async (s: Readable): Promise<Buffer> => {
 
 describe("tarball archives", () => {
   it("serves git archive output, caches it per commit and refuses commits the bundle does not list", async () => {
-    const repo = join(process.env.AUTOCRAFT_FIXUP_DIR!, "r");
+    const repo = join(process.env.ADD_AUTO_FIXUP_DIR!, "r");
     mkdirSync(repo, { recursive: true });
     const git = (...a: string[]): string => execFileSync("git", ["-C", repo, "-c", "user.name=t", "-c", "user.email=t@t", ...a], { encoding: "utf8" }).trim();
     git("init", "-q", "--bare", ".");

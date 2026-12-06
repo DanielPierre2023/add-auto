@@ -7,7 +7,7 @@ import { DIFF_FACTS_KEY, EXTRAS_TRIES, buildDiffFacts, cachedDiff, diffFactsOfCa
 import { tmpdir, world, type World } from "./world-db.ts";
 
 // Other test files write the same fixture heads into the shared scratch cache.
-process.env.AUTOCRAFT_DIFF_CACHE = tmpdir("diff-facts");
+process.env.ADD_AUTO_DIFF_CACHE = tmpdir("diff-facts");
 let current: World | null = null;
 afterEach(() => current?.close());
 
@@ -55,7 +55,7 @@ test("the planner's diff facts follow the cached diff's writes, re-reads and rem
 
   // A new runner pod starts with an empty diff cache: the stored facts stand, through the start and a failed re-read.
   const before = await w.db.all(w.db.k.selectFrom("diff_facts").selectAll());
-  process.env.AUTOCRAFT_DIFF_CACHE = tmpdir("diff-facts-fresh");
+  process.env.ADD_AUTO_DIFF_CACHE = tmpdir("diff-facts-fresh");
   assert.equal(await buildDiffFacts(w.db), null);
   await noteReread(w.db, "app", 1, "sha1", 5000);
   assert.deepEqual(await w.db.all(w.db.k.selectFrom("diff_facts").selectAll()), before.map((r) => ({ ...r, last_read: 5000 })));

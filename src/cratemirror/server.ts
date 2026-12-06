@@ -342,7 +342,7 @@ function count(v: string | undefined, def: number, what: string): number {
   return n;
 }
 
-/** Config from flags, then AUTOCRAFT_MIRROR_* variables, then defaults. */
+/** Config from flags, then ADD_AUTO_MIRROR_* variables, then defaults. */
 export function mirrorConfig(args: string[], env: NodeJS.ProcessEnv = process.env): MirrorConfig {
   const v = (f: string, e: string): string | undefined => flag(args, f) ?? envVar(e, env);
   return {
@@ -363,7 +363,7 @@ export const commands = {
     summary: "serve the crates.io and GitHub git mirror for build pods (crate-mirror serve)",
     async run(args: string[]): Promise<void> {
       if (args[0] !== "serve") {
-        console.error("usage: autocraft-server crate-mirror serve [--listen host:port] [--health-listen host:port] [--data-dir DIR] [--tls-dir DIR] [--git-allowlist FILE] [--git-repos LIST] [--crate-cap-gb N] [--index-cap-gb N] [--upstream-slots N]");
+        console.error("usage: add-auto-server crate-mirror serve [--listen host:port] [--health-listen host:port] [--data-dir DIR] [--tls-dir DIR] [--git-allowlist FILE] [--git-repos LIST] [--crate-cap-gb N] [--index-cap-gb N] [--upstream-slots N]");
         process.exit(1);
       }
       const m = await startMirror(mirrorConfig(args.slice(1)));

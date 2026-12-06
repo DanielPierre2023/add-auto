@@ -1,4 +1,4 @@
-// The Items page's detail panel (desktop): the item in `?open=<repo>/<number>`, with its AutoCraft chat and its GitHub
+// The Items page's detail panel (desktop): the item in `?open=<repo>/<number>`, with its ADD Auto chat and its GitHub
 // conversation in two tabs. Escape inside the panel closes it; the title opens the full item page.
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -20,8 +20,8 @@ import { ItemChatPane } from "../../../ui/organisms/ItemChatPane";
 import { ItemHolds } from "../../../ui/organisms/ItemHolds";
 import { OPEN_PARAM, openItemKey, parseOpenItem, useCloseItem, type OpenItemState } from "./openItem";
 
-type Tab = "autocraft" | "github";
-const TABS: Tab[] = ["autocraft", "github"];
+type Tab = "add-auto" | "github";
+const TABS: Tab[] = ["add-auto", "github"];
 const ID = "item-panel";
 
 export function ItemPanel({ user }: ViewProps) {
@@ -46,8 +46,8 @@ function OpenItem({ repo, number, login, onClose }: { repo: string; number: numb
   const { data: m, error: mError } = useQuery(`maintain-item:${repo}#${number}`, (a) => a.maintainItem.get(repo, number));
   const { data: d, error } = useItemPage(repo, number);
   const chat = useItemChat(repo, number);
-  const [saved, setTab] = usePref<Tab>(login, "items:panel-tab", "autocraft");
-  const tab = TABS.includes(saved) ? saved : "autocraft";
+  const [saved, setTab] = usePref<Tab>(login, "items:panel-tab", "add-auto");
+  const tab = TABS.includes(saved) ? saved : "add-auto";
   const heading = useRef<HTMLHeadingElement>(null);
   const focused = useRef<string | null>(null);
   const ready = !!m && !!d && m.repo === repo && m.number === number && d.repo === repo && d.number === number;
@@ -105,12 +105,12 @@ function OpenItem({ repo, number, login, onClose }: { repo: string; number: numb
         onChange={setTab}
         className="mt-1 px-2"
         options={[
-          { value: "autocraft", label: "AutoCraft" },
+          { value: "add-auto", label: "ADD Auto" },
           { value: "github", label: "GitHub", count: d.github.events.length },
         ]}
       />
-      {tab === "autocraft" ? (
-        <div id={`${ID}-panel-autocraft`} role="tabpanel" aria-labelledby={`${ID}-tab-autocraft`} className="flex min-h-0 flex-1 flex-col">
+      {tab === "add-auto" ? (
+        <div id={`${ID}-panel-add-auto`} role="tabpanel" aria-labelledby={`${ID}-tab-add-auto`} className="flex min-h-0 flex-1 flex-col">
           {status && <ItemStatusLine status={status} state={state} next={next} className="shrink-0 border-b border-line px-4 py-2" />}
           <ItemChatPane
             chat={chat.data}

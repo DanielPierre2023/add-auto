@@ -1,4 +1,4 @@
-// autocraft-server conversation show|say|do: the operator's conversation actions from the shell.
+// add-auto-server conversation show|say|do: the operator's conversation actions from the shell.
 import { parseRef } from "../classify/parse.ts";
 import { getAccess } from "../access.ts";
 import { doCard } from "./act.ts";
@@ -8,7 +8,7 @@ import { ConversationError, addMessage } from "./store.ts";
 import type { Db } from "../db/index.ts";
 import { openDb } from "../db/open.ts";
 
-const USAGE = "usage: autocraft-server conversation show <repo>#<n> | say <repo>#<n> <text> [--by LOGIN] [--now] | do <card-id> --by LOGIN";
+const USAGE = "usage: add-auto-server conversation show <repo>#<n> | say <repo>#<n> <text> [--by LOGIN] [--now] | do <card-id> --by LOGIN";
 
 function flag(args: string[], name: string): string | undefined {
   const i = args.indexOf(name);

@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import { t } from "../../../../src/i18n/index.ts";
 import { cn } from "../cn";
 
-/** `you`: what the person types; `asks`: AutoCraft stops and asks; `done`: where it ends. `when` names the case of a branch. */
+/** `you`: what the person types; `asks`: ADD Auto stops and asks; `done`: where it ends. `when` names the case of a branch. */
 export type FlowStep = { text: string; kind?: "step" | "you" | "asks" | "done"; when?: string };
 /** One step, or the cases the flow splits into after the step before. */
 export type FlowRow = FlowStep | FlowStep[];
@@ -31,7 +31,7 @@ function Box({ s }: { s: FlowStep }) {
   );
 }
 
-/** A flow of steps drawn top to bottom, as a labelled list. A step where AutoCraft asks says so in words, not by colour alone. */
+/** A flow of steps drawn top to bottom, as a labelled list. A step where ADD Auto asks says so in words, not by colour alone. */
 export function StepFlow({ label, rows }: { label: string; rows: FlowRow[] }) {
   return (
     <ol aria-label={label} className="flex max-w-md flex-col">

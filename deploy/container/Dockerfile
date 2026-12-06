@@ -2,9 +2,9 @@
 
 # One image for the dashboard, the runner and the one-shot sync and backup
 # commands: the first argument picks the process (dashboard | runner | sync |
-# backup | any `autocraft` subcommand).
+# backup | any `add-auto` subcommand).
 #
-# Build from the repository root:  docker build -f deploy/container/Dockerfile -t autocraft .
+# Build from the repository root:  docker build -f deploy/container/Dockerfile -t add-auto .
 #
 # Bases are Docker Hardened Images for Node 26 on Debian 13. The dev variant is
 # the toolchain (bash, apt, npm) and only ever appears in the build stages; the
@@ -107,8 +107,8 @@ RUN set -eux; \
 # cannot run a command.
 RUN set -eux; \
     install -D -m 0644 /etc/ssl/certs/ca-certificates.crt /rootfs/etc/ssl/certs/ca-certificates.crt; \
-    printf 'root:x:0:0:root:/root:/bin/bash\nautocraft:x:10001:10001:autocraft:/data/home:/bin/bash\n' > /rootfs/etc/passwd; \
-    printf 'root:x:0:\nautocraft:x:10001:\n' > /rootfs/etc/group; \
+    printf 'root:x:0:0:root:/root:/bin/bash\nadd-auto:x:10001:10001:add-auto:/data/home:/bin/bash\n' > /rootfs/etc/passwd; \
+    printf 'root:x:0:\nadd-auto:x:10001:\n' > /rootfs/etc/group; \
     install -d -o 10001 -g 10001 /rootfs/data /rootfs/data/home /rootfs/data/cache /rootfs/config
 
 # Node CLIs: pnpm for the pipeline's build environments and the Claude CLI, pinned
@@ -170,17 +170,17 @@ COPY --from=app --chown=10001:10001 /app /app
 ENV HOME=/data/home \
     XDG_CACHE_HOME=/data/cache \
     DISABLE_AUTOUPDATER=1 \
-    AUTOCRAFT_CLAUDE_BIN=/usr/local/bin/claude \
-    AUTOCRAFT_DATA_DIR=/data \
-    AUTOCRAFT_LISTEN=0.0.0.0:3005 \
-    AUTOCRAFT_WORKER_LISTEN=0.0.0.0:8981 \
-    AUTOCRAFT_SECRETS_FILE=/config/secrets.json \
-    AUTOCRAFT_LOCK_DIR=/data/cache/autocraft/locks \
-    AUTOCRAFT_RUNNER_LOGS=/data/cache/autocraft/jobs \
-    AUTOCRAFT_DIFF_CACHE=/data/cache/autocraft/diffs \
-    AUTOCRAFT_CHECKOUT_DIR=/data/cache/autocraft/checkouts \
-    AUTOCRAFT_FIXUP_DIR=/data/cache/autocraft/fixups \
-    AUTOCRAFT_BACKUP_DIR=/data/backups
+    ADD_AUTO_CLAUDE_BIN=/usr/local/bin/claude \
+    ADD_AUTO_DATA_DIR=/data \
+    ADD_AUTO_LISTEN=0.0.0.0:3005 \
+    ADD_AUTO_WORKER_LISTEN=0.0.0.0:8981 \
+    ADD_AUTO_SECRETS_FILE=/config/secrets.json \
+    ADD_AUTO_LOCK_DIR=/data/cache/add-auto/locks \
+    ADD_AUTO_RUNNER_LOGS=/data/cache/add-auto/jobs \
+    ADD_AUTO_DIFF_CACHE=/data/cache/add-auto/diffs \
+    ADD_AUTO_CHECKOUT_DIR=/data/cache/add-auto/checkouts \
+    ADD_AUTO_FIXUP_DIR=/data/cache/add-auto/fixups \
+    ADD_AUTO_BACKUP_DIR=/data/backups
 
 USER 10001:10001
 EXPOSE 3005 8981

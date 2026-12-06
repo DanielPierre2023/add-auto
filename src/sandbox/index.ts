@@ -14,7 +14,7 @@ import { ownerOf } from "../owners.ts";
 
 const MAX_AGE_MS = 24 * 3600_000;
 
-/** The claude binary behind the PATH entry, with symlinks resolved so one file can be bound. AUTOCRAFT_CLAUDE_BIN overrides. */
+/** The claude binary behind the PATH entry, with symlinks resolved so one file can be bound. ADD_AUTO_CLAUDE_BIN overrides. */
 export function resolveClaudeBin(): string | null {
   const given = envVar("CLAUDE_BIN");
   const candidates = given ? [given] : (process.env.PATH ?? "").split(delimiter).filter(Boolean).map((d) => join(d, "claude"));
@@ -29,7 +29,7 @@ export function resolveClaudeBin(): string | null {
 
 /**
  * Whether this process can run a sandboxed local Claude call: bubblewrap and the claude binary are present and
- * AUTOCRAFT_NO_SANDBOX=1 does not say it never does. Model calls run on Task Runners, whose helpers sandbox them on their
+ * ADD_AUTO_NO_SANDBOX=1 does not say it never does. Model calls run on Task Runners, whose helpers sandbox them on their
  * own machines, so the checkouts and tool mode of those calls do not depend on this.
  */
 export function sandboxAvailable(): boolean {

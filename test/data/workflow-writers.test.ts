@@ -1,5 +1,5 @@
 // workflow module, part a: the leg, request and hold writers whose logic is a compare-and-set or a batched insert with an audit row each
-// (SQLite; Postgres when AUTOCRAFT_TEST_PG_URL is set). They write audit rows through control.addAudit.
+// (SQLite; Postgres when ADD_AUTO_TEST_PG_URL is set). They write audit rows through control.addAudit.
 import assert from "node:assert/strict";
 import { queryDb } from "../../src/db/query-db.ts";
 import { addFixupRequests, addLegs, endFixupRequests, loadLegs, moveLegs, startWorkflows } from "../../src/data/workflow/index.ts";

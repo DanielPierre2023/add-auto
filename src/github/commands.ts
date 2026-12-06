@@ -10,9 +10,9 @@
 // (state `asked`) until the answer settles it; the drain then posts the answer as the reply.
 //
 // The webhook keeps only the fields of github_commands (the parsed result, never the comment's text), and nothing of it reaches a
-// prompt. The runner carries the command out: the commenter must have an AutoCraft login with the GitHub id bound to it, the
+// prompt. The runner carries the command out: the commenter must have an ADD Auto login with the GitHub id bound to it, the
 // comment must still exist with the same command in it, and then the act rule applies (actRefusal in src/github/identity.ts), with the write
-// permission read from GitHub through the app now. A viewer gets no answer. A commenter without a bound AutoCraft login gets at
+// permission read from GitHub through the app now. A viewer gets no answer. A commenter without a bound ADD Auto login gets at
 // most one "link your account" answer a week, and only when GitHub reports write access on the repo, so a stranger cannot make the
 // app write. Answers go through write.ts.
 import { actorOf, type AccessRow } from "../data/access/index.ts";
@@ -62,7 +62,7 @@ const posInt = (v: unknown): number | null => (typeof v === "number" && Number.i
 /**
  * Queues the command of a new `issue_comment` in a tracked repo (`repo`, as webhooks.ts resolved it). A redelivery of the same
  * comment adds nothing, and a comment written more than STALE_MS before the delivery queues nothing. Comments by bots and apps are
- * left alone, and so are AutoCraft's own accounts' (the box account, the app's bot), so no answer it posts is ever read as a command.
+ * left alone, and so are ADD Auto's own accounts' (the box account, the app's bot), so no answer it posts is ever read as a command.
  * Returns true when a command was queued.
  */
 export async function queueCommand(db: Db, repo: string, event: string, payload: unknown, slug: string | null | undefined, now: Date = new Date()): Promise<boolean> {
@@ -199,7 +199,7 @@ export async function boundAccess(db: Db, r: { login: string; github_id: number 
 }
 
 /**
- * The commenter's access row, read now, or null after settling the command without an answer: no AutoCraft login, a login never
+ * The commenter's access row, read now, or null after settling the command without an answer: no ADD Auto login, a login never
  * bound to a GitHub account or bound to another one (`ignored`), a viewer, or anyone but an operator on a quiet pull request (`refused`).
  */
 async function knownCommenter(db: Db, d: Drain, r: Row, now: Date): Promise<AccessRow | null> {
@@ -270,7 +270,7 @@ const isOwnItem = (i: ItemRef, repo: string, number: number): boolean => {
 };
 
 /**
- * The commenter has no AutoCraft login bound to this GitHub account. Settled without an answer, except once a week per login when
+ * The commenter has no ADD Auto login bound to this GitHub account. Settled without an answer, except once a week per login when
  * GitHub reports write access on the repo: then the answer says how to link the account. That answer needs the repo's comment
  * approval. No GitHub call is made for a login answered within the week.
  */
@@ -280,8 +280,8 @@ async function nudge(db: Db, d: Drain, r: Row, deps: CommandDeps, now: Date): Pr
   if (await quietFor(db, d, r) || await liveWrite(db, r, deps) !== "ok") { await settle(db, d, r, "ignored", null, now); return "settled"; }
   const base = envVar("BASE_URL")?.replace(/\/+$/, "") || null;
   const text = base
-    ? t("To send commands to AutoCraft, sign in at {url} with this GitHub account.", { url: base })
-    : t("To send commands to AutoCraft, sign in to AutoCraft with this GitHub account.");
+    ? t("To send commands to ADD Auto, sign in at {url} with this GitHub account.", { url: base })
+    : t("To send commands to ADD Auto, sign in to ADD Auto with this GitHub account.");
   await recordNudges(db, [{ login: r.login, at: now.toISOString() }]);
   await settle(db, d, r, "ignored", text, now, { reply: true });
   return "settled";
@@ -487,7 +487,7 @@ async function answer(db: Db, d: Drain, r: Row, deps: CommandDeps): Promise<"pos
     await saveCommandProgress(db, [{ commentId: Number(r.comment_id), reply: "none" }]);
     return "none";
   }
-  // An ignored command with an answer is the "link your account" answer to someone AutoCraft does not know: written as the app, not as them.
+  // An ignored command with an answer is the "link your account" answer to someone ADD Auto does not know: written as the app, not as them.
   const stranger = r.state === "ignored";
   const g = stranger
     ? await guardRepo(db, r.repo, "comment", { operator: AUDIT_LOGIN })

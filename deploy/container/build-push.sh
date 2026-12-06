@@ -1,10 +1,10 @@
 #!/bin/bash
-# Builds the AutoCraft image on this machine and pushes it to a registry. No CI is involved.
-#   AUTOCRAFT_REGISTRY=registry.example.com/team/autocraft deploy/container/build-push.sh [--no-push]
+# Builds the ADD Auto image on this machine and pushes it to a registry. No CI is involved.
+#   ADD_AUTO_REGISTRY=registry.example.com/team/add-auto deploy/container/build-push.sh [--no-push]
 # Tags: the git commit (short sha) and `latest`. Refuses a dirty working tree, so a tag always
 # names the code inside the image. Uses docker or podman, whichever is installed (docker first);
-# DOCKER_HOST is honoured by both. --no-push builds only; AUTOCRAFT_REGISTRY is then optional
-# and the local name is `autocraft`.
+# DOCKER_HOST is honoured by both. --no-push builds only; ADD_AUTO_REGISTRY is then optional
+# and the local name is `add-auto`.
 # Extra build arguments go through BUILD_ARGS, for example BUILD_ARGS="--build-arg CLAUDE_CODE_VERSION=2.1.309".
 set -euo pipefail
 
@@ -29,12 +29,12 @@ elif command -v podman >/dev/null; then engine=podman
 else echo "neither docker nor podman is installed" >&2; exit 1
 fi
 
-repo="${AUTOCRAFT_REGISTRY:-}"
+repo="${ADD_AUTO_REGISTRY:-}"
 if [ "$push" = 1 ] && [ -z "$repo" ]; then
-  echo "AUTOCRAFT_REGISTRY is not set (for example registry.example.com/team/autocraft)" >&2
+  echo "ADD_AUTO_REGISTRY is not set (for example registry.example.com/team/add-auto)" >&2
   exit 1
 fi
-repo="${repo:-autocraft}"
+repo="${repo:-add-auto}"
 
 echo "building $repo:$commit with $engine"
 # BUILD_ARGS is split on spaces on purpose.

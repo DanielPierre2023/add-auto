@@ -3,7 +3,7 @@ import { ITEM_CHAT_STATE } from "../../../lib/status";
 import { t } from "../../../../../src/i18n/index.ts";
 import { cn } from "../../cn";
 
-/** AutoCraft's status on an item in one line: the state's icon, the status and what comes next, clamped to two lines with the whole text in its tip. */
+/** ADD Auto's status on an item in one line: the state's icon, the status and what comes next, clamped to two lines with the whole text in its tip. */
 export function ItemStatusLine({ status, state, next, className }: { status: string; state: ItemChatState; next: string | null; className?: string }) {
   const { icon: Icon, tone, weight, word } = ITEM_CHAT_STATE[state];
   return (

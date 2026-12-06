@@ -41,24 +41,24 @@ export function dbFor(sync: DatabaseSync): Promise<Db> {
 export const isPgUrl = (target: string): boolean => /^postgres(ql)?:\/\//.test(target);
 
 /**
- * The configured database: `AUTOCRAFT_DB_URL` (Postgres) or else `AUTOCRAFT_DB` (a SQLite file, default under the home).
+ * The configured database: `ADD_AUTO_DB_URL` (Postgres) or else `ADD_AUTO_DB` (a SQLite file, default under the home).
  * Both set to different values is refused: one of them would be ignored without a word.
  */
 export function dbTarget(env: NodeJS.ProcessEnv = process.env): string {
   const url = envVar("DB_URL", env);
   const path = envVar("DB", env);
-  if (url !== undefined && path !== undefined && url !== path) throw new Error("AUTOCRAFT_DB_URL and AUTOCRAFT_DB are both set and differ: set only one");
-  if (url !== undefined && !isPgUrl(url)) throw new Error("AUTOCRAFT_DB_URL must be a postgres:// or postgresql:// URL");
+  if (url !== undefined && path !== undefined && url !== path) throw new Error("ADD_AUTO_DB_URL and ADD_AUTO_DB are both set and differ: set only one");
+  if (url !== undefined && !isPgUrl(url)) throw new Error("ADD_AUTO_DB_URL must be a postgres:// or postgresql:// URL");
   return url ?? dbPath(env);
 }
 
-const DB_VARS = ["AUTOCRAFT_DB", "CRAFT_AUTO_DB", "AUTOCRAFT_DB_URL", "CRAFT_AUTO_DB_URL"];
+const DB_VARS = ["ADD_AUTO_DB", "CRAFT_AUTO_DB", "ADD_AUTO_DB_URL", "CRAFT_AUTO_DB_URL"];
 
 /** `env` for a child process that opens `target`: the one variable that names it, and no other database variable. */
 export function dbEnv(target: string, env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
   const out = { ...env };
   for (const k of DB_VARS) delete out[k];
-  out[isPgUrl(target) ? "AUTOCRAFT_DB_URL" : "AUTOCRAFT_DB"] = target;
+  out[isPgUrl(target) ? "ADD_AUTO_DB_URL" : "ADD_AUTO_DB"] = target;
   return out;
 }
 
@@ -110,7 +110,7 @@ export async function connectDb(target: string = dbTarget(), opts: ConnectOption
     // only when no newer version has migrated it.
     const rows = (sql: string) => db.prepare(sql).all() as Promise<Record<string, unknown>[]>;
     if (await storedPgStamp(rows) !== pgStamp() && !(await newerPgSchema(rows))) {
-      const client = new pg.Client({ connectionString: pgConnectionString(target), application_name: "autocraft-migrate" });
+      const client = new pg.Client({ connectionString: pgConnectionString(target), application_name: "add-auto-migrate" });
       await client.connect();
       try {
         await migratePg(client);

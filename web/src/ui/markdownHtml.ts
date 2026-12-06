@@ -16,7 +16,7 @@ const PROXIED: [string, RegExp][] = [
   ["github.com", /^\/user-attachments\/assets\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i],
   ["private-user-images.githubusercontent.com", /^\/./],
   ["user-images.githubusercontent.com", /^\/./],
-  ["raw.githubusercontent.com", /^\/storytold\/./],
+  ["raw.githubusercontent.com", /^\/DanielPierre2023\/./],
   ["avatars.githubusercontent.com", /^\/./],
 ];
 

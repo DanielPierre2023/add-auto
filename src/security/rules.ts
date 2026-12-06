@@ -250,10 +250,10 @@ export function quietProblem(title: string, summary: string): string | null {
   return w ? `the title or summary says "${w}"; describe only what the code does now` : null;
 }
 
-/** `autocraft/fix-<slug>-<suffix>`, the shape of the other pipeline branches; the caller passes a random suffix, which keeps the finding count and number out of the name. */
+/** `add-auto/fix-<slug>-<suffix>`, the shape of the other pipeline branches; the caller passes a random suffix, which keeps the finding count and number out of the name. */
 export function fixBranch(title: string, suffix: string): string {
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30).replace(/-+$/, "");
-  return `autocraft/fix-${slug ? `${slug}-` : ""}${suffix}`;
+  return `add-auto/fix-${slug ? `${slug}-` : ""}${suffix}`;
 }
 
 /** The body of the quiet pull request: only the code change. */

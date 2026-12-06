@@ -255,7 +255,7 @@ export function postgresEngine(k: typeof K, pg: typeof Pg.default, url: string, 
     keepAlive: true,
     keepAliveInitialDelayMillis: CLIENT_KEEPALIVE_MS,
     allowExitOnIdle: true,
-    application_name: `autocraft-${opts.role}`,
+    application_name: `add-auto-${opts.role}`,
     // A startup parameter of every connection, so it also bounds statements outside transactions; no SET is sent.
     statement_timeout: statementTimeout,
     // A lone write of a rowWrites handle waits for row locks no longer than a transaction waits for its lock.
@@ -377,7 +377,7 @@ export function postgresEngine(k: typeof K, pg: typeof Pg.default, url: string, 
       // A connection of its own, outside the pool (a job's pool has one connection), closed with the lock: closing the
       // session releases it, and so does the server when this process dies (SERVER_KEEPALIVE).
       const wait = Math.max(1, Math.floor(waitMs));
-      const c = new pg.Client({ connectionString: pgConnectionString(url), application_name: "autocraft-lock", keepAlive: true, keepAliveInitialDelayMillis: CLIENT_KEEPALIVE_MS, connectionTimeoutMillis: 10_000, query_timeout: wait + 5_000 });
+      const c = new pg.Client({ connectionString: pgConnectionString(url), application_name: "add-auto-lock", keepAlive: true, keepAliveInitialDelayMillis: CLIENT_KEEPALIVE_MS, connectionTimeoutMillis: 10_000, query_timeout: wait + 5_000 });
       let held = false;
       c.on("error", () => (held = false));
       c.on("end", () => (held = false));
@@ -525,7 +525,7 @@ export function pgListener(pg: typeof Pg.default, url: string): Listener {
     if (client) return Promise.resolve(client);
     connecting ??= (async () => {
       const reconnect = failures > 0 || warned;
-      const c = new pg.Client({ connectionString: pgConnectionString(url), application_name: "autocraft-listen", keepAlive: true, keepAliveInitialDelayMillis: CLIENT_KEEPALIVE_MS, connectionTimeoutMillis: LISTEN_CONNECT_MS });
+      const c = new pg.Client({ connectionString: pgConnectionString(url), application_name: "add-auto-listen", keepAlive: true, keepAliveInitialDelayMillis: CLIENT_KEEPALIVE_MS, connectionTimeoutMillis: LISTEN_CONNECT_MS });
       c.on("error", (e) => lost(c, e.message));
       c.on("end", () => lost(c, "closed"));
       try {

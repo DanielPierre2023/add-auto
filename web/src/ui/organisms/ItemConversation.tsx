@@ -1,11 +1,11 @@
-// One conversation between the maintainers and AutoCraft, oldest first: people's messages as bubbles on the right, AutoCraft's
+// One conversation between the maintainers and ADD Auto, oldest first: people's messages as bubbles on the right, ADD Auto's
 // replies in the main flow with its work as compact rows that open to their detail, GitHub and Discord activity as single lines.
 // The view follows new entries only while the reader is at the bottom; otherwise it offers "New messages".
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowDownIcon } from "@phosphor-icons/react";
 import { t } from "../../../../src/i18n/index.ts";
 import type { ChatEntry, ItemConversation as Conversation } from "../../api/types";
-import { AutoCraftMessage, AutoCraftTurn } from "../molecules/chat/AutoCraftMessage";
+import { AddAutoMessage, AddAutoTurn } from "../molecules/chat/AddAutoMessage";
 import { ChatBubble, clipName, VEILED } from "../molecules/chat/ChatBubble";
 import { ChatComposer } from "../molecules/chat/ChatComposer";
 import { DiscordLine } from "../molecules/chat/DiscordLine";
@@ -21,7 +21,7 @@ type Work = Extract<ChatEntry, { t: "work" }>;
 type Github = Extract<ChatEntry, { t: "github" }>;
 type Discord = Extract<ChatEntry, { t: "discord" }>;
 
-/** An AutoCraft turn's items, with each run of FOLD_FROM or more work rows of one kind gathered into one group. */
+/** An ADD Auto turn's items, with each run of FOLD_FROM or more work rows of one kind gathered into one group. */
 function folded(items: (Reply | Work)[]): (Reply | Work | Work[])[] {
   const out: (Reply | Work | Work[])[] = [];
   for (let i = 0; i < items.length; ) {
@@ -55,7 +55,7 @@ function blocks(entries: ChatEntry[]): Block[] {
 const NEAR_BOTTOM = 48;
 const plain = (s: string) => s.replace(/[*_`]/g, "");
 
-/** The first words of an AutoCraft turn, for its accessible name. */
+/** The first words of an ADD Auto turn, for its accessible name. */
 function turnText(items: (Reply | Work)[]): string {
   const first = items[0]!;
   if (first.t === "work") return first.title;
@@ -67,7 +67,7 @@ type Answer = { lines: string[]; before: Set<string> };
 
 /**
  * Where the answer lines go: under the message they answer (the first new message since the send), or under the composer while
- * the conversation does not show that message yet. Nothing once AutoCraft's own entries answer it (a refusal on the message, or a
+ * the conversation does not show that message yet. Nothing once ADD Auto's own entries answer it (a refusal on the message, or a
  * reply after it).
  */
 function placeAnswer(entries: ChatEntry[], a: Answer | null): { id: string | null; lines: string[] } | null {
@@ -132,7 +132,7 @@ export function ItemConversation({ c, onSend, onEvent, onGithub, blockedReason, 
     return () => ro.disconnect();
   }, [toBottom]);
 
-  // New AutoCraft replies go to the live region; the first read is not announced.
+  // New ADD Auto replies go to the live region; the first read is not announced.
   useEffect(() => {
     const ids = new Set(c.entries.map((e) => e.id));
     const before = seen.current;
@@ -140,7 +140,7 @@ export function ItemConversation({ c, onSend, onEvent, onGithub, blockedReason, 
     if (!before) return;
     const fresh = c.entries.filter((e): e is Reply => e.t === "reply" && !before.has(e.id));
     const latest = fresh[fresh.length - 1];
-    if (latest) setAnnounce(`AutoCraft: ${plain(latest.body)}${latest.ask ? ` ${latest.ask.question}` : ""}`);
+    if (latest) setAnnounce(`ADD Auto: ${plain(latest.body)}${latest.ask ? ` ${latest.ask.question}` : ""}`);
   }, [c.entries]);
 
   const send = async (text: string) => {
@@ -149,7 +149,7 @@ export function ItemConversation({ c, onSend, onEvent, onGithub, blockedReason, 
     const lines = await onSend(text);
     atBottom.current = true;
     setAnswer({ lines, before });
-    setAnnounce(lines.length ? `AutoCraft: ${lines.join(" ")}` : t("Message sent"));
+    setAnnounce(lines.length ? `ADD Auto: ${lines.join(" ")}` : t("Message sent"));
   };
 
   const withdraw = onWithdraw && (async () => {
@@ -171,7 +171,7 @@ export function ItemConversation({ c, onSend, onEvent, onGithub, blockedReason, 
   };
 
   const running = last?.t === "work" && last.state === "running";
-  // What AutoCraft is on now, after its last entries: the running step's line, then the queued work and what holds each back.
+  // What ADD Auto is on now, after its last entries: the running step's line, then the queued work and what holds each back.
   const now = (
     <>
       {c.working && !running && <WorkingLine line={c.working} />}
@@ -197,7 +197,7 @@ export function ItemConversation({ c, onSend, onEvent, onGithub, blockedReason, 
         }}
         className="h-full overflow-y-auto"
       >
-        <ol ref={listEl} role="log" aria-live="off" aria-label={t("Conversation with AutoCraft, oldest first")} className="mx-auto flex w-full max-w-[784px] flex-col gap-6 px-4 pb-6 pt-6 md:px-8">
+        <ol ref={listEl} role="log" aria-live="off" aria-label={t("Conversation with ADD Auto, oldest first")} className="mx-auto flex w-full max-w-[784px] flex-col gap-6 px-4 pb-6 pt-6 md:px-8">
           {bs.map((b) =>
             b.k === "said" ? (
               <ChatBubble key={b.e.id} e={b.e} {...(placed?.id === b.e.id ? { answer: placed.lines } : {})} {...(b.e.canWithdraw && withdraw ? { onWithdraw: withdraw } : {})} />
@@ -206,18 +206,18 @@ export function ItemConversation({ c, onSend, onEvent, onGithub, blockedReason, 
             ) : b.k === "discord" ? (
               <DiscordLine key={b.e.id} e={b.e} />
             ) : (
-              <AutoCraftTurn key={b.items[0]!.id} at={b.at} text={turnText(b.items)}>
+              <AddAutoTurn key={b.items[0]!.id} at={b.at} text={turnText(b.items)}>
                 {folded(b.items).map((e) =>
-                  Array.isArray(e) ? <WorkGroup key={e[0]!.id} items={e} onEvent={onEvent} /> : e.t === "reply" ? <AutoCraftMessage key={e.id} e={e} open={e === openReply} /> : <WorkRow key={e.id} e={e} onEvent={onEvent} />,
+                  Array.isArray(e) ? <WorkGroup key={e[0]!.id} items={e} onEvent={onEvent} /> : e.t === "reply" ? <AddAutoMessage key={e.id} e={e} open={e === openReply} /> : <WorkRow key={e.id} e={e} onEvent={onEvent} />,
                 )}
                 {b === lastBlock && now}
-              </AutoCraftTurn>
+              </AddAutoTurn>
             ),
           )}
           {nowShown && lastBlock?.k !== "turn" && (
-            <AutoCraftTurn at={last?.at ?? new Date().toISOString()} text={c.working && !running ? c.working : c.queued[0] ? t("{work} queued", { work: c.queued[0].title }) : t("Task Runner")}>
+            <AddAutoTurn at={last?.at ?? new Date().toISOString()} text={c.working && !running ? c.working : c.queued[0] ? t("{work} queued", { work: c.queued[0].title }) : t("Task Runner")}>
               {now}
-            </AutoCraftTurn>
+            </AddAutoTurn>
           )}
         </ol>
       </div>
@@ -239,7 +239,7 @@ export function ItemConversation({ c, onSend, onEvent, onGithub, blockedReason, 
         <div className="mx-auto flex w-full max-w-[784px] flex-col gap-0.5 px-4 pb-2 text-sm text-bad md:px-8">
           {placed.lines.map((l, i) => (
             <p key={i} className="[overflow-wrap:anywhere]">
-              AutoCraft: {l}
+              ADD Auto: {l}
             </p>
           ))}
         </div>

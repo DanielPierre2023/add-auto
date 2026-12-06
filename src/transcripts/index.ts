@@ -7,7 +7,7 @@
 // 1. the admin setting `transcript_store`: a bucket (kind, endpoint, bucket, prefix, access key id; the secret sealed
 //    with the instance's session key), or the local directory `<data dir>/transcripts`, which only an instance with one
 //    dashboard replica can use (each replica has its own data directory);
-// 2. AUTOCRAFT_TRANSCRIPT_S3_ENDPOINT, _TRANSCRIPT_BUCKET, _TRANSCRIPT_ACCESS_KEY_ID, _TRANSCRIPT_SECRET_ACCESS_KEY
+// 2. ADD_AUTO_TRANSCRIPT_S3_ENDPOINT, _TRANSCRIPT_BUCKET, _TRANSCRIPT_ACCESS_KEY_ID, _TRANSCRIPT_SECRET_ACCESS_KEY
 //    (optional _TRANSCRIPT_PREFIX).
 // With neither, transcripts are off: bundles do not ask Task Runners for them and nothing is stored.
 import { createHash, randomBytes } from "node:crypto";

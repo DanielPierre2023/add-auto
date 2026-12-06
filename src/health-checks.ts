@@ -113,7 +113,7 @@ async function leaderChecks({ nowMs, f }: CheckCtx): Promise<Check[]> {
     const name = role === "runner" ? "runner" : "periodic chores (sync)";
     if (!Number.isNaN(at) && nowMs - at <= THRESHOLDS.leaderStaleMs) {
       if (s.unwatched) {
-        const text = `A standby of the ${name} runs while AUTOCRAFT_RUNNER_REPLICAS is 1, so the leader runs without the watchdog two copies need; set it to the number of copies`;
+        const text = `A standby of the ${name} runs while ADD_AUTO_RUNNER_REPLICAS is 1, so the leader runs without the watchdog two copies need; set it to the number of copies`;
         out.push({ id, state: "warn", text, brief: `The ${name} copies are misconfigured`, since: s.leader!.since, count: s.standbys, to: "/pipeline" });
       } else {
         const wrong = role === "runner" ? wrongEndpoint(f, nowMs) : null;
@@ -333,12 +333,12 @@ async function appIdentityChecks({ db, probe }: CheckCtx): Promise<Check[]> {
   return [ok("app-keys", "/admin/github-app"), { id: "app-coverage", state: "warn", text, brief: "The GitHub App does not cover every tracked repo", since: null, count: uncovered.length, to: "/admin/github-app" }];
 }
 
-/** Operators and maintainers whose stored GitHub App user token can no longer be refreshed: AutoCraft cannot act as them until they authorize again. Viewers approve nothing, so their tokens are left out. */
+/** Operators and maintainers whose stored GitHub App user token can no longer be refreshed: ADD Auto cannot act as them until they authorize again. Viewers approve nothing, so their tokens are left out. */
 async function userTokensCheck({ f }: CheckCtx): Promise<Check[]> {
   const rows = f.userTokens;
   if (!rows.length) return [ok("user-tokens", "/admin/github-app")];
-  const text = `AutoCraft can no longer act on GitHub as ${clip(rows.map((r) => r.login).join(", "), 120)} until ${rows.length === 1 ? "they authorize" : "each authorizes"} it again`;
-  return [{ id: "user-tokens", state: "warn", text, brief: "AutoCraft can no longer act as some people on GitHub", since: rows[0]!.updated_at, count: rows.length, to: "/admin/github-app" }];
+  const text = `ADD Auto can no longer act on GitHub as ${clip(rows.map((r) => r.login).join(", "), 120)} until ${rows.length === 1 ? "they authorize" : "each authorizes"} it again`;
+  return [{ id: "user-tokens", state: "warn", text, brief: "ADD Auto can no longer act as some people on GitHub", since: rows[0]!.updated_at, count: rows.length, to: "/admin/github-app" }];
 }
 
 type Removal = { account: string; at: string; refused?: string };

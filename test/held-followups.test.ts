@@ -25,7 +25,7 @@ test("a follow-up issue on a merge command card is opened once after the merge, 
   await app(w);
   const created: string[] = [];
   const exec: Exec = async (cmd, args) => {
-    if (cmd === "gh" && args[0] === "issue" && args[1] === "create") { created.push(args[args.indexOf("--title") + 1]!); return { code: 0, stdout: `https://github.com/storytold/app/issues/${100 + created.length}\n`, stderr: "" }; }
+    if (cmd === "gh" && args[0] === "issue" && args[1] === "create") { created.push(args[args.indexOf("--title") + 1]!); return { code: 0, stdout: `https://github.com/DanielPierre2023/app/issues/${100 + created.length}\n`, stderr: "" }; }
     throw new Error(`unexpected ${cmd} ${args.join(" ")}`);
   };
   const press = async (n: number) => {
@@ -79,7 +79,7 @@ test("a row left in filing is settled from its audit row, and a merged PR files 
   assert.equal((await heldOf(w.db, "app", 1))[0]!.state, "filing");
   assert.deepEqual(filingOutcome(await due(), later), { state: "held" });
   await audit("act-open-issue", "2026-01-02T08:00:00Z", "app#1", "not json");
-  await audit("act-open-issue", "2026-01-02T08:01:00Z", "app#1", JSON.stringify({ held: id + 1, state: "done", url: "https://github.com/storytold/app/issues/5" }));
+  await audit("act-open-issue", "2026-01-02T08:01:00Z", "app#1", JSON.stringify({ held: id + 1, state: "done", url: "https://github.com/DanielPierre2023/app/issues/5" }));
   assert.deepEqual(filingOutcome(await due(), later), { state: "held" }, "another row's create does not settle this one");
   await audit("act-open-issue", "2025-12-31T08:00:00Z", "app#1", JSON.stringify({ held: id, state: "failed", error: "HTTP 403" }));
   assert.deepEqual(filingOutcome(await due(), later), { state: "held" }, "a refused earlier try does not settle this filing");
@@ -93,6 +93,6 @@ test("a row left in filing is settled from its audit row, and a merged PR files 
   const exec: Exec = async (_cmd, args) => { if (args[1] === "create") creates++; return { code: 1, stdout: "", stderr: "timeout" }; };
   await runAct(w.db, { repo: "app", dryRun: false }, () => {}, { ...w.gh.actDeps(), exec });
   assert.deepEqual([creates, (await heldOf(w.db, "app", 1))[0]!.state], [0, "filing"], "a create of unknown outcome is not made again");
-  await audit("act-open-issue", "2026-01-02T08:02:00Z", "app#1", JSON.stringify({ held: id, state: "done", url: "https://github.com/storytold/app/issues/7" }));
-  assert.deepEqual(filingOutcome(await due(), later), { state: "filed", number: 7, url: "https://github.com/storytold/app/issues/7" });
+  await audit("act-open-issue", "2026-01-02T08:02:00Z", "app#1", JSON.stringify({ held: id, state: "done", url: "https://github.com/DanielPierre2023/app/issues/7" }));
+  assert.deepEqual(filingOutcome(await due(), later), { state: "filed", number: 7, url: "https://github.com/DanielPierre2023/app/issues/7" });
 });

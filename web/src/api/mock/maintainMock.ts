@@ -32,7 +32,7 @@ const DONE_ROWS: HomeSeed[] = [
 function ownRows(login: string, repo: string | null): MaintainRow[] {
   const lastOf = (r: HomeSeed): MaintainRow => {
     const { asks, lastBy, lastText, done, ...out } = r;
-    return { ...out, ...(done && { state: done }), last: { by: lastBy ?? "AutoCraft", text: lastText ?? r.line ?? "", question: !!asks?.includes(login) || (r.waits && !asks && involves(r, login)) } };
+    return { ...out, ...(done && { state: done }), last: { by: lastBy ?? "ADD Auto", text: lastText ?? r.line ?? "", question: !!asks?.includes(login) || (r.waits && !asks && involves(r, login)) } };
   };
   return [...ROWS, ...DONE_ROWS].filter((r) => (!repo || r.repo === repo) && involves(r, login)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(lastOf);
 }

@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { after, describe, test } from "node:test";
 
 // Every user-local window, the hold included, at a fifth: a 25 s hold is 5 s, the full retry every second. Read on import.
-process.env.AUTOCRAFT_REMOTE_TIME_SCALE = "0.2";
+process.env.ADD_AUTO_REMOTE_TIME_SCALE = "0.2";
 const { SCRATCH } = await import("./scratch.ts");
 const { connectDb } = await import("./helpers/raw-db.ts");
 const { addLogin } = await import("../src/access.ts");
@@ -38,7 +38,7 @@ describe("long-polling claims", async () => {
     tokens[login] = { token: t.token, id: t.row.id };
     await db.prepare("INSERT INTO repo_permissions (login, repo, permission, checked_at) VALUES (?, 'photocraft', 'write', ?) ON CONFLICT (login, repo) DO UPDATE SET permission = excluded.permission, checked_at = excluded.checked_at").run(login, new Date().toISOString());
   }
-  const config = loadConfig({ AUTOCRAFT_DEV_AUTH: "1", AUTOCRAFT_LISTEN: "127.0.0.1:0", AUTOCRAFT_DB: file, AUTOCRAFT_DEV_PERMS: perms });
+  const config = loadConfig({ ADD_AUTO_DEV_AUTH: "1", ADD_AUTO_LISTEN: "127.0.0.1:0", ADD_AUTO_DB: file, ADD_AUTO_DEV_PERMS: perms });
   const limiter = new RateLimiter(60, 3600_000);
   const s = await startServer({ config, db, remoteDb, provider: new FakeProvider(perms), routes: apiRoutes() });
   let closed = false;

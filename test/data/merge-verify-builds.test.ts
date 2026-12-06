@@ -1,4 +1,4 @@
-// merge module, part b: verifications, PR builds, screenshots and CI run approvals (SQLite; Postgres when AUTOCRAFT_TEST_PG_URL is set).
+// merge module, part b: verifications, PR builds, screenshots and CI run approvals (SQLite; Postgres when ADD_AUTO_TEST_PG_URL is set).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Db, Dialect } from "../../src/db/index.ts";

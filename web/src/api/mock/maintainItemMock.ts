@@ -122,7 +122,7 @@ export function createMaintainItemMock(me: User, changed: () => void): Pick<Api,
         const by = `(${me.login}, ${hhmm(new Date(NOW).toISOString())})`;
         if (/^(hold|stop|pause|wait)$/.test(word)) {
           const headline = `Held by ${me.login}, ${hhmm(new Date(NOW).toISOString())}`;
-          const line = `On hold ${by.replace("(", "(held by ")}. AutoCraft keeps off it. Reply resume to go on.`;
+          const line = `On hold ${by.replace("(", "(held by ")}. ADD Auto keeps off it. Reply resume to go on.`;
           if (s.status) s.status = { ...s.status, headline, live: false, held: true, steps: null, rec: null, unclear: null, confirm: line };
           heldItems.set(ref, { title: ref, kind: "pr", line: headline });
           say(ref, s, "stopped", line);

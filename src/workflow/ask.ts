@@ -48,11 +48,11 @@ const isGone = (s: StandingFact | null | undefined): s is StandingFact => s?.sta
 
 /** What an approved item waits on that a review of its head may settle, as the question says it. */
 const REVIEW_AGAIN: Partial<Record<WaitCode, (f?: PrFacts) => string>> = {
-  answer: () => t("The review asks for fixes and lists none AutoCraft can make."),
+  answer: () => t("The review asks for fixes and lists none ADD Auto can make."),
   "review-failed": () => t("Its review failed too often at this commit."),
-  "ask-failed": () => t("AutoCraft could not post its comment to the contributor."),
+  "ask-failed": () => t("ADD Auto could not post its comment to the contributor."),
   "ci-fix-failed": (f) => ciFixTried(f, t("CI fails, and the CI fix could not repair it.")),
-  "ci-own-breakage": (f) => ciFixTried(f, f?.brokeByDrift ? t("CI fails since the base branch moved, and the CI fix could not repair it.") : t("CI fails since a push of AutoCraft's, and the CI fix could not repair it.")),
+  "ci-own-breakage": (f) => ciFixTried(f, f?.brokeByDrift ? t("CI fails since the base branch moved, and the CI fix could not repair it.") : t("CI fails since a push of ADD Auto's, and the CI fix could not repair it.")),
   "ci-nothing-to-fix": () => t("CI fails, and the CI fix has nothing to fix there."),
   "revision-failed": () => t("The implementation session ended, and its pull request is not ready to merge."),
 };
@@ -60,10 +60,10 @@ const REVIEW_AGAIN: Partial<Record<WaitCode, (f?: PrFacts) => string>> = {
 type GithubCode = "base-off-default" | "no-ci" | "mergeable-stuck" | "ci-approval-failed";
 /** What only a person can change on GitHub. */
 const ON_GITHUB: Record<GithubCode, () => string> = {
-  "base-off-default": () => t("Its base is not the default branch, and AutoCraft merges only into that: change its base on GitHub."),
-  "no-ci": () => t("The repo has no CI, and AutoCraft merges only on green CI: add a CI workflow, or merge it on GitHub."),
+  "base-off-default": () => t("Its base is not the default branch, and ADD Auto merges only into that: change its base on GitHub."),
+  "no-ci": () => t("The repo has no CI, and ADD Auto merges only on green CI: add a CI workflow, or merge it on GitHub."),
   "mergeable-stuck": () => t("GitHub still reports the merge state as unknown: close and reopen the pull request on GitHub, which makes GitHub compute it."),
-  "ci-approval-failed": () => t("AutoCraft could not approve its CI runs: approve them on GitHub."),
+  "ci-approval-failed": () => t("ADD Auto could not approve its CI runs: approve them on GitHub."),
 };
 
 const onGithub = (code: WaitCode): code is GithubCode => Object.hasOwn(ON_GITHUB, code);
@@ -88,11 +88,11 @@ const FIX_HOLDS = ["too-large", "cannot-push", "push-denied"] as const;
 /** Why the fix-up made none of the review's fixes at the head, from what it recorded there. */
 function unmadeWhy(f: PrFacts): Unmade {
   const x = f.fixup, held = x?.held ?? "";
-  if (x?.fixes === 0 || /may not edit/.test(held)) return { why: t("the fix changes files that AutoCraft's rules do not let it edit"), author: true };
-  if (x?.recorded.includes("push-denied")) return { why: t("GitHub refused AutoCraft's push to the pull request's branch"), author: true };
-  if (!f.pushable || x?.recorded.includes("cannot-push")) return { why: t("AutoCraft cannot push to the pull request's branch"), author: true };
-  if (/diff is over/.test(held)) return { why: t("the pull request's diff is over AutoCraft's size limit for a fix-up"), author: false };
-  if (x?.recorded.includes("too-large")) return { why: t("the files the fix names are over AutoCraft's size limit for a fix-up"), author: false };
+  if (x?.fixes === 0 || /may not edit/.test(held)) return { why: t("the fix changes files that ADD Auto's rules do not let it edit"), author: true };
+  if (x?.recorded.includes("push-denied")) return { why: t("GitHub refused ADD Auto's push to the pull request's branch"), author: true };
+  if (!f.pushable || x?.recorded.includes("cannot-push")) return { why: t("ADD Auto cannot push to the pull request's branch"), author: true };
+  if (/diff is over/.test(held)) return { why: t("the pull request's diff is over ADD Auto's size limit for a fix-up"), author: false };
+  if (x?.recorded.includes("too-large")) return { why: t("the files the fix names are over ADD Auto's size limit for a fix-up"), author: false };
   if ((x?.attempts ?? 0) >= FIXUP_MAX_ATTEMPTS) return { why: t("the fix-up failed {n} times", { n: x!.attempts }), author: false };
   return { why: t("the fix-up could not run"), author: false };
 }
@@ -162,9 +162,9 @@ function reviewFailed(o: Pick<Asked, "approved" | "parts" | "review">): Recommen
   };
 }
 
-/** A conflict with the base branch that AutoCraft's merge of it could not resolve, on a PR approved for merge: someone resolves it on its branch, and a yes looks again. */
+/** A conflict with the base branch that ADD Auto's merge of it could not resolve, on a PR approved for merge: someone resolves it on its branch, and a yes looks again. */
 const conflictByHand = (parts: Recommendation["parts"], merges: boolean): Recommendation => ({
-  text: t("It conflicts with its base branch, and AutoCraft could not resolve the conflict. Resolve it on the pull request's branch, or ask the contributor to; the merge stays approved, and AutoCraft reviews the new commits before it merges. Reply once it is resolved."),
+  text: t("It conflicts with its base branch, and ADD Auto could not resolve the conflict. Resolve it on the pull request's branch, or ask the contributor to; the merge stays approved, and ADD Auto reviews the new commits before it merges. Reply once it is resolved."),
   parts, merges, goes: "look", cause: { code: "conflict" },
 });
 
@@ -303,4 +303,4 @@ export function causeWent(cause: Recommendation["cause"], f: PrFacts | ItemFacts
 }
 
 const fixAgainText = (approved: boolean): string =>
-  (approved ? t("What stopped the fix-up no longer applies, so AutoCraft makes the fix again.") : t("What stopped the fix-up no longer applies."));
+  (approved ? t("What stopped the fix-up no longer applies, so ADD Auto makes the fix again.") : t("What stopped the fix-up no longer applies."));

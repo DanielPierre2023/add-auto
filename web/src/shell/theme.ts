@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 export type ThemePref = "system" | "dark" | "light";
-const KEY = "autocraft:theme";
+const KEY = "add-auto:theme";
 
 function read(): ThemePref {
   try {

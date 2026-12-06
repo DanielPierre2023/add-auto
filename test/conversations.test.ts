@@ -226,7 +226,7 @@ describe("Do it", () => {
       throw new Error(`unexpected query ${q}`);
     } };
     const gh: string[][] = [];
-    const exec = async (_cmd: string, args: readonly string[]) => { gh.push([...args]); return { code: 0, stdout: "https://github.com/storytold/lib/issues/12\n", stderr: "" }; };
+    const exec = async (_cmd: string, args: readonly string[]) => { gh.push([...args]); return { code: 0, stdout: "https://github.com/DanielPierre2023/lib/issues/12\n", stderr: "" }; };
     const press = async (n: number, steps: unknown[]) => (await doCard(db, await propose(db, n, steps), "op", { querier: querier as never, exec: exec as never })).card;
     const ok = async (n: number, step: unknown) => { const c = await press(n, [step]); assert.equal(c.state, "done", c.error ?? ""); return c; };
     await ok(1, { kind: "assign", login: "someone" });
@@ -425,6 +425,6 @@ describe("card headline", () => {
     assert.equal(of({ text: "close as duplicate of #12" }), "Close as duplicate of #12");
     assert.equal(of({ text: "close as not planned" }), "Close issue as not planned");
     assert.equal(of({ text: "fix 1, drop 2, merge" }), "fix 1, drop 2, merge");
-    assert.equal(of({ word: "transfer", to: "storytold/x" }), "Move issue to storytold/x");
+    assert.equal(of({ word: "transfer", to: "DanielPierre2023/x" }), "Move issue to DanielPierre2023/x");
   });
 });

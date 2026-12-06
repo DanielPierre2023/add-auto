@@ -88,10 +88,10 @@ async function refusalOf(r: access.ActRefusal, actor: Actor, repo: string): Prom
 
 function refusalLine(r: access.ActRefusal, login: string | null, repo: string): string {
   switch (r) {
-    case "no-login": return login ? t("{login} has no AutoCraft login. Sign in to AutoCraft to send commands.", { login }) : t("Sign in to AutoCraft to send commands.");
-    case "no-role": return t("Only maintainers and operators send commands to AutoCraft.");
+    case "no-login": return login ? t("{login} has no ADD Auto login. Sign in to ADD Auto to send commands.", { login }) : t("Sign in to ADD Auto to send commands.");
+    case "no-role": return t("Only maintainers and operators send commands to ADD Auto.");
     case "no-write": return t("{login} has no write access to {repo}.", { login: login ?? "", repo: slugOf(repo) });
-    case "box-identity": return t("Commands wait until AutoCraft acts on GitHub as the person, through the GitHub App.");
+    case "box-identity": return t("Commands wait until ADD Auto acts on GitHub as the person, through the GitHub App.");
   }
 }
 
@@ -253,7 +253,7 @@ async function tryOne(db: Db, actor: Actor, via: Surface, input: CommandInput, t
   const repo = trackedRepo(batch.tracked, target.repo);
   const out = (outcome: ItemOutcome["outcome"], line: string, workflowId: number | null = null): ItemOutcome =>
     ({ repo: repo ?? target.repo, number: target.number, outcome, line, workflowId });
-  if (!repo || (input.visible && !await input.visible(repo))) return out("refused", t("{repo} is not a repository AutoCraft tracks.", { repo: target.repo }));
+  if (!repo || (input.visible && !await input.visible(repo))) return out("refused", t("{repo} is not a repository ADD Auto tracks.", { repo: target.repo }));
   // The CLI runs on the box, as nobody's login.
   const no = via === "cli" ? null : await actRefusal(db, actor, repo);
   if (no) return out("refused", await refusalOf(no, actor, repo));
@@ -261,7 +261,7 @@ async function tryOne(db: Db, actor: Actor, via: Surface, input: CommandInput, t
   const ref = refText(repo, target.number);
   const key = `${repo}#${target.number}`;
   const it = batch.items.get(key);
-  if (!it) return out("refused", t("{ref} is not an item AutoCraft has read.", { ref }));
+  if (!it) return out("refused", t("{ref} is not an item ADD Auto has read.", { ref }));
   if (it.state !== "OPEN") return out("refused", t("{ref} is not open.", { ref }));
   const kind = it.kind;
   const head = input.head ?? it.head ?? null;
@@ -450,14 +450,14 @@ function eventKind(r: Run): WorkflowEventKind {
   return "set";
 }
 
-/** The close's reason as the action stores it; a duplicate must be another item AutoCraft has read, in a repo the sender sees. */
+/** The close's reason as the action stores it; a duplicate must be another item ADD Auto has read, in a repo the sender sees. */
 async function closeAsOf(c: fx.Ctx, reason: CloseReason, batch: Batch, visible?: CommandInput["visible"]): Promise<CloseAs> {
   if (reason.as !== "duplicate") return reason.as;
   const { repo: written, number } = reason.of;
   const repo = written === null ? c.item.repo : trackedRepo(batch.tracked, written);
-  if (!repo || (visible && !await visible(repo))) throw new fx.EffectError(t("{repo} is not a repository AutoCraft tracks.", { repo: written ?? c.item.repo }));
+  if (!repo || (visible && !await visible(repo))) throw new fx.EffectError(t("{repo} is not a repository ADD Auto tracks.", { repo: written ?? c.item.repo }));
   if (repo === c.item.repo && number === c.item.number) throw new fx.EffectError(t("an item can't be a duplicate of itself."));
-  if (!(await loadItems(c.db, [{ repo, number }], "ref")).has(`${repo}#${number}`)) throw new fx.EffectError(t("{ref} is not an item AutoCraft has read.", { ref: refText(repo, number) }));
+  if (!(await loadItems(c.db, [{ repo, number }], "ref")).has(`${repo}#${number}`)) throw new fx.EffectError(t("{ref} is not an item ADD Auto has read.", { ref: refText(repo, number) }));
   return `duplicate ${repo}#${number}`;
 }
 
@@ -487,7 +487,7 @@ async function carryOut(c: fx.Ctx, r: Run, wf: ItemWorkflow | null, actor: Actor
     if (pr?.head) shown = { shown: wf.recHead };
   }
   if (r.end !== null) {
-    if (r.end === "close" && o.close.kind === "pr" && !o.close.head) throw new fx.EffectError(t("AutoCraft has not read the head commit of {ref} yet.", { ref: refText(o.close.repo, o.close.number) }));
+    if (r.end === "close" && o.close.kind === "pr" && !o.close.head) throw new fx.EffectError(t("ADD Auto has not read the head commit of {ref} yet.", { ref: refText(o.close.repo, o.close.number) }));
     // A hold of a close that is still to be made ends the workflow that close belongs to.
     const known = wf?.id ?? (r.end === "hold" ? o.closing?.workflow_id ?? null : null);
     const ends = o.too.flatMap((x) => (x.workflow ? [x.workflow] : []));
@@ -801,7 +801,7 @@ export async function runControl(db: Db, actor: Actor, via: Surface, input: Cont
     return await controlStep(() => fx.resumeBreaker(db, login, (input as { key: string }).key), t("Resumed {key} (by {login}).", { key: (input as { key: string }).key, login }));
   }
   const repo = trackedRepo(new Set((await loadTrackedRepos(db)).keys()), written);
-  if (!repo) return { ok: false, line: t("{repo} is not a repository AutoCraft tracks.", { repo: written }) };
+  if (!repo) return { ok: false, line: t("{repo} is not a repository ADD Auto tracks.", { repo: written }) };
   const no = await actRefusal(db, actor, repo);
   if (no) return { ok: false, line: await refusalOf(no, actor, repo) };
   const at = new Date().toISOString();
@@ -815,7 +815,7 @@ export async function runControl(db: Db, actor: Actor, via: Surface, input: Cont
     default: {
       const ref = refText(repo, input.item.number);
       const it = (await loadItems(db, [{ repo, number: input.item.number }], "pr")).get(`${repo}#${input.item.number}`);
-      if (!it) return { ok: false, line: t("{ref} is not an item AutoCraft has read.", { ref }) };
+      if (!it) return { ok: false, line: t("{ref} is not an item ADD Auto has read.", { ref }) };
       const c: fx.Ctx = { db, by: login, via, at, item: { repo, number: input.item.number, kind: it.kind as ItemKind, head: it.head_oid } };
       return await controlStep(() => fx.releaseHeldItem(c), t("{ref} is released from its author's hold (by {login}).", { ref, login }));
     }

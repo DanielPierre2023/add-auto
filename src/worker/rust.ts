@@ -67,14 +67,14 @@ export function rustPlan(o: RustPlanOptions = {}): TaskStep[] {
 }
 
 /**
- * The warm producer's build of a default-branch head: the CI gate's `warm-command` when it has one (AUTOCRAFT_WARM_COMMAND,
- * set by the build pod from the gate at that head; run with bash, as the gate does), else AutoCraft's whole-workspace build
+ * The warm producer's build of a default-branch head: the CI gate's `warm-command` when it has one (ADD_AUTO_WARM_COMMAND,
+ * set by the build pod from the gate at that head; run with bash, as the gate does), else ADD Auto's whole-workspace build
  * (WORKSPACE_BUILD_TARGETS, WORKSPACE_TEST_TARGETS).
  * Offline: the pod sets CARGO_NET_OFFLINE, since a warm-command does not say --offline.
  */
 export const WARM_BUILD_SCRIPT = [
-  'if [ -n "${AUTOCRAFT_WARM_COMMAND:-}" ]; then echo "warm build: the CI gate\'s warm-command"; exec bash --noprofile --norc -eo pipefail -c "$AUTOCRAFT_WARM_COMMAND"; fi',
-  "echo \"warm build: AutoCraft's workspace build (the gate has no warm-command)\"",
+  'if [ -n "${ADD_AUTO_WARM_COMMAND:-}" ]; then echo "warm build: the CI gate\'s warm-command"; exec bash --noprofile --norc -eo pipefail -c "$ADD_AUTO_WARM_COMMAND"; fi',
+  "echo \"warm build: ADD Auto's workspace build (the gate has no warm-command)\"",
   `cargo test --locked --no-run ${WORKSPACE_TEST_TARGETS.join(" ")} || exit $?`,
   `exec cargo build --locked ${WORKSPACE_BUILD_TARGETS.join(" ")}`,
 ].join("\n");

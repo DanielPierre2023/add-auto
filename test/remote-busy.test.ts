@@ -26,7 +26,7 @@ test("a helper route answers 503 with Retry-After while the database is locked, 
   const db = await connectDb(file), remoteDb = await connectDb(file, { busyTimeoutMs: 100 }), other = await connectDb(file);
   await addLogin(db, "cli", "bob", "maintainer", null);
   const { token } = await createToken(db, "bob", "helper", { kind: "runner" });
-  const config = loadConfig({ AUTOCRAFT_DEV_AUTH: "1", AUTOCRAFT_LISTEN: "127.0.0.1:0", AUTOCRAFT_DB: file, AUTOCRAFT_DEV_PERMS: perms });
+  const config = loadConfig({ ADD_AUTO_DEV_AUTH: "1", ADD_AUTO_LISTEN: "127.0.0.1:0", ADD_AUTO_DB: file, ADD_AUTO_DEV_PERMS: perms });
   const limiter = new RateLimiter(60, 3600_000);
   const s = await startServer({ config, db, remoteDb, provider: new FakeProvider(perms), routes: apiRoutes() });
   try {

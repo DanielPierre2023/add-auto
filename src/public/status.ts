@@ -116,7 +116,7 @@ const queuePlace = (order: number[], number: number): { position: number; of: nu
 export type PublicStats = {
   repo: string | null;
   openIssues: number; openPrs: number;
-  mergedLast7Days: number; mergedByAutoCraftLast7Days: number;
+  mergedLast7Days: number; mergedByAddAutoLast7Days: number;
   reviewsPostedLast7Days: number;
   /** Median hours from opening to merge over PRs merged in the last 30 days; null with none. */
   medianOpenToMergeHours30Days: number | null;
@@ -129,7 +129,7 @@ const DAY = 86_400_000;
 export async function publicStats(db: Db, repo?: string, now = Date.now()): Promise<PublicStats | null> {
   if (repo !== undefined && !await isPublicRepo(db, repo)) return null;
   const repos = repo !== undefined ? [repo] : await loadPublicRepoNames(db);
-  const out: PublicStats = { repo: repo ?? null, openIssues: 0, openPrs: 0, mergedLast7Days: 0, mergedByAutoCraftLast7Days: 0, reviewsPostedLast7Days: 0, medianOpenToMergeHours30Days: null, queueLength: 0 };
+  const out: PublicStats = { repo: repo ?? null, openIssues: 0, openPrs: 0, mergedLast7Days: 0, mergedByAddAutoLast7Days: 0, reviewsPostedLast7Days: 0, medianOpenToMergeHours30Days: null, queueLength: 0 };
   const since7 = new Date(now - 7 * DAY).toISOString(), since30 = new Date(now - 30 * DAY).toISOString();
   const facts = await loadPublicStats(db, repos, { since7, since30 });
   for (const o of facts.open) if (o.kind === "pr") out.openPrs += o.n; else out.openIssues += o.n;
@@ -141,7 +141,7 @@ export async function publicStats(db: Db, repo?: string, now = Date.now()): Prom
     if (dur >= 0) hours.push(dur / 3_600_000);
     if (m.mergedAt >= since7) {
       out.mergedLast7Days++;
-      if (m.ours) out.mergedByAutoCraftLast7Days++;
+      if (m.ours) out.mergedByAddAutoLast7Days++;
     }
   }
   if (hours.length) {

@@ -27,7 +27,7 @@ export type Req = {
   form: URLSearchParams;            // POST body (application/x-www-form-urlencoded)
   json?: unknown;                   // POST body of an /api/ route (application/json)
   user: User;
-  /** The one repo a `scoped` route's list is narrowed to (`x-autocraft-scope`), null on every other route; only ever hides more, see visibleRepos. */
+  /** The one repo a `scoped` route's list is narrowed to (`x-add-auto-scope`), null on every other route; only ever hides more, see visibleRepos. */
   scope?: string | null;
   csrf: string;                     // the session's CSRF token
   /** The client address as the per-address limits see it (trusted proxy depth applied); absent outside the HTTP server. */

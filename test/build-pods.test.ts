@@ -23,7 +23,7 @@ import { connectDb } from "./helpers/raw-db.ts";
 
 mkdirSync(SCRATCH, { recursive: true });
 const dir = mkdtempSync(join(SCRATCH, "build-pods-"));
-process.env.AUTOCRAFT_ARTIFACT_DIR = join(dir, "artifacts");
+process.env.ADD_AUTO_ARTIFACT_DIR = join(dir, "artifacts");
 const db = await connectDb(join(dir, "pods.db"));
 await db.script("INSERT INTO tracked_repos (name, pipeline) VALUES ('open-app', 1); INSERT INTO repos (name, visibility) VALUES ('open-app', 'public')");
 after(async () => {
@@ -100,7 +100,7 @@ const kube = new FakeKube();
 const state = new LauncherState();
 const pass = () => launcherPass({ db, api: kube, defaultImage: null, log: () => {}, now: () => clock }, state);
 
-await createEnv(db, { id: "pods", label: "Pods", kind: "kubernetes", slots: 2, settings: { image: "autocraft:test", toolchainImages: { "rust-stable": "rust-stable:test" } } }, "op");
+await createEnv(db, { id: "pods", label: "Pods", kind: "kubernetes", slots: 2, settings: { image: "add-auto:test", toolchainImages: { "rust-stable": "rust-stable:test" } } }, "op");
 
 test("a task runs through its pods and its results come from pod status", async () => {
   const id = await createTask(db, {
@@ -125,9 +125,9 @@ test("a task runs through its pods and its results come from pod status", async 
   assert.ok(spec.activeDeadlineSeconds > 0);
   assert.ok(spec.volumes.every((v: Record<string, unknown>) => v.persistentVolumeClaim || v.emptyDir), "only the task's volume and emptyDirs");
   const c = spec.containers[0];
-  assert.equal(c.image, "autocraft:test");
+  assert.equal(c.image, "add-auto:test");
   assert.ok(c.resources.limits.cpu && c.resources.limits.memory && c.resources.limits["ephemeral-storage"]);
-  const key = envOf(c).AUTOCRAFT_POD_KEY!;
+  const key = envOf(c).ADD_AUTO_POD_KEY!;
   assert.equal((await authenticate(db, key))?.taskId, id);
 
   // The key reads its task and nothing else: no result, no claim, no other task.
@@ -149,13 +149,13 @@ test("a task runs through its pods and its results come from pod status", async 
   assert.equal(await authenticate(db, key), null, "the task pod's key dies before repository code runs");
   const source = kube.only(id);
   assert.equal(source.metadata.labels!["craft.build/network"], "fetch");
-  assert.equal(envOf(source.spec.containers[0]).AUTOCRAFT_POD_KEY, undefined);
+  assert.equal(envOf(source.spec.containers[0]).ADD_AUTO_POD_KEY, undefined);
 
   kube.end(source, { source: { exitCode: 0, message: JSON.stringify({ ok: true, env: { GATE_FLAG: "1" }, mounts: [], packages: [], craftFontsRef: null, craftI18nRev: null }) } });
   await pass();
   const fetchPod = kube.only(id);
   assert.equal(fetchPod.metadata.labels!["craft.build/network"], "fetch");
-  assert.deepEqual(fetchPod.spec.initContainers.map((x: { name: string; image: string }) => [x.name, x.image]), [["disk", "autocraft:test"]], "the volume is measured by trusted code first");
+  assert.deepEqual(fetchPod.spec.initContainers.map((x: { name: string; image: string }) => [x.name, x.image]), [["disk", "add-auto:test"]], "the volume is measured by trusted code first");
   assert.deepEqual(fetchPod.spec.containers.map((x: { name: string }) => x.name), ["step-0"]);
   assert.equal(fetchPod.spec.containers[0].image, "rust-stable:test");
   assert.equal(envOf(fetchPod.spec.containers[0]).GATE_FLAG, undefined, "a fetch step gets no gate env");
@@ -172,7 +172,7 @@ test("a task runs through its pods and its results come from pod status", async 
   await pass();
   const upload = kube.only(id);
   assert.equal(upload.metadata.labels!["craft.build/network"], "api");
-  assert.ok(await authenticate(db, envOf(upload.spec.containers[0]).AUTOCRAFT_POD_KEY!));
+  assert.ok(await authenticate(db, envOf(upload.spec.containers[0]).ADD_AUTO_POD_KEY!));
 
   kube.end(upload);
   await pass();
@@ -181,7 +181,7 @@ test("a task runs through its pods and its results come from pod status", async 
   assert.deepEqual(t.results.map((r) => [r.step, r.exitCode]), [["fetch deps", 0], ["build", 0], ["test", 0]]);
   assert.equal(kube.pods.size, 0);
   assert.equal(kube.pvcs.size, 0);
-  assert.equal(await authenticate(db, envOf(upload.spec.containers[0]).AUTOCRAFT_POD_KEY!), null);
+  assert.equal(await authenticate(db, envOf(upload.spec.containers[0]).ADD_AUTO_POD_KEY!), null);
 });
 
 test("a failing step ends the task without running later pods", async () => {
@@ -378,7 +378,7 @@ test("with a compile cache, offline build steps read it at the CI runners' paths
   const gate: Prepared = { env: { CARGO_PROFILE_DEV_DEBUG: "0" }, mounts: [], packages: [], craftFontsRef: null, craftI18nRev: null, cacheVersion: "v2" };
   const [fetchGroup, offlineGroup] = groupsOf(plan);
   const podOf = (group: typeof fetchGroup, prepared: Prepared) =>
-    stepPod({ s, envId: "pods", taskId: 1, stage: 2, name: "p", pvc: "v", deadlineSec: 600 }, "rust-stable:test", "autocraft:test", plan, group!, prepared, false, "open-app") as unknown as Pod;
+    stepPod({ s, envId: "pods", taskId: 1, stage: 2, name: "p", pvc: "v", deadlineSec: 600 }, "rust-stable:test", "add-auto:test", plan, group!, prepared, false, "open-app") as unknown as Pod;
   const steps = (p: Pod): Record<string, any> => Object.fromEntries([...p.spec.initContainers, ...p.spec.containers].map((c: { name: string }) => [c.name, c]));
 
   assert.equal(podOf(fetchGroup, gate).metadata.labels!["craft.build/cache"], undefined);
@@ -407,14 +407,14 @@ test("a fetch pod before a warm offline pod copies only CARGO_HOME first; only t
   const [fetchGroup] = groupsOf(plan);
   const ctx = { s: DEFAULT_SETTINGS, envId: "pods", taskId: 1, stage: 2, name: "p", pvc: "v", deadlineSec: 600 };
   const use = { target: "pvc" as const, node: "node-1", key: "open-app-0123", commit: SHA, bytes: 1e9, sameLock: true };
-  const podOf = (u?: typeof use) => stepPod(ctx, "rust-stable:test", "autocraft:test", plan, fetchGroup!, gate, false, "open-app", undefined, u) as unknown as Pod;
+  const podOf = (u?: typeof use) => stepPod(ctx, "rust-stable:test", "add-auto:test", plan, fetchGroup!, gate, false, "open-app", undefined, u) as unknown as Pod;
   const all = (p: Pod): Record<string, any>[] => [...(p.spec.initContainers ?? []), ...p.spec.containers];
   const seeded = podOf(use), plain = podOf();
   const warmMounts = all(seeded).filter((c) => (c.volumeMounts ?? []).some((m: { name: string }) => m.name === "warm-node")).map((c) => c.name);
   assert.deepEqual(warmMounts, ["warm-copy"]);
   const copy = all(seeded).find((c) => c.name === "warm-copy")!;
-  assert.equal(envOf(copy).AUTOCRAFT_WARM_PART, "cargo");
-  assert.equal(envOf(copy).AUTOCRAFT_WARM_SAME_LOCK, undefined, "the fetch adds what another Cargo.lock needs");
+  assert.equal(envOf(copy).ADD_AUTO_WARM_PART, "cargo");
+  assert.equal(envOf(copy).ADD_AUTO_WARM_SAME_LOCK, undefined, "the fetch adds what another Cargo.lock needs");
   assert.ok(!copy.volumeMounts.some((m: { mountPath: string }) => m.mountPath.endsWith("/target")), "the copy before the fetch has no target");
   const step = (p: Pod) => all(p).find((c) => c.name === "step-0")!;
   assert.deepEqual(step(seeded).env, step(plain).env);
@@ -423,7 +423,7 @@ test("a fetch pod before a warm offline pod copies only CARGO_HOME first; only t
 });
 
 const WARM = parseSettings({
-  namespace: "craft-warm", image: "autocraft:test", toolchainImages: { "rust-stable": "rust-stable:test" }, warmWriter: true, crateMirror: "10.43.250.25",
+  namespace: "craft-warm", image: "add-auto:test", toolchainImages: { "rust-stable": "rust-stable:test" }, warmWriter: true, crateMirror: "10.43.250.25",
   sccacheUrl: "http://cache.test:8080", cacheWriteUrl: "http://cache.test:8081", writerSecret: "writer", signingSecret: "signing",
 });
 
@@ -436,7 +436,7 @@ test("a warm producer's pods: the mirror for the fetch, then restore, build with
   const secretsOf = (c: Record<string, any>) => (c.env ?? []).filter((e: { valueFrom?: unknown }) => e.valueFrom).map((e: { valueFrom: { secretKeyRef: { name: string } } }) => e.valueFrom.secretKeyRef.name);
   const mounts = (c: Record<string, any>) => (c.volumeMounts as { name: string; mountPath: string }[]);
 
-  const fetchPod = stepPod(ctx, "rust-stable:test", "autocraft:test", plan, fetchGroup!, gate, true, "open-app", { key: "k", gc: false }) as unknown as Pod;
+  const fetchPod = stepPod(ctx, "rust-stable:test", "add-auto:test", plan, fetchGroup!, gate, true, "open-app", { key: "k", gc: false }) as unknown as Pod;
   assert.equal(fetchPod.metadata.labels!["craft.build/network"], "mirror");
   assert.equal(fetchPod.metadata.labels!["craft.build/cache"], undefined, "the fetch pod writes no cache");
   assert.deepEqual(fetchPod.spec.hostAliases, [{ ip: "10.43.250.25", hostnames: ["index.crates.io", "static.crates.io", "github.com", "api.github.com"] }]);
@@ -445,7 +445,7 @@ test("a warm producer's pods: the mirror for the fetch, then restore, build with
   assert.ok(mounts(fetchStep).some((m) => m.mountPath === "/etc/craft-mirror"));
   assert.ok(all(fetchPod).every((c) => !secretsOf(c).length), "no credentials while dependencies are fetched");
 
-  const build = stepPod(ctx, "rust-stable:test", "autocraft:test", plan, buildGroup!, gate, false, "open-app", { key: "k", gc: true, bytes: 2 * 1024 ** 3 }) as unknown as Pod;
+  const build = stepPod(ctx, "rust-stable:test", "add-auto:test", plan, buildGroup!, gate, false, "open-app", { key: "k", gc: true, bytes: 2 * 1024 ** 3 }) as unknown as Pod;
   assert.equal(build.metadata.labels!["craft.build/network"], "none");
   assert.equal(build.metadata.labels!["craft.build/cache"], "write");
   const names = all(build).map((c) => c.name);
@@ -460,12 +460,12 @@ test("a warm producer's pods: the mirror for the fetch, then restore, build with
   const step = byName["step-1"]!, env = envOf(step);
   assert.equal(env.SCCACHE_WEBDAV_ENDPOINT, "http://cache.test:8081");
   assert.equal(env.SCCACHE_WEBDAV_RW_MODE, undefined);
-  assert.equal(env.AUTOCRAFT_WARM_COMMAND, gate.warmCommand);
+  assert.equal(env.ADD_AUTO_WARM_COMMAND, gate.warmCommand);
   const target = `${step.workingDir}/target`;
   for (const c of [step, byName["warm-restore"]!, byName["warm-publish"]!]) assert.ok(mounts(c).some((m) => m.name === "warm-target" && m.mountPath === target), `${c.name} sees the build's target dir`);
   assert.equal(build.spec.volumes.find((v: { name: string }) => v.name === "warm-target").emptyDir.medium, "Memory");
-  assert.equal(envOf(byName["warm-publish"]!).AUTOCRAFT_WARM_TARGET, target, "published at the path the build used");
-  const slug = envOf(byName["warm-publish"]!).AUTOCRAFT_WARM_REPO!;
+  assert.equal(envOf(byName["warm-publish"]!).ADD_AUTO_WARM_TARGET, target, "published at the path the build used");
+  const slug = envOf(byName["warm-publish"]!).ADD_AUTO_WARM_REPO!;
   assert.match(slug, /^[\w.-]+\/open-app$/, "the publish gets the repo as owner/name although the task stores the bare name");
   const header = makeHeader({ key: "a".repeat(8), repo: slug, commit: "c".repeat(40), stored: 1, image: null, rustc: null, envHash: null, checkout: null, targetDir: target, cargoHome: "/cache/cargo" }, []);
   assert.equal(decodeManifest(encodeManifest({ header, entries: [] })).header.repo, slug, "the header is accepted when written and when read back");
@@ -476,7 +476,7 @@ test("a warm producer's memory limit grows with the expected warm bytes; a large
   const gate: Prepared = { env: {}, mounts: [], packages: [], craftFontsRef: null, craftI18nRev: null, cacheVersion: "v2", warmCommand: null };
   const buildGroup = groupsOf(plan)[1]!;
   const ctx = { s: WARM, envId: "warm", taskId: 1, stage: 2, name: "p", pvc: "v", deadlineSec: 600 };
-  const podOf = (bytes?: number) => stepPod(ctx, "rust-stable:test", "autocraft:test", plan, buildGroup, gate, false, "open-app", { key: "k", gc: false, ...(bytes !== undefined && { bytes }) }) as unknown as Pod;
+  const podOf = (bytes?: number) => stepPod(ctx, "rust-stable:test", "add-auto:test", plan, buildGroup, gate, false, "open-app", { key: "k", gc: false, ...(bytes !== undefined && { bytes }) }) as unknown as Pod;
   const memOf = (p: Pod) => Number((p.spec.containers.concat(p.spec.initContainers ?? []).find((c: Record<string, any>) => c.name === "step-1") as Record<string, any>).resources.limits.memory);
   const inMemory = (p: Pod) => p.spec.volumes.some((v: { name: string; emptyDir?: { medium?: string } }) => v.name === "warm-target" && v.emptyDir?.medium === "Memory");
   const GiB = 1024 ** 3;
@@ -517,30 +517,30 @@ test("a finished warm build blocks a new one only when it was queued under the c
   assert.ok(await queueWarm(d, "app", WARM, true), "a forced rebuild queues anyway");
 });
 
-test("a failed warm build is retried under a new AutoCraft version, once per version", async () => {
+test("a failed warm build is retried under a new ADD Auto version, once per version", async () => {
   const d = await connectDb(":memory:");
   await d.script("INSERT INTO tracked_repos (name, pipeline) VALUES ('app', 1); INSERT INTO repos (name, visibility) VALUES ('app', 'public')");
   const at = "2026-01-01T00:00:00Z";
   await d.run(d.k.insertInto("main_ci").values({
     repo: "app", head_sha: "a".repeat(40), branch: "main", state: "green", failing: "[]", checks: "[]", committed_at: at, headline: null, first_seen_at: at, state_changed_at: at, updated_at: at,
   }));
-  const saved = process.env.AUTOCRAFT_IMAGE;
+  const saved = process.env.ADD_AUTO_IMAGE;
   try {
-    process.env.AUTOCRAFT_IMAGE = "autocraft@sha256:old";
+    process.env.ADD_AUTO_IMAGE = "add-auto@sha256:old";
     const first = await queueWarm(d, "app", WARM);
     assert.ok(first);
     await d.run(d.k.updateTable("build_tasks").set({ state: "failed" }).where("id", "=", first));
     assert.equal(await queueWarm(d, "app", WARM), null, "the same version does not retry its own failure");
-    process.env.AUTOCRAFT_IMAGE = "autocraft@sha256:new";
+    process.env.ADD_AUTO_IMAGE = "add-auto@sha256:new";
     const second = await queueWarm(d, "app", WARM);
     assert.ok(second, "a new version retries");
     await d.run(d.k.updateTable("build_tasks").set({ state: "failed" }).where("id", "=", second));
     assert.equal(await queueWarm(d, "app", WARM), null, "one attempt per version");
     await d.run(d.k.updateTable("build_tasks").set({ state: "done" }).where("id", "=", second));
-    process.env.AUTOCRAFT_IMAGE = "autocraft@sha256:newer";
+    process.env.ADD_AUTO_IMAGE = "add-auto@sha256:newer";
     assert.equal(await queueWarm(d, "app", WARM), null, "a successful build blocks under any version");
   } finally {
-    if (saved === undefined) delete process.env.AUTOCRAFT_IMAGE; else process.env.AUTOCRAFT_IMAGE = saved;
+    if (saved === undefined) delete process.env.ADD_AUTO_IMAGE; else process.env.ADD_AUTO_IMAGE = saved;
   }
 });
 

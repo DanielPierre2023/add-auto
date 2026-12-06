@@ -1,8 +1,8 @@
 // The contributor role panel: one bot message with a Verify button in the channel an operator chooses. Pressing it
 // gives the presser the configured role when the GitHub login linked to their Discord account (the
-// `/autocraft account action:link` flow, or a GitHub sign-in made for filing) has authored a merged pull request in a
+// `/add-auto account action:link` flow, or a GitHub sign-in made for filing) has authored a merged pull request in a
 // repo of the tracked owner. A typed GitHub name is never asked for. The channel and role are instance settings
-// (Discord admin page or `autocraft-server discord role-panel`); the guild is the channel's. The runner posts the panel when the settings
+// (Discord admin page or `add-auto-server discord role-panel`); the guild is the channel's. The runner posts the panel when the settings
 // change, edits it in place at start, and deletes the old message when the channel moves or the feature is turned off.
 // A member with no linked account gets a link to the public /verify pages (src/dash/server/verify.ts), where the browser proves
 // both accounts; those pages leave a role request that watchRoleGrants carries out here, where the bot token is.
@@ -87,7 +87,7 @@ export async function setRoleConfig(db: Db, actor: string, cfg: { channelId: str
 
 export function rolePanelMessage(): MessageBody {
   return {
-    content: t("**Contributor role**\nHave a merged pull request in one of our repositories? Press Verify to get the contributor role. AutoCraft checks the GitHub account linked to your Discord account."),
+    content: t("**Contributor role**\nHave a merged pull request in one of our repositories? Press Verify to get the contributor role. ADD Auto checks the GitHub account linked to your Discord account."),
     allowed_mentions: { parse: [] },
     components: [{ type: 1, components: [{ type: 2, style: 1, label: t("Verify"), custom_id: "rolecheck:verify" }] }],
   };
@@ -347,10 +347,10 @@ export function installRolePanel(ix: Interactions, deps: RolePanelDeps): void {
       await record(null, "unlinked");
       if (deps.baseUrl) return void (await call.edit({ content: t("Verify on the web: {url}\nSign in with Discord and GitHub there; with a merged pull request you get the role.", { url: `${deps.baseUrl}/verify` }) }));
       return void (await call.edit({ content: [
-        t("Link your GitHub account first, so AutoCraft knows which pull requests are yours:"),
-        `1. ${t("Sign in to the AutoCraft dashboard and open the Runner page.")}`,
+        t("Link your GitHub account first, so ADD Auto knows which pull requests are yours:"),
+        `1. ${t("Sign in to the ADD Auto dashboard and open the Runner page.")}`,
         `2. ${t("Under Link Discord, get a code.")}`,
-        `3. ${t("Type /autocraft account action:link code:<code> with that code in this server.")}`,
+        `3. ${t("Type /add-auto account action:link code:<code> with that code in this server.")}`,
         `4. ${t("Press Verify again.")}`,
       ].join("\n") }));
     }
@@ -382,10 +382,10 @@ export function installRolePanel(ix: Interactions, deps: RolePanelDeps): void {
         : `discord: giving the contributor role failed: ${(e as Error).message}`);
       await record(login, forbidden ? "forbidden" : "failed", m.via);
       return void (await call.edit({ content: forbidden
-        ? t("AutoCraft can't give the contributor role yet. A server admin needs to let it manage that role.")
+        ? t("ADD Auto can't give the contributor role yet. A server admin needs to let it manage that role.")
         : t("Discord did not accept the change. Try again in a few minutes.") }));
     }
     await record(login, "granted", m.via);
-    await call.edit({ content: t("Done: you have the contributor role. AutoCraft found a merged pull request by {login}.", { login }) });
+    await call.edit({ content: t("Done: you have the contributor role. ADD Auto found a merged pull request by {login}.", { login }) });
   });
 }

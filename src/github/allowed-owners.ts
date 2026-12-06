@@ -1,8 +1,8 @@
-// The GitHub accounts the GitHub App may be installed on. GitHub lets any account install a public app, so AutoCraft
+// The GitHub accounts the GitHub App may be installed on. GitHub lets any account install a public app, so ADD Auto
 // keeps its own list and uninstalls the app from other accounts: on the installation's webhook, and in a sweep the sync
 // run makes every 10 minutes. An empty list turns this off. Installations match the list by account id, so a renamed
 // account keeps its place and a reused login gains nothing.
-// Nothing AutoCraft depends on is uninstalled: turning enforcement on lists every account installed at that moment and
+// Nothing ADD Auto depends on is uninstalled: turning enforcement on lists every account installed at that moment and
 // every owner of a tracked or filing-only repo and of the app; tracking a repo or adding a filing-only one lists its
 // owner; such an owner cannot be taken off the list; and before any removal the installation's repos are read, and one
 // that is tracked or filing-only keeps the installation.
@@ -228,7 +228,7 @@ export async function enforceOne(db: Db, app: AppSecrets, inst: Inst, found: "we
   }
 }
 
-/** A failed `app-install-removed` row for an installation kept because it covers a repo AutoCraft uses: once per installation per FOREIGN_WARN_MS. */
+/** A failed `app-install-removed` row for an installation kept because it covers a repo ADD Auto uses: once per installation per FOREIGN_WARN_MS. */
 async function recordRefusal(db: Db, inst: Inst, found: string, covered: string): Promise<void> {
   const from = new Date(Date.now() - FOREIGN_WARN_MS).toISOString();
   const recent = await control.listAudit(db, { actions: ["app-install-removed"], targets: [inst.owner], since: from });

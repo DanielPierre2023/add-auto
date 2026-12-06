@@ -1088,12 +1088,12 @@ export function ghAdvisoryCve(w: Writer, g: Grant, exec: Exec, o: { repo: string
 export type CommandResult = { code: number; stdout: string; stderr: string };
 
 /** Set on the child that `mergeViaCommand` starts, so the child does not record the same merge again. */
-export const MERGE_RECORDED_ENV = "AUTOCRAFT_MERGE_RECORDED";
+export const MERGE_RECORDED_ENV = "ADD_AUTO_MERGE_RECORDED";
 
 /**
  * Runs the merge command for the guarded PR and records the merge or the refusal. The command gets
  * `OWNER/REPO PR --squash|--merge <extra> --head <guarded head>`, and must refuse when GitHub's head
- * differs from that head. Every merge command, the built-in safe-merge and any `$AUTOCRAFT_MERGE_CMD`, takes `--head` as part of this contract.
+ * differs from that head. Every merge command, the built-in safe-merge and any `$ADD_AUTO_MERGE_CMD`, takes `--head` as part of this contract.
  * `env`, when given, is the command's whole environment (a user's token replaces the box's).
  */
 export async function mergeViaCommand(w: Writer, run: (cmd: string, args: string[], env?: Record<string, string>) => Promise<CommandResult>, cmd: string, g: Guarded<"merge">, o: { method: "squash" | "merge"; extra?: string[] }, details: Details = {}, landed?: () => Promise<boolean>, env?: Record<string, string>): Promise<CommandResult> {

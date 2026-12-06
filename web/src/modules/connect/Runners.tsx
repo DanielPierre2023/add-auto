@@ -51,7 +51,7 @@ const ANSWER = "Can send commands and approve merges";
 const withAgent = (s: LoginScopes, agent: boolean): LoginScopes => ({ agent, answer: agent && s.answer });
 const withAnswer = (s: LoginScopes, answer: boolean): LoginScopes => ({ agent: s.agent || answer, answer });
 
-/** The user's Task Runners, the setup steps, and the approval of a device login (`?runner=CODE`, the link `autocraft login` prints). */
+/** The user's Task Runners, the setup steps, and the approval of a device login (`?runner=CODE`, the link `add-auto login` prints). */
 export function Runners() {
   const [sp, setSp] = useSearchParams();
   const code = sp.get("runner")?.trim() || null;
@@ -192,7 +192,7 @@ function RunnerRow({ r, answering }: { r: RunnerInfo; answering: boolean }) {
       <p role="status" aria-live="polite" className={cn("px-3 text-xs leading-5 text-ink/65", !r.fresh && "-mt-2 pb-3")}>
         {!r.fresh && (
           <>
-            {r.readiness ? "Stopped." : "Logged in, not started yet."} Start it on {r.machine?.hostname ?? "its machine"}: <span className="code">autocraft work</span>
+            {r.readiness ? "Stopped." : "Logged in, not started yet."} Start it on {r.machine?.hostname ?? "its machine"}: <span className="code">add-auto work</span>
           </>
         )}
         {renamed && <span className="sr-only">{t("Renamed to {name}", { name: renamed })}</span>}

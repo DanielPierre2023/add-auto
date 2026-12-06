@@ -1,4 +1,4 @@
-// AutoCraft's own checks of an implementation in its workspace (D5): the formatter on the changed .rs files, clippy on the
+// ADD Auto's own checks of an implementation in its workspace (D5): the formatter on the changed .rs files, clippy on the
 // affected crates filtered to the changed lines, and the affected crates' tests. Fixed scripts with the paths and crate names
 // as arguments, run as the job's own calls; only their output files are read back. The session's own claims count for nothing.
 import { createHash, randomBytes } from "node:crypto";
@@ -61,7 +61,7 @@ export function workspacePod(db: Db, wsId: number, cancelled: () => Promise<bool
 }
 
 /** A fresh directory for one round's output files in the pod. */
-export const roundDir = (implementationId: number, round: number): string => `${WORK_ROOT}/.ws/tmp/autocraft-${implementationId}-${round}-${randomBytes(4).toString("hex")}`;
+export const roundDir = (implementationId: number, round: number): string => `${WORK_ROOT}/.ws/tmp/add-auto-${implementationId}-${round}-${randomBytes(4).toString("hex")}`;
 
 // ---- the scripts ---------------------------------------------------------------------------------------------------
 

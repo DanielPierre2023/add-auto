@@ -17,7 +17,7 @@ for (const [name, script] of [["cache", CACHE_STEP_WRAPPER], ["warm", WARM_STEP_
       // The first line copies the source tree from a pod mount; the rest is the wrapper under test.
       const body = script.split("\n").slice(1).join("\n");
       const out = execFileSync("sh", ["-c", body, "step", "30", "sh", "-c", 'exec env CARGO_BIN_EXE_my-bin=x "$RUSTC_WRAPPER" rustc'], {
-        env: { PATH: `${dir}:${process.env.PATH}`, SCCACHE_WEBDAV_ENDPOINT: "http://cache.invalid", AUTOCRAFT_CI_TERM_COLOR: "always" },
+        env: { PATH: `${dir}:${process.env.PATH}`, SCCACHE_WEBDAV_ENDPOINT: "http://cache.invalid", ADD_AUTO_CI_TERM_COLOR: "always" },
         encoding: "utf8",
       });
       assert.match(out, /^CARGO_BIN_EXE_my-bin=x$/m);
@@ -37,13 +37,13 @@ test("the step wrapper reports the sampled peak in its termination message, over
     const body = STEP_WRAPPER.split("\n").slice(1).join("\n").replaceAll("/sys/fs/cgroup", join(dir, "cg")).replaceAll("/dev/termination-log", term);
     let code = 0;
     try {
-      execFileSync("sh", ["-c", body, "step", "30", "sh", "-c", `echo 'autocraft-peak-anon 999999999999' > ${term}; sleep 1.5; exit 3`], { encoding: "utf8" });
+      execFileSync("sh", ["-c", body, "step", "30", "sh", "-c", `echo 'add-auto-peak-anon 999999999999' > ${term}; sleep 1.5; exit 3`], { encoding: "utf8" });
     } catch (e) {
       code = (e as { status: number }).status;
     }
     assert.equal(code, 3, "the step's exit code");
     assert.equal(stepPeak(readFileSync(term, "utf8"), 64 * 1024 ** 3), 123456789);
-    assert.equal(stepPeak("autocraft-peak-anon 999999999999\n", 1e9), 1e9, "capped at the container's limit");
+    assert.equal(stepPeak("add-auto-peak-anon 999999999999\n", 1e9), 1e9, "capped at the container's limit");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

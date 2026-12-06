@@ -278,10 +278,10 @@ test("the open-PR references follow an edit of the PR's text, from sync and from
   const { issuesWithOpenPr } = await import("../src/core/open-prs.ts");
   const db = await connectDb(join(mkdtempSync(join(SCRATCH, "refs-")), "m.db"));
   const pr = (body: string) => ({
-    __typename: "PullRequest", repository: { name: "a", owner: { login: "storytold" } }, number: 7, title: "Change", body, url: "https://github.com/storytold/a/pull/7",
+    __typename: "PullRequest", repository: { name: "a", owner: { login: "DanielPierre2023" } }, number: 7, title: "Change", body, url: "https://github.com/DanielPierre2023/a/pull/7",
     author: { __typename: "User", login: "x", databaseId: 1 }, authorAssociation: "NONE", createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-11-02T10:00:00Z", closedAt: null, state: "OPEN",
     labels: { nodes: [] }, assignees: { nodes: [] }, commentCount: { totalCount: 0 }, comments: { nodes: [] }, reviews: { nodes: [] },
-    isDraft: false, mergedAt: null, mergedBy: null, additions: 1, deletions: 0, changedFiles: 1, headRefName: "b", headRefOid: "h1", headRepository: { nameWithOwner: "storytold/a" },
+    isDraft: false, mergedAt: null, mergedBy: null, additions: 1, deletions: 0, changedFiles: 1, headRefName: "b", headRefOid: "h1", headRepository: { nameWithOwner: "DanielPierre2023/a" },
     baseRefName: "main", closingIssuesReferences: { nodes: [] }, maintainerCanModify: true, mergeable: "MERGEABLE", reviewDecision: null, commits: { nodes: [] },
   });
   await writeItemNode(db, "a", pr("Fixes #5"));

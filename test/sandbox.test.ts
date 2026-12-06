@@ -175,7 +175,7 @@ describe("bubblewrap (no model)", { skip: !bwrapOk && "bwrap unavailable" }, () 
 
 describe("askClaude in tool mode", async () => {
   const db = await connectDb(join(dir, "t.db"));
-  process.env.AUTOCRAFT_CHECKOUT_DIR = join(dir, "checkouts");
+  process.env.ADD_AUTO_CHECKOUT_DIR = join(dir, "checkouts");
   const checkout = join(dir, "checkouts", "photocraft", "b".repeat(40));
   test("a sandboxed call hands the Task Runner the checkout and the sandbox arguments, records turns, removes token-like text", async () => {
     const leak = "ghp_" + "a1B2c3D4e5F6g7H8i9J0k1L2m3N4";

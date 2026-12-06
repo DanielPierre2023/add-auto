@@ -1,7 +1,7 @@
 // The revise bucket of the `implement` step: our open implementation PR goes back to the session that wrote it. The planner
 // plans a revision on the PR (decidePr reviseOf): a take-fix review at its head (the review's fix list), red CI there (the
 // failed checks and the ends of their logs), or both. A job starts it with a `revise` round, in the same write that moves the
-// attempt to `revising`; the follow-up goes to the attempt's session on the queuer's Task Runner (a bound slot), AutoCraft's
+// attempt to `revising`; the follow-up goes to the attempt's session on the queuer's Task Runner (a bound slot), ADD Auto's
 // checks run on the result, findings go back to the session, and clean checks push the change since our last push onto the
 // PR's head, on our own branch (write.ts). The normal pipeline then reviews the new head. A workspace that is gone is made
 // again and restored from its stored checkpoint. When the PR merges or closes, the attempt ends with it and the workspace is
@@ -122,7 +122,7 @@ const checksOf = (rounds: ImplementationRound[]) => rounds.filter((r) => r.kind 
 const refusalKind = (r: ImplementationRound) => (r.kind === "refusal" ? (r.result as { kind?: string } | null)?.kind ?? null : null);
 const noVerdict = (c: CheckRound) => !c.findings.length && !c.needsDependency && (c.noVerdict ?? []).length > 0;
 
-/** `reset`: the round marks the tree reset to the change last pushed, for a revision AutoCraft starts over after a stop of its own. */
+/** `reset`: the round marks the tree reset to the change last pushed, for a revision ADD Auto starts over after a stop of its own. */
 type WorkspaceRound = { workspaceId: number; reason: string; from: number; restored: boolean; reset?: true };
 
 // ---- the follow-up -----------------------------------------------------------------------------------------------------
@@ -324,7 +324,7 @@ export function resetPending(rounds: readonly ImplementationRound[]): boolean {
 }
 
 /**
- * A revision AutoCraft starts over after a stop of its own (a `retry` round with `reset`): the tree goes back to the change last
+ * A revision ADD Auto starts over after a stop of its own (a `retry` round with `reset`): the tree goes back to the change last
  * pushed before the revision's first turn, so the revise message reads against what is on the PR and nothing of the stopped
  * turns stays. The change is rebuilt from the cache and checked to apply onto the workspace's base before the live tree is
  * touched; its `workspace` round marks the reset, and the turns after it start a fresh session. A tree that cannot be rebuilt
@@ -434,7 +434,7 @@ async function nextStep(db: Db, impl: Implementation, base: string, req: ReviseR
   }
   const after = live.filter((x) => x.id > last.id);
   const refused = after.filter((x) => refusalKind(x) === "diff").at(-1);
-  // AutoCraft's own retry of checks without a verdict runs them afresh.
+  // ADD Auto's own retry of checks without a verdict runs them afresh.
   const retried = live.filter((x) => x.kind === "retry" && (x.result as Partial<RetryRound> | null)?.cause === "checks-no-verdict").at(-1);
   const since = checksOf(after.filter((x) => !retried || x.id > retried.id)).map((x) => x.result as CheckRound);
   const c = since.at(-1);

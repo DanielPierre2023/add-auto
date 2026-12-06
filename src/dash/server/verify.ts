@@ -70,7 +70,7 @@ export function discordOAuth(clientId: string, clientSecret: string, f: typeof f
 }
 
 let cached: { key: string; oauth: DiscordOAuth } | null = null;
-/** From AUTOCRAFT_DISCORD_CLIENT_ID and the file named by AUTOCRAFT_DISCORD_CLIENT_SECRET_FILE; null while either is unset or unreadable. */
+/** From ADD_AUTO_DISCORD_CLIENT_ID and the file named by ADD_AUTO_DISCORD_CLIENT_SECRET_FILE; null while either is unset or unreadable. */
 export function discordOAuthFromEnv(env: NodeJS.ProcessEnv = process.env): DiscordOAuth | null {
   const id = envVar("DISCORD_CLIENT_ID", env)?.trim(), file = envVar("DISCORD_CLIENT_SECRET_FILE", env);
   if (!id || !/^\d{15,22}$/.test(id) || !file) return null;
@@ -111,10 +111,10 @@ const expired = (nonce: string): VerifyOut => ({ r: textPage(nonce, 400, t("Veri
 /** The runner's answers (src/discord/role-panel.ts GRANT_RESULTS) as the result page says them; `pending` while there is none yet. */
 function resultTexts(login: string): Record<string, string> {
   return {
-    granted: t("Done: you have the contributor role. AutoCraft found a merged pull request by {login}.", { login }),
+    granted: t("Done: you have the contributor role. ADD Auto found a merged pull request by {login}.", { login }),
     already: t("You already have the contributor role."),
     "not-member": t("Join our Discord server first, then verify again."),
-    forbidden: t("AutoCraft can't give the contributor role yet. A server admin needs to let it manage that role."),
+    forbidden: t("ADD Auto can't give the contributor role yet. A server admin needs to let it manage that role."),
     failed: t("Discord did not accept the change. Try again in a few minutes."),
     off: t("The contributor role is not set up on this server."),
     "unsafe-role": t("The contributor role is not set up on this server."),
@@ -128,7 +128,7 @@ const startCsp = (nonce: string): string =>
 
 export function verifyStartPage(nonce: string): string {
   return page(nonce, t("Contributor role"), `<p>${esc(t("Have a merged pull request in one of our repositories? Get the contributor role on our Discord server."))}</p>
-<p>${esc(t("Sign in with Discord, then with GitHub. AutoCraft checks for a merged pull request by your GitHub account and remembers which Discord account it belongs to."))}</p>
+<p>${esc(t("Sign in with Discord, then with GitHub. ADD Auto checks for a merged pull request by your GitHub account and remembers which Discord account it belongs to."))}</p>
 <form method="post" action="${START_PATH}"><button type="submit">${esc(t("Continue with Discord"))}</button></form>
 <p class="muted"><a href="${PRIVACY_PATH}">${esc(t("Privacy"))}</a></p>`);
 }
@@ -176,7 +176,7 @@ export async function verifyRoute(d: VerifyDeps, req: VerifyRequest): Promise<Ve
     return { r: { json: { result: grant?.result ?? null } } };
   }
   const discord = d.discord(), github = d.github(), keys = d.keys();
-  const off = (): VerifyOut => ({ r: textPage(nonce, 503, t("Contributor role"), t("Contributor verification is not set up on this AutoCraft instance.")) });
+  const off = (): VerifyOut => ({ r: textPage(nonce, 503, t("Contributor role"), t("Contributor verification is not set up on this ADD Auto instance.")) });
   if (method === "GET" && path === VERIFY_PATH) return discord && github && keys && d.baseUrl ? { r: { html: verifyStartPage(nonce), headers: { "content-security-policy": startCsp(nonce) } } } : off();
   if (method === "POST" && path === START_PATH) {
     if (!req.sameOrigin) return { r: textPage(nonce, 403, t("Refused"), t("This form was sent from another site."), true) };

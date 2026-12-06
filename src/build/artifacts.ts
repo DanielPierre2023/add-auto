@@ -15,7 +15,7 @@ export const MAX_TASK_ARTIFACT_BYTES = 200 * 1024 * 1024;
 export const MAX_ARTIFACTS_PER_TASK = 100;
 export const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
 
-/** AUTOCRAFT_ARTIFACT_DIR, else `artifacts` beside the database. */
+/** ADD_AUTO_ARTIFACT_DIR, else `artifacts` beside the database. */
 export function artifactDir(): string {
   return resolve(envVar("ARTIFACT_DIR") ?? join(dataDir(), "artifacts"));
 }

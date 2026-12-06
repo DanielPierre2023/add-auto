@@ -23,10 +23,10 @@ test("the pipeline account is the box login, and a bot login is never stored", a
   const lines: string[] = [];
   assert.equal(await pipelineMe((l) => lines.push(l), none), null);
   assert.match(lines[0]!, /skipped/);
-  assert.equal(await setPipelineLogin(db, "autocraft-bot[bot]"), false);
+  assert.equal(await setPipelineLogin(db, "add-auto-bot[bot]"), false);
   assert.equal(await pipelineLogin(db), "");
   // The querier's viewer is the bot; it is not consulted.
-  const botQ = { query: async () => ({ viewer: { login: "autocraft-bot[bot]" } }) } as unknown as Querier;
+  const botQ = { query: async () => ({ viewer: { login: "add-auto-bot[bot]" } }) } as unknown as Querier;
   await ensurePipelineLogin(db, botQ, box);
   assert.equal(await pipelineLogin(db), "box-user");
   assert.ok(!(await pipelineLogin(db)).endsWith("[bot]"));

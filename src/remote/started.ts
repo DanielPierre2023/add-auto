@@ -36,7 +36,7 @@ const ENTRY_TASKS: Record<Entry, ReadonlySet<string>> = {
   implement: new Set(["fix", "review", "fixup", "verify", "merge"]),
   merge: new Set(["fixup", "review", "verify", "merge"]),
 };
-/** Workflow states in which AutoCraft runs steps; in the others the workflow waits for a person. */
+/** Workflow states in which ADD Auto runs steps; in the others the workflow waits for a person. */
 const WORKING = new Set(["running", "waiting"]);
 
 export type StartedCalls = {
@@ -55,7 +55,7 @@ export type StartedCalls = {
   runnerLogins: readonly string[];
   /**
    * The lowercase logins whose started work a call or job is: with `refs`, owners(refs); without (a job asked about before its
-   * items are known), the logins with such a runner that have, in every one of `repos`, a live workflow AutoCraft is working
+   * items are known), the logins with such a runner that have, in every one of `repos`, a live workflow ADD Auto is working
    * on (running or waiting) whose steps include `step`'s task, or for the main-fix step that approved Fix red main there. No step: none.
    */
   ownersFor: (c: { repos: readonly string[]; refs?: readonly ItemRef[]; step?: string; tier?: Tier }) => ReadonlySet<string>;

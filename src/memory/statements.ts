@@ -1,4 +1,4 @@
-// Owner memory: what the operators said once (a comment on GitHub, a message in an AutoCraft conversation) is kept as a
+// Owner memory: what the operators said once (a comment on GitHub, a message in an ADD Auto conversation) is kept as a
 // statement with an embedding. Reviews of related work get the closest statements (retrieve.ts).
 import type { Embedder } from "../embed/model.ts";
 import { BODY_CHARS, cleanBody } from "../embed/text.ts";

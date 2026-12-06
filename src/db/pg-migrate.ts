@@ -18,7 +18,7 @@ export interface PgClient {
   query(text: string, values?: unknown[]): Promise<{ rows: Record<string, unknown>[] }>;
 }
 
-/** The advisory lock key every AutoCraft schema migration takes: "autocraf" in ASCII as a 64-bit integer. */
+/** The advisory lock key every ADD Auto schema migration takes: "autocraf" in ASCII as a 64-bit integer. */
 export const MIGRATION_LOCK_KEY = 0x6175746f63726166n;
 
 /** How long one step waits for a table lock before it gives up and retries. */

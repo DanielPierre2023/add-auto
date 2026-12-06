@@ -45,7 +45,7 @@ test("the lists leave out repos the viewer may not see, filter by hold and count
   }
 });
 
-test("Recently merged lists what AutoCraft merged, by a merge or in a batch, newest first", async () => {
+test("Recently merged lists what ADD Auto merged, by a merge or in a batch, newest first", async () => {
   const db = await connectDb(":memory:");
   try {
     const pr = (number: number, o: Record<string, unknown> = {}) => ({ repo: "app", number, kind: "pr", state: "MERGED", title: `t${number}`, author: "ann", updated_at: NOW, ...o });

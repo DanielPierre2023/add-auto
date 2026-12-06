@@ -1,5 +1,5 @@
 // changes module: set loaders stay flat in statements, the patch-row writers compare and set, the main-fix upsert keeps its creation
-// time, and the pure helpers read rows with equal times by id (SQLite; Postgres when AUTOCRAFT_TEST_PG_URL is set).
+// time, and the pure helpers read rows with equal times by id (SQLite; Postgres when ADD_AUTO_TEST_PG_URL is set).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Db, Dialect } from "../../src/db/index.ts";

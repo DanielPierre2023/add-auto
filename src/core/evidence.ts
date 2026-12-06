@@ -26,7 +26,7 @@ const WHAT: Record<PushEdge["kind"], PushWhat> = { fixup: "fix-up", cifix: "CI f
 const ACTION: Record<string, PushWhat> = { "fixup-push": "fix-up", "cifix-push": "CI fix", "conflict-push": "base merge", "implement-push": "implementation session's revision", "autorepin-push": "autorepin" };
 
 /**
- * Every push AutoCraft made to one PR: the fix-ups of any source, CI fixes, base merges, revisions of its implementations and autorepins.
+ * Every push ADD Auto made to one PR: the fix-ups of any source, CI fixes, base merges, revisions of its implementations and autorepins.
  * `made` has each one, recorded before the push; the patch rows say what a merge did to the PR's diff. Pushes older than `made` are in their
  * patch rows, the push outcomes and the autorepins' rows alone. A commit that never landed is no PR's head, so its row leads nowhere.
  */

@@ -166,7 +166,7 @@ const ROUTES: [string, Record<string, string>, string?][] = [
 
 const name = `pagebench_${randomBytes(3).toString("hex")}`;
 const scratch = mkdtempSync(join(tmpdir(), "page-bench-"));
-const config = loadConfig({ AUTOCRAFT_DEV_AUTH: "1", AUTOCRAFT_LISTEN: "127.0.0.1:0", AUTOCRAFT_DB: join(scratch, "unused.db") });
+const config = loadConfig({ ADD_AUTO_DEV_AUTH: "1", ADD_AUTO_LISTEN: "127.0.0.1:0", ADD_AUTO_DB: join(scratch, "unused.db") });
 const server = queryDb(await connectDb(admin, { role: "cli", migrate: false }));
 await server.script(`CREATE DATABASE ${name}`);
 const direct = new URL(admin);

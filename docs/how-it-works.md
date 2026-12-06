@@ -1,6 +1,6 @@
-# How AutoCraft works
+# How ADD Auto works
 
-AutoCraft reads every issue and pull request in the tracked repos, sorts them, reviews the pull requests worth taking and merges the safe ones. Models do the reading. People answer the questions that need judgement.
+ADD Auto reads every issue and pull request in the tracked repos, sorts them, reviews the pull requests worth taking and merges the safe ones. Models do the reading. People answer the questions that need judgement.
 
 ## Sync
 
@@ -20,7 +20,7 @@ Rates each item from P0 (critical) to P4 and orders the work, highest first. Sec
 
 ## Starting and answering
 
-A maintainer starts an item with a command: review, fix-up, implement or merge. Small bug fixes from whitelisted authors start by themselves. When the steps are done, AutoCraft comes back with one recommendation; yes runs it, and any other command runs instead. Once the merge is approved, the item comes back only at a blocker.
+A maintainer starts an item with a command: review, fix-up, implement or merge. Small bug fixes from whitelisted authors start by themselves. When the steps are done, ADD Auto comes back with one recommendation; yes runs it, and any other command runs instead. Once the merge is approved, the item comes back only at a blocker.
 
 ## Label
 
@@ -32,7 +32,7 @@ Opus reads every wanted pull request at its current head, with read access to th
 
 ## Implement
 
-Implements an issue a maintainer queued: Opus plans it in a workspace on the queuer's Task Runner, asks the author or a maintainer when the issue leaves something open, writes the change and its tests, and opens a pull request after AutoCraft's own checks pass. A stuck attempt comes back with its options. It needs the repo's `implement` feature.
+Implements an issue a maintainer queued: Opus plans it in a workspace on the queuer's Task Runner, asks the author or a maintainer when the issue leaves something open, writes the change and its tests, and opens a pull request after ADD Auto's own checks pass. A stuck attempt comes back with its options. It needs the repo's `implement` feature.
 
 ## Fix-up
 
@@ -48,7 +48,7 @@ Lists every taken pull request with one state, such as ready, waiting for CI or 
 
 ## Post-merge review
 
-Opus reviews what actually landed when a pull request merged without a person's approval, or when AutoCraft changed its code after the approval. A pull request that merged as a person approved it gets no such review. Each defect that no open item covers becomes a follow-up issue. Minor findings are only shown.
+Opus reviews what actually landed when a pull request merged without a person's approval, or when ADD Auto changed its code after the approval. A pull request that merged as a person approved it gets no such review. Each defect that no open item covers becomes a follow-up issue. Minor findings are only shown.
 
 ## Security deep scan
 
@@ -64,7 +64,7 @@ Nothing runs on an item nobody picked, except the small bug fixes above. These w
 
 - **Starting an item**, or leaving it.
 - **The recommendation** of a started item that is not approved for merge.
-- **A blocker** of an approved item: someone else's commits that the review finds beyond what was approved, a step that failed twice, or a fix AutoCraft could not make. Everything else the merge needs, AutoCraft fixes first, as if the approver had pressed the merge button. Someone else's commits are reviewed first; the approval stays.
+- **A blocker** of an approved item: someone else's commits that the review finds beyond what was approved, a step that failed twice, or a fix ADD Auto could not make. Everything else the merge needs, ADD Auto fixes first, as if the approver had pressed the merge button. Someone else's commits are reviewed first; the approval stays.
 - **A merge** outside the merge rules.
 - **A close** that could not be made.
 

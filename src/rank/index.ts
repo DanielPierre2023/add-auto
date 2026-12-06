@@ -1,4 +1,4 @@
-// autocraft-server rank [show <repo> <n>]: the work rank of open items (src/rank/score.ts).
+// add-auto-server rank [show <repo> <n>]: the work rank of open items (src/rank/score.ts).
 //
 // Reads the stored priority, the settled classification and the changed lines; calls no model. The rank step
 // writes the item_rank row of an open item in a tracked repo only when it is new or its score or breakdown changed

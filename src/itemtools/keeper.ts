@@ -25,7 +25,7 @@ function failureText(out: string): string {
   return lines.filter((l) => !l.startsWith("at ") && !l.startsWith("Node.js v")).slice(-3).join(" / ");
 }
 
-/** One build by `autocraft-server item-tools snapshot`; resolves with its summary line, rejects with why it failed. */
+/** One build by `add-auto-server item-tools snapshot`; resolves with its summary line, rejects with why it failed. */
 function buildChild(signal: AbortSignal): Promise<string> {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, ["--no-warnings", CLI, "item-tools", "snapshot"], { stdio: ["ignore", "pipe", "pipe"], env: dbEnv(dbTarget()) });
